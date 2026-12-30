@@ -23,7 +23,7 @@ format:
 
 You may use AI tools (e.g., ChatGPT, Claude, Copilot, Gemini) on this assignment, but you must document how you used them. As you work, keep brief notes on which tools you used, what tasks you used them for, and the general way you prompted them. You will need these for the **AI Use Statement** at the end of the assignment. The AI Use Statement is required but not scored; **submissions without it will not be accepted.** Honest disclosure will not lower your grade, and you remain responsible for the correctness of everything you submit.
 
-This homework covers three lectures: data structures and the tidyverse (February 8) and plotting (February 10 and 15). Start the first two questions early.
+This homework covers four lectures: data structures (February 1), the tidyverse (February 3), and plotting (February 15 and 17). Start the first two questions early.
 
 ## Question 1. Data Structures (20 pts)
 

@@ -128,7 +128,7 @@ No textbook is required. The resources below are freely available online (or can
 
 ### Technology Requirements
 
-This course may require that you access online resources in the University’s Canvas site. Please review the Canvas Student Resources for assistance on getting started in Canvas.
+This course may require that you access online resources in the University’s Canvas site. Please review the [Canvas Student Resources](https://canvas.rutgers.edu/students/) for assistance on getting started in Canvas.
 
 All other course materials (lecture notes, code, data, and homework) are posted on the course GitHub repository: <https://github.com/wevanjohnson/2027_Spring_FDS>. Please visit it regularly; it is updated frequently.
 
