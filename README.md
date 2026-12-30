@@ -38,7 +38,7 @@ None. An introductory course in statistics, biostatistics, or epidemiology (or e
 | Role | Name | Email |
 |---|---|---|
 | Course Director | W. Evan Johnson, Ph.D. | w.evan.johnson@rutgers.edu |
-| Teaching Assistant | Eric Teng | TBA |
+| Teaching Assistant | Eric Teng | ekt26@njms.rutgers.edu |
 | Teaching Assistant | Yaoan Leng | yl2800@gsbs.rutgers.edu |
 
 ### Message from the course director
