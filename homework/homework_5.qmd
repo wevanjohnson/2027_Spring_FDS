@@ -1,0 +1,101 @@
+---
+title: "Homework 5: GitHub, R Packages, and Shiny"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: "Due date: Monday, March 1, 2027, 11:59 PM"
+engine: knitr
+format:
+  html:
+    theme: flatly
+    toc: true
+    toc-depth: 2
+    toc-location: left
+    code-fold: show
+    embed-resources: true
+    html-math-method: mathml
+---
+
+## Scoring (100 pts total)
+
+* **Completion (50 pts):** half of the points listed with each task are awarded for completing it.
+* **Detailed grading (50 pts):** a subset of problems will be selected and graded in detail. These 50 points are divided among the selected problems in proportion to their point values.
+
+## Use of AI Tools
+
+You may use AI tools (e.g., ChatGPT, Claude, Copilot, Gemini) on this assignment, but you must document how you used them. As you work, keep brief notes on which tools you used, what tasks you used them for, and the general way you prompted them. You will need these for the **AI Use Statement** at the end of the assignment. The AI Use Statement is required but not scored; **submissions without it will not be accepted.** Honest disclosure will not lower your grade, and you remain responsible for the correctness of everything you submit.
+
+Now it's time to build and share your own software! Please use R. Start the GitHub question right after class on February 17.
+
+## Question 1. GitHub (40 pts)
+
+In this section, you will reinforce the concepts and skills covered in the introductory lecture on Git and GitHub. You will answer a set of conceptual questions to demonstrate your understanding of Git's core functionality and complete hands-on tasks to practice using Git commands and interacting with GitHub.
+
+### Task 1.1: Git and GitHub (5 pts)
+
+What is the purpose of Git, and how does it differ from GitHub?
+
+*Your answer here.*
+
+### Task 1.2: Commit and push (5 pts)
+
+Explain the difference between a commit and a push in Git.
+
+*Your answer here.*
+
+### Task 1.3: Clone and pull (5 pts)
+
+What does the command `git clone` do, and how is it different from `git pull`?
+
+*Your answer here.*
+
+### Task 1.4: Create a repository (10 pts)
+
+Initialize a new Git repository in a local folder and create a file named `README.md`. Add some text to it, commit the changes, and push it to a new GitHub repository. Submit the link to your repository.
+
+*Your answer here.*
+
+### Task 1.5: Improve a package (10 pts)
+
+Fork the <https://github.com/wevanjohnson/my.package> repository and clone it to your local machine. Then add your name as an author in the `DESCRIPTION` file in your local repository and add a multiplication function to the R package (`R` folder). Then push the changes to your GitHub fork, and send me a pull request with your changes.
+
+*Your answer here.*
+
+### Task 1.6: Improve this course (5 pts)
+
+Clone the <https://github.com/wevanjohnson/2027_Spring_FDS> repository on your computer. Find something that could be improved (typo? explain something better?), add files/changes to it, and upload it to GitHub. Send another well-annotated pull request to Dr. Johnson.
+
+*Your answer here.*
+
+## Question 2. R Packages and Shiny (60 pts)
+
+### Task 2.1 (20 pts)
+
+Walk step by step through the K means shiny app tutorial: `shiny_kmeans_app.html`. Run the code to launch the app at each step. Document what changes are made in each step (which functions are used, what they do in the app).
+
+*Your answer here.*
+
+### Task 2.2 (30 pts)
+
+Make a K means R package with at least two functions (e.g., one that calculates the clusters, one that plots the result). Make sure to document your functions and create unit tests. Change the shiny app to rely on your functions, and add the shiny app to your `inst/` directory in your package.
+
+*Your answer here.*
+
+### Task 2.3 (10 pts)
+
+Post your R package as a repository on GitHub. Please add a hyperlink to your repository to your Quarto document here.
+
+*Your answer here.*
+
+## Deliverables
+
+* Your completed `.qmd` file
+* Your rendered `.html` file, with links to your repositories and pull requests
+
+Submit both on Canvas.
+
+## AI Use Statement (required, not scored)
+
+Submissions without this statement will not be accepted.
+
+Describe in detail how you used AI tools on this assignment. If you did not use any, state that explicitly. Please include the tools you used, the tasks you used them for, and the general way you prompted them.
+
+*Your answer here.*

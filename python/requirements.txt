@@ -1,0 +1,8 @@
+numpy
+pandas
+matplotlib
+seaborn
+plotnine
+jupyterlab
+ipykernel
+shiny

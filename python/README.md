@@ -1,0 +1,24 @@
+# Python materials
+
+FDS is taught in **both R and Python**, using the **Positron** IDE (https://positron.posit.co), which runs both languages side by side.
+Each lecture in `lectures/weekN/` has a Python version here that follows it section by section.
+
+| Week | Notebook | R lecture |
+|---|---|---|
+
+## Setup (in Positron)
+1. Install Positron, R, and Python 3.
+2. Open the course folder in Positron, then in the Terminal create a virtual environment and install the requirements:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r python/requirements.txt
+```
+3. Select `.venv` as the Python interpreter (interpreter picker, top right of Positron). Notebooks then run directly in Positron.
+
+macOS doesn't include a bare `pip` command, and Homebrew Python blocks system-wide installs; the venv handles both. If `python3` isn't found, install it with `xcode-select --install` or `brew install python`.
+
+## Data
+`data/` holds CSV exports of the datasets used in lecture, so R and Python use identical data.
+
+Note: Python and R use different random number generators, so some numbers will differ slightly from the R slides.

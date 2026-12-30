@@ -1,0 +1,146 @@
+---
+title: "Homework 6: Data Science Ethics"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: "Due date: Friday, March 5, 2027, 11:59 PM"
+engine: knitr
+format:
+  html:
+    theme: flatly
+    toc: true
+    toc-depth: 2
+    toc-location: left
+    code-fold: show
+    embed-resources: true
+    html-math-method: mathml
+---
+
+## Scoring (100 pts total)
+
+* **Completion (50 pts):** half of the points listed with each task are awarded for completing it.
+* **Detailed grading (50 pts):** a subset of problems will be selected and graded in detail. These 50 points are divided among the selected problems in proportion to their point values.
+
+## Use of AI Tools
+
+You may use AI tools (e.g., ChatGPT, Claude, Copilot, Gemini) on this assignment, but you must document how you used them. As you work, keep brief notes on which tools you used, what tasks you used them for, and the general way you prompted them. You will need these for the **AI Use Statement** at the end of the assignment. The AI Use Statement is required but not scored; **submissions without it will not be accepted.** Honest disclosure will not lower your grade, and you remain responsible for the correctness of everything you submit.
+
+We will discuss some of these questions in class on February 24.
+
+## Question 1. Ethical Considerations (40 pts)
+
+**Instructions:** For each of the following questions, provide a thoughtful (but brief) response that demonstrates your understanding of ethical considerations in data science. Your answers should reference relevant principles, frameworks, or real-world examples where applicable. Aim for clarity, directness, and critical thinking. For the examples provided with each question, discuss how they relate to the broader ethical challenges posed by the topic. Be sure to support your arguments with evidence or reasoning, and consider multiple perspectives where appropriate.
+
+### Task 1.1: Bias (10 pts)
+
+How do we address bias in data science models? Example: What steps can be taken to mitigate biases in healthcare AI?
+
+*Your answer here.*
+
+### Task 1.2: Consent (10 pts)
+
+What are the limits of informed consent in big data applications? Example: How do we ensure consent is meaningful in large-scale social media data use?
+
+*Your answer here.*
+
+### Task 1.3: Transparency (10 pts)
+
+How can transparency and interpretability be balanced with complexity? Example: Should there be mandatory explainability for AI systems impacting financial decisions?
+
+*Your answer here.*
+
+### Task 1.4: Disclosure (10 pts)
+
+How should organizations disclose the use of AI tools like ChatGPT?
+
+*Your answer here.*
+
+## Question 2. Ethics Case Studies (40 pts)
+
+**Instructions:** For each case study below, research the scenario described and summarize: 
+
+  1. *The ethical issues involved* — Identify and explain the key ethical dilemmas or problems in each case.
+  2. *The lessons learned* — Discuss the takeaways or improvements that could be made to prevent similar issues in the future.  
+
+Your answers should be detailed and include references to relevant ethical principles, real-world consequences, and potential solutions. Where applicable, consider how laws, policies, or best practices could address the issues. The comments below provide partial answers; use them as guidance but provide expanded detail in your own words.
+
+### Task 2.1: Biased Algorithms (10 pts)
+
+*Description:* Amazon's AI hiring tool showed bias against female candidates.  
+
+  - Ethical Issues: Algorithm trained on historical data reflecting gender bias.
+  - Lessons Learned: Importance of diverse and unbiased training datasets.
+
+*Your answer here.*
+
+### Task 2.2: Data Privacy Breach (10 pts)
+
+*Description:* Cambridge Analytica's misuse of Facebook data.  
+
+  - Ethical Issues: Unauthorized use of personal data for political campaigns.
+  - Lessons Learned: Strengthening data consent mechanisms and user awareness.
+
+*Your answer here.*
+
+### Task 2.3: Facial Recognition Technology (10 pts)
+
+*Description:* Use of facial recognition by law enforcement.  
+ 
+  - Ethical Issues: Privacy invasion and racial bias in accuracy.
+  - Lessons Learned: Need for strict regulations and ethical guidelines.
+
+*Your answer here.*
+
+### Task 2.4: Redlining (10 pts)
+
+*Description:* Historically, mortgage lenders once widely redlined core urban neighborhoods and Black-populated neighborhoods in particular.  
+
+  - Ethical Issues: Discrimination and perpetuation of economic inequalities through biased practices.
+  - Lessons Learned: Need for equitable lending practices and proactive measures to address systemic bias.
+
+*Your answer here.*
+
+## Question 3. The Ethics of Using AI to Code (20 pts)
+
+Think about how you used AI tools in this course. If you didn't use any, ask an AI tool to write a short R function that calculates BMI and sorts patients into categories, and use that for these questions.
+
+### Task 3.1: What you asked (5 pts)
+
+Describe one time you used AI to help you code. What did you ask, and what did it give you?
+
+*Your answer here.*
+
+### Task 3.2: Checking the code (5 pts)
+
+How did you check that the code was right? Describe one thing that was wrong, or that could have gone wrong, and who could be harmed if it were used with real patients.
+
+*Your answer here.*
+
+### Task 3.3: Protecting data (5 pts)
+
+What information should you never put into an AI tool? Give two examples from biomedical research and explain why.
+
+*Your answer here.*
+
+### Task 3.4: Disclosing AI use (5 pts)
+
+Write the statement you would include in a paper to disclose this use of AI.
+
+*Your answer here.*
+
+## Deliverables
+
+* Your completed `.qmd` file
+* Your rendered `.html` file
+
+Submit both on Canvas.
+
+## Acknowledgements
+
+Question 3 was drafted with help from Claude (Opus 5.6, Anthropic).
+
+## AI Use Statement (required, not scored)
+
+Submissions without this statement will not be accepted.
+
+Describe in detail how you used AI tools on this assignment. If you did not use any, state that explicitly. Please include the tools you used, the tasks you used them for, and the general way you prompted them.
+
+*Your answer here.*
