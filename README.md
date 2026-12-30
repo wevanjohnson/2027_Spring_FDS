@@ -94,7 +94,7 @@ The tentative schedule is below and may be modified as needed. Homework is due b
 | Session | Date(s) | Topic(s) | Required Readings/ Materials | Assignments, Quizzes, and/or Exams |
 |----|----|----|----|----|
 | 1 | Mon 1/4/27 | What is data science; keeping the “science” in data science | Lecture notes, R and Python code (GitHub) |  |
-| 2 | Wed 1/6/27 | Data ethics and violations; open science and reproducibility | Lecture notes, R and Python code (GitHub) |  |
+| 2 | Wed 1/6/27 | Open science and reproducibility | Lecture notes, R and Python code (GitHub) |  |
 | 3 | Mon 1/11/27 | Introduction to Positron, R, and Python | Lecture notes, R and Python code (GitHub) |  |
 | 4 | Wed 1/13/27 | The terminal and Unix | Lecture notes, R and Python code (GitHub) |  |
 | — | Mon 1/18/27 | Martin Luther King Jr. Day (no class) |  |  |
@@ -108,7 +108,7 @@ The tentative schedule is below and may be modified as needed. Homework is due b
 | 12 | Mon 2/15/27 | General plotting principles; intro to ggplot2 and Python plotting | Lecture notes, R and Python code (GitHub) |  |
 | 13 | Wed 2/17/27 | Advanced plotting with ggplot2 and Python | Lecture notes, R and Python code (GitHub) |  |
 | 14 | Mon 2/22/27 | Final student presentations |  | Final presentations (part of Homework 7) |
-| 15 | Wed 2/24/27 | Final student presentations |  | Final presentations (part of Homework 7) |
+| 15 | Wed 2/24/27 | Data science ethics; final student presentations |  | Final presentations (part of Homework 7) |
 
 ## COURSE MATERIALS
 
