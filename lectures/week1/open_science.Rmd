@@ -1,0 +1,583 @@
+---
+title: "Open Science and Reproducibility"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: |
+  | W. Evan Johnson, Ph.D.
+  | Professor, Division of Infectious Disease
+  | Director, Center for Data Science
+  | Associate Director, Center for Biomedical Informatics and Health AI
+  | Rutgers University -- New Jersey Medical School
+date: "January 6, 2027"
+header-includes:
+  - \usepackage{amsmath}
+  - \usepackage{xcolor}
+  - \setbeamercolor{frametitle}{fg=black}
+  - \usepackage{graphicx}
+  - \usebackgroundtemplate{\includegraphics[width=\paperwidth]{openFigs/RH_template_Page_2.png}}
+  - \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+  - \setbeamerfont{frametitle}{size=\huge}
+  - \usepackage{tikz}
+output:
+  beamer_presentation
+classoption: aspectratio=169
+editor_options:
+  chunk_output_type: console
+tables: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center", message = FALSE, warning = FALSE)
+img_path <- "openFigs/"
+```
+
+
+## Learning objectives
+\Large
+By the end of this lecture you should be able to:
+
+* Recognize research habits that lead to unreliable results
+* Distinguish *reproducible* from *replicable*
+* Explain how false positives and selective reporting feed the "crisis"
+* Describe open science practices for data, code, and publishing
+* Name tools that make an analysis reproducible in R and Python
+
+## Why this lecture?
+\Large
+- Unreliable results waste money and can harm patients
+- Most of the tools in this course exist to make your work reproducible
+- You are your own most frequent collaborator: help your future self!
+
+## Credits
+\large
+- Much of this material is adapted from Dr. Verena Heise: [https://osf.io/f9xbz/](https://osf.io/f9xbz/)
+- Dr. Prasad Patil (Boston University) also contributed to this slide deck
+- Research "phenotypes" are from Bild et al., PLOS Biology, 2014
+- ChatGPT helped with parts of the original slides; Claude helped convert them for 2027
+
+# Problematic Phenotypes in Science
+
+
+## Problematic phenotypes in science
+\center
+![](openFigs/phenotypes.png){height="66%"}
+
+
+## The Farmer
+\center
+![](openFigs/farmer.png){height="66%"}
+
+
+## The Miner
+\center
+![](openFigs/miner.png){height="66%"}
+
+
+## The Cowboy and the Sheriff
+\center
+![](openFigs/cowboy.png){height="66%"}
+
+
+## The Hermit
+\center
+![](openFigs/hermit.png){height="66%"}
+
+
+## The Master and the Servant
+\center
+![](openFigs/master.png){height="66%"}
+
+
+## The Warden
+\center
+![](openFigs/warden.png){height="66%"}
+
+
+# What Is the Problem?
+
+## Open and reproducible science
+\center
+![](openFigs/brain.png){height="66%"}
+
+## When it goes really wrong
+\center
+![](openFigs/holmes.jpeg){height="66%"}
+
+
+## Reproducibility crisis
+\center
+![](openFigs/socialscience.png){height="66%"}
+
+## Reproducibility crisis
+\center
+![](openFigs/challenges.png){height="58%"}
+
+## Reproducibility crisis
+\center
+![](openFigs/data.png){height="66%"}
+
+
+## Some terminology
+\Large
+* **Reproducible:** others can recreate a result using the *same data* and analysis pipeline
+* **Replicable:** the same scientific conclusion is reached using *independent data* and (maybe) an independent pipeline
+
+$\Rightarrow$ The "reproducibility crisis" is mostly a **replication** crisis
+
+
+## A mismatch of incentives
+\center
+![](openFigs/goodforscience.png){height="66%"}
+
+
+## Is this new?
+\center
+![](openFigs/crisis1830.png){height="50%"}
+
+## Is this new?
+\center
+![](openFigs/crisis1830_1.png){height="60%"}
+
+
+## Reproducibility crisis
+\center
+![](openFigs/study1.png){height="66%"}
+
+
+## Reproducibility crisis
+\center
+![](openFigs/crisis1.png){height="66%"}
+
+
+## Reproducibility crisis
+\center
+![](openFigs/crisis2.png){height="66%"}
+
+
+## Reproducibility crisis
+\center
+![](openFigs/crisis3.png){height="66%"}
+
+
+## Reproducibility crisis
+\center
+![](openFigs/crisis4.png){height="66%"}
+
+
+## Reproducibility crisis
+\center
+![](openFigs/crisis5.png){height="66%"}
+
+
+## Reproducibility crisis
+\center
+![](openFigs/crisis6.png){height="66%"}
+
+
+## Reproducibility crisis
+\center
+![](openFigs/crisis7.png){height="66%"}
+
+
+## Original vs. replication effects
+\center
+![](openFigs/oscreproduce.png){height="66%"}
+
+## What should we expect?
+\center
+![](openFigs/oscreproduce1.png){height="66%"}
+
+## What should we expect?
+\center
+![](openFigs/oscreproduce2.png){height="66%"}
+
+
+# How Do False Findings Happen?
+
+## Try it: 20 studies of nothing
+\small
+Compare two groups with **no true difference**, 20 times. How many are "significant"?
+
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```{r null-r, eval=FALSE}
+set.seed(2027)
+one_study <- function() {
+  a <- rnorm(15)
+  b <- rnorm(15)
+  t.test(a, b)$p.value
+}
+p <- replicate(20, one_study())
+sum(p < 0.05)
+```
+:::
+::: {.column width="48%"}
+**Python**
+```{python null-py, eval=FALSE}
+import numpy as np
+from scipy.stats import ttest_ind
+rng = np.random.default_rng(2027)
+p = [ttest_ind(rng.normal(size=15),
+     rng.normal(size=15)).pvalue
+     for _ in range(20)]
+sum(x < 0.05 for x in p)
+```
+:::
+::::::
+
+## What happens over many tries?
+\small
+```{r null-many, echo=FALSE}
+set.seed(2027)
+hits <- replicate(2000, sum(replicate(20, t.test(rnorm(15), rnorm(15))$p.value) < 0.05))
+any_hit <- round(100 * mean(hits > 0))
+```
+```{r null-plot, echo=FALSE, fig.width=6.5, fig.height=2.4, out.width="78%"}
+par(mar = c(4, 4, 0.5, 0.5))
+barplot(table(factor(hits, levels = 0:6)) / 2000, col = "#CC0033", border = NA, las = 1,
+        xlab = "Number of 'significant' results out of 20", ylab = "Proportion")
+```
+
+\large
+* `r any_hit`% of the time, at least one of the 20 tests is "significant"
+* If only that one is published, it looks like a discovery (remember the Miner!)
+
+## Same seed, same answer
+\small
+Random steps are reproducible only if you **set the seed**:
+
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```{r seed-r}
+set.seed(42); round(rnorm(3), 2)
+set.seed(42); round(rnorm(3), 2)
+```
+:::
+::: {.column width="48%"}
+**Python**
+```{python seed-py, eval=FALSE}
+import numpy as np
+rng = np.random.default_rng(42)
+rng.normal(size=3).round(2)
+rng = np.random.default_rng(42)
+rng.normal(size=3).round(2)
+```
+:::
+::::::
+
+\normalsize
+R and Python use different random number generators, so the same seed gives different numbers in each language.
+
+# Why Do We Care?
+
+
+## Retracted science
+\center
+![](openFigs/retracted2.png){height="66%"}
+
+## Retracted science
+\center
+![](openFigs/retracted3.png){height="66%"}
+
+## Non-reproducible science
+\center
+![](openFigs/drugs.png){height="66%"}
+
+## Retracted science
+\center
+![](openFigs/retraction.png){height="66%"}
+
+
+## Retracted science
+\center
+![](openFigs/hydroxytrial.png){height="42%"}
+
+\small
+Many hydroxychloroquine trials were launched, and many stopped early. Large randomized trials found no benefit for hospitalized COVID-19 patients.
+
+
+## Five selfish reasons to work reproducibly
+\center
+![](openFigs/selfishreproduce.png){height="26%"}
+
+\large
+1. Reproducibility helps to avoid disaster
+2. Reproducibility makes it easier to write papers
+3. Reproducibility helps reviewers see it your way
+4. Reproducibility enables continuity of your work
+5. Reproducibility helps to build your reputation
+
+
+# Potential Solutions
+
+## Open science
+\center
+![](openFigs/openscience.png){height="55%"}
+
+\small
+(Based on a UNESCO presentation, 17 February 2021)
+
+## Good research practice
+\center
+![](openFigs/research.png){height="66%"}
+
+
+## Tools for reproducible science
+\normalsize
+- **Quarto / R Markdown / Jupyter:** documents that combine code, results, figures, and text
+- **Git and GitHub:** version control and collaboration for code and documents
+- **Shiny (R and Python):** interactive apps for exploring data
+- **R and Python packages:** share tested, documented code that others can install
+- **Nextflow / Snakemake:** automate multi-step pipelines across computers
+- **Docker / Apptainer (Singularity):** package the whole software environment, so code runs the same anywhere
+
+\large
+We will use the first four in this course!
+
+## Record your software versions
+\small
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```{r versions-r, eval=FALSE}
+# what am I running?
+sessionInfo()
+
+# save exact package versions
+renv::init()
+renv::snapshot()
+```
+:::
+::: {.column width="48%"}
+**Python** (in the Terminal)
+```{bash versions-py, eval=FALSE}
+# a private environment
+python3 -m venv .venv
+source .venv/bin/activate
+
+# save exact package versions
+pip freeze > requirements.txt
+```
+:::
+::::::
+
+\normalsize
+On Windows, activate with `.venv\Scripts\activate`.
+
+
+## Open science practices (Johnson Lab)
+\center
+![](openFigs/openjlab.png){height="66%"}
+
+
+## Open science practices (Johnson Lab)
+\center
+![](openFigs/TBSP2.png){height="58%"}
+
+\tiny
+Code: [https://github.com/wevanjohnson/tbsp_malnutrition](https://github.com/wevanjohnson/tbsp_malnutrition)
+
+Software: [https://github.com/compbiomed/TBSignatureProfiler](https://github.com/compbiomed/TBSignatureProfiler) and [Bioconductor](https://bioconductor.org/packages/release/bioc/html/TBSignatureProfiler.html)
+
+
+## Open science practices (Johnson Lab)
+\center
+![](openFigs/TBSP1.png){height="58%"}
+
+\tiny
+Data: [GEO GSE101705](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE101705) and [GEO GSM4609421](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM4609421)
+
+R Markdown: [https://github.com/wevanjohnson/tbsp_malnutrition](https://github.com/wevanjohnson/tbsp_malnutrition)
+
+
+## Open science practices (Johnson Lab)
+\center
+![](openFigs/microbiomeshiny.png){height="60%"}
+
+\tiny
+Shiny app: [https://carbohydratequalitymicrobiome.shinyapps.io/supplementalapp/](https://carbohydratequalitymicrobiome.shinyapps.io/supplementalapp/)
+
+
+## Open science practices (Johnson Lab)
+\center
+![](openFigs/docker.png){height="58%"}
+
+\tiny
+GitHub: [https://github.com/schifferl/tuberculosis](https://github.com/schifferl/tuberculosis)
+
+Docker Hub: [https://hub.docker.com/r/schifferl/tuberculosis.pipeline](https://hub.docker.com/r/schifferl/tuberculosis.pipeline)
+
+
+# A Quick Look: Nextflow and Docker
+
+## What is Nextflow?
+\large
+A framework for writing and running computational pipelines
+
+- Runs steps in **parallel** on a laptop, a cluster (HPC), or the cloud
+- Each step is a **process**; a **workflow** connects them
+- If something fails, it can resume where it stopped
+- Scripts are written in a language based on **Groovy**
+
+## A small Nextflow pipeline
+\scriptsize
+```groovy
+process COUNT_LINES {
+    input:
+    path input_file
+    output:
+    path "counts.txt"
+    script:
+    """
+    wc -l ${input_file} > counts.txt
+    """
+}
+
+workflow {
+    COUNT_LINES(channel.fromPath("data.txt"))
+}
+```
+
+## What is Docker?
+\large
+A platform for building and running lightweight, portable **containers**
+
+* Why Docker?
+    + The same environment in development, testing, and production
+    + Keeps software and libraries for each project separate
+* Key terms
+    + **Image:** a saved snapshot of an environment
+    + **Container:** a running copy of an image
+
+## A small Docker example
+\small
+The recipe, in a file named `Dockerfile`:
+
+```dockerfile
+FROM ubuntu:24.04
+RUN apt-get update && apt-get install -y python3
+CMD ["python3", "--version"]
+```
+
+Build the image, then run it (in the Terminal):
+
+```bash
+docker build -t my-python .
+docker run my-python
+```
+
+## Using them together
+\normalsize
+Nextflow can run each step inside its own container:
+
+\footnotesize
+```groovy
+process HELLO {
+    container 'ubuntu:24.04'
+
+    script:
+    """
+    echo "Running in a container!"
+    """
+}
+```
+
+\normalsize
+1. **Reproducible:** pipelines run the same everywhere
+2. **Scalable:** move from a laptop to HPC or the cloud
+3. **Portable:** share workflows and containers easily
+
+Learn more: [Nextflow documentation](https://www.nextflow.io/docs/latest/index.html), [Docker documentation](https://docs.docker.com)
+
+# Open Science in Practice
+
+
+## Open science and the pandemic
+\center
+![](openFigs/pandemic.png){height="64%"}
+
+
+## Open publishing
+\center
+![](openFigs/openpublishing.png){height="64%"}
+
+
+## Open hardware
+\center
+![](openFigs/openpublishing2.png){height="64%"}
+
+
+## Open data
+\center
+![](openFigs/opendata.png){height="64%"}
+
+
+## Open methods
+\center
+![](openFigs/openmethods.png){height="64%"}
+
+
+## Open reporting
+\center
+![](openFigs/openreporting.png){height="64%"}
+
+
+# Get Ready for Next Week
+
+## Before Monday: install your tools
+\large
+1. **R:** [https://cran.r-project.org](https://cran.r-project.org)
+2. **Python 3:** [https://www.python.org/downloads](https://www.python.org/downloads)
+3. **Positron:** [https://positron.posit.co](https://positron.posit.co)
+4. A free **GitHub** account: [https://github.com](https://github.com)
+
+You will also need a **Terminal** for the Unix lecture on Wednesday, January 13:
+
+- **Mac:** it's already there. Open the **Terminal** app, or the Terminal tab in Positron
+- **Windows:** see the next slide
+
+## Windows users: install WSL
+\normalsize
+**WSL** (Windows Subsystem for Linux) gives you a full Unix shell on Windows, so you can run the same commands we use in class.
+
+- Open **PowerShell as Administrator** and run:
+
+```powershell
+wsl --install
+```
+
+- This installs Ubuntu by default. **Restart** your computer when it finishes
+- On first launch, create a UNIX username and password
+- To open it later: choose *Ubuntu* from the Start Menu, or type `wsl` in PowerShell
+- Requires Windows 10 (version 2004 or later) or Windows 11
+
+## Summary
+\large
+* Reproducible = same data, same answer; replicable = new data, same conclusion
+* Testing many things and reporting one creates false discoveries
+* Unreliable results have real costs, including for patients
+* Share data, code, and methods, and record your software versions
+* Next lecture: Introduction to Positron, R, and Python
+
+## References
+\footnotesize
+- Baggerly KA, Coombes KR. Deriving chemosensitivity from cell lines. *Annals of Applied Statistics*, 2009
+- Bild AH, et al. A field guide to genomics research. *PLOS Biology*, 2014
+- Camerer CF, et al. Evaluating the replicability of social science experiments in *Nature* and *Science* between 2010 and 2015. *Nature Human Behaviour*, 2018
+- Markowetz F. Five selfish reasons to work reproducibly. *Genome Biology*, 2015
+- Open Science Collaboration. Estimating the reproducibility of psychological science. *Science*, 2015
+- Patil P, Peng RD, Leek JT. What should researchers expect when they replicate studies? *Perspectives on Psychological Science*, 2016
+- Prinz F, Schlange T, Asadullah K. Believe it or not: how much can we rely on published data on potential drug targets? *Nature Reviews Drug Discovery*, 2011
+
+## Python version
+\Large
+All code from this lecture, in Python:
+
+`python/week1/open_science.ipynb`
+
+## Session Info
+\tiny
+```{r session}
+print(sessionInfo(), locale = FALSE, tzone = FALSE)
+```
