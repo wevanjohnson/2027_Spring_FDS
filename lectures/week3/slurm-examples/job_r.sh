@@ -7,6 +7,7 @@
 #SBATCH --output=mean_age_%j.out
 
 module purge
-module load R        # check the exact name with: module spider R
+module use /projects/community/modulefiles
+module load R-Project    # check the exact name with: module spider R-Project
 
 Rscript mean_age.R

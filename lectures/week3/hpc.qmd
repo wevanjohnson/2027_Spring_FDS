@@ -74,9 +74,9 @@ A **cluster** is a group of computers, called **nodes**, that share storage and 
 ::: {.column width="56%"}
 * **1945:** ENIAC runs its first big problem, a hydrogen bomb calculation. It was built to compute artillery tables
 * **1960s-70s:** Seymour Cray designs the fastest computers in the world, the CDC 6600 and the Cray-1
-* **1980s-90s:** machines with many processors, such as the Connection Machine, and clusters of ordinary computers
+* **1980s-90s:** machines with many processors, and clusters of ordinary computers
 * **2000s:** multi-core chips and GPUs
-* **2022:** Frontier is the first on the TOP500 list to pass one **exaflop**: $10^{18}$ calculations a second
+* **2022:** Frontier starts the **exascale** era: $10^{18}$ calculations a second. By late 2026, five can
 :::
 ::: {.column width="40%"}
 \center
@@ -84,11 +84,23 @@ A **cluster** is a group of computers, called **nodes**, that share storage and 
 
 \scriptsize ENIAC
 
-![](hpcFigs/cray1.jpg){width="50%"}
+![](hpcFigs/cray1.jpg){width="38%"}
 
 Cray-1
 :::
 ::::::
+
+## Who broke the codes in World War II?
+\small
+**Not ENIAC.** It ran its first problem in December 1945, after the war ended. Codebreaking had its own machines, and they were kept secret for decades:
+
+| Code | Who broke it | The machine |
+|---|---|---|
+| **Enigma**, used by the German military | Polish mathematicians Rejewski, Różycki, and Zygalski (1930s), then Bletchley Park in Britain | The **Bombe**, 1940, designed by Alan Turing and Gordon Welchman |
+| **Lorenz**, used by the German high command | John Tiltman and Bill Tutte, by hand, 1941-42 | **Colossus**, 1944, built by Tommy Flowers for speed |
+
+\vspace{0.05in}
+Colossus was electronic, and it was running almost two years before ENIAC.
 
 ## Oxen or chickens?
 \large
@@ -133,7 +145,7 @@ Cray bet on the oxen: a few very fast processors. Today the chickens have won. E
 Amarel moved to a new operating system, Red Hat 9, in 2026. Many guides online, and some videos, describe the old one.
 
 * Software was reinstalled, so **module names and versions may differ**
-* The user guide moved: [https://go.rutgers.edu/hpc-user-guide](https://go.rutgers.edu/hpc-user-guide)
+* The user guide moved: [https://go.rutgers.edu/hpc-user-guide](https://go.rutgers.edu/hpc-user-guide). Log in with your NetID
 * If you used Amarel before, your computer may warn that the **host key changed**. OARC says to expect this. If you are not sure, email them first
 
 ## Before you connect
@@ -232,13 +244,14 @@ Programs are installed, but you must turn them on each time.
 
 ```bash
 module avail            # what is ready to load
-module spider R         # search for R, and see how to load it
-module load R           # turn it on (the exact name may differ)
+module use /projects/community/modulefiles    # add shared software
+module spider R-Project # search for R, and see how to load it
+module load R-Project   # turn it on (the exact name may differ)
 module list             # what is on now
 module purge            # turn everything off
 ```
 
-Write down the version you used, for example `module load NAME/VERSION`. Your results will be easier to repeat.
+For Python, try `module spider python`. Write down the version you used, so your results are easier to repeat.
 
 # Run Your Work with Slurm
 
@@ -261,12 +274,29 @@ srun --partition=main --cpus-per-task=1 --mem=4G \
      --time=01:00:00 --pty bash
 
 hostname               # check: you should not be on amarel1
-module load R
+module load R-Project  # exact name: module spider R-Project
 R
 exit                   # give the node back when you are done
 ```
 
 The `\` at the end of a line means the command continues on the next line.
+
+## Easier: use the Amarel Desktop
+\normalsize
+The desktop is **already on a compute node**, so you can run R right away, with no `srun`.
+
+1. In OnDemand, open **Interactive Apps**, then **Amarel Desktop**
+2. Choose hours and cores, click **Launch**, and wait for it to start
+3. Open the terminal, the black icon on the desktop
+4. Check where you are, then start R:
+
+```bash
+hostname               # a name like hal0005, not amarel1
+module load R-Project  # exact name: module spider R-Project
+R
+```
+
+`sbatch` and `srun` may not work there. Use them from a login node.
 
 ## A batch job script
 \small
@@ -280,7 +310,7 @@ The `\` at the end of a line means the command continues on the next line.
 #SBATCH --output=mean_age_%j.out
 
 module purge
-module load R        # check the exact name with: module spider R
+module load R-Project    # check the name: module spider R-Project
 
 Rscript mean_age.R
 ```
@@ -317,7 +347,7 @@ One script, 10 jobs. Each gets its own number in `$SLURM_ARRAY_TASK_ID`.
 #SBATCH --time=00:30:00
 #SBATCH --output=sample_%A_%a.out
 
-module load R
+module load R-Project
 Rscript analyze.R sample_${SLURM_ARRAY_TASK_ID}.csv
 ```
 
@@ -373,7 +403,7 @@ The files are in the course folder at `lectures/week3/slurm-examples`.
 \large
 * A cluster is many computers that share storage and a scheduler
 * Log in with `ssh` or OnDemand, and use the VPN off campus
-* Login nodes are for preparing. Compute nodes are for running
+* Login nodes are for preparing. Compute nodes are for running. The Amarel Desktop is already on one
 * Keep code in `/home`, and working data in `/scratch`
 * Load software with `module load`
 * `sbatch` to submit, `squeue` to watch, `sacct` to review
@@ -392,14 +422,15 @@ For Monday, January 25:
 \small
 **Amarel and Slurm**
 
-* OARC. *Amarel User Guide*. <https://go.rutgers.edu/hpc-user-guide>. Checked December 31, 2026
+* OARC. *Amarel User Guide*. <https://go.rutgers.edu/hpc-user-guide>
 * Arias PG (2026). *A Quick Intro to the Amarel Cluster*. OARC, Rutgers University
 * SchedMD. *Slurm documentation*. <https://slurm.schedmd.com>
 
 **History**
 
 * Sood A, Forster RA, Archer BJ, Little RC (2021). Neutronics calculation advances at Los Alamos. <https://arxiv.org/abs/2103.06260>
-* TOP500, the list of the fastest supercomputers. <https://top500.org>
+* TOP500, November 2026 list. <https://top500.org/lists/top500/2026/11/>
+* The National Museum of Computing, on the Bombe and Colossus. <https://www.tnmoc.org>
 * Photos of ENIAC and the Cray-1: Wikimedia Commons. Cluster photo: OARC
 
 ## AI use statement
