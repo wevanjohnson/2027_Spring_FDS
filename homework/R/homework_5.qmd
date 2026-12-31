@@ -63,7 +63,7 @@ Fork the <https://github.com/wevanjohnson/my.package> repository and clone it to
 
 ### Task 1.6: Improve this course (5 pts)
 
-Clone the <https://github.com/wevanjohnson/2027_Spring_FDS> repository on your computer. Find something that could be improved (typo? explain something better?), add files/changes to it, and upload it to GitHub. Send another well-annotated pull request to Dr. Johnson.
+Fork the <https://github.com/wevanjohnson/2027_Spring_FDS> repository, and clone your fork to your computer. Find something that could be improved (typo? explain something better?), add files/changes to it, and push it to your fork on GitHub. Send another well-annotated pull request to Dr. Johnson.
 
 *Your answer here.*
 

@@ -63,6 +63,8 @@ In-person lectures, live-streamed on Zoom for students unable to attend on campu
 
 ### Location & building access
 
+**FIRST DAY (MONDAY, JANUARY 4): WE WILL MEET ONLY ON ZOOM. PLEASE DO NOT COME TO THE CLASSROOM THAT DAY.**
+
 Room number and building: Room B520, Medical Science Building (MSB), 185 South Orange Avenue, Newark, NJ
 
 Zoom link for all sessions: <https://rutgers.zoom.us/j/91747429359?pwd=tUz6yiw2Fi4QMVl3Vh887Ifb4Tca07.1>
@@ -95,7 +97,7 @@ The tentative schedule is below and may be modified as needed. Homework is due b
 
 | Session | Date(s) | Topic(s) | Required Readings/ Materials | Assignments, Quizzes, and/or Exams |
 |----|----|----|----|----|
-| 1 | Mon 1/4/27 | What is data science; keeping the “science” in data science; introduction to Positron | Lecture notes, R and Python code (GitHub) |  |
+| 1 | Mon 1/4/27 | What is data science; keeping the “science” in data science; introduction to Positron | Lecture notes, R and Python code (GitHub) | **ZOOM ONLY** |
 | 2 | Wed 1/6/27 | Introduction to coding in R and Python | Lecture notes, R and Python code (GitHub) |  |
 | 3 | Mon 1/11/27 | Introduction to coding in R and Python (continued) | Lecture notes, R and Python code (GitHub) |  |
 | 4 | Wed 1/13/27 | The terminal and Unix | Lecture notes, R and Python code (GitHub) |  |
@@ -190,11 +192,12 @@ Specific examples of appropriate behavior in examinations are given below:
 
 ### Final Course Grade
 
-This is a hands-on, project-based course with no final exam. Grades are based on six homework assignments/mini projects, each worth 100 points. We teach R and Python side by side, but you only need to learn one. Choose R or Python for your homework and focus there; you can come back to the other language later. The course will also include proctored spot checks or exams. Their number, dates, and weight will be announced, and the weights below will be updated to include them.
+This is a hands-on, project-based course with no final exam. Grades are based on six homework assignments/mini projects, each worth 100 points. We teach R and Python side by side, but you only need to learn one. Choose R or Python for your homework and focus there; you can come back to the other language later. The course will also include proctored spot checks or exams. Homework and projects count for 60% of your grade, and the spot checks or exams count for 40%. Their number and dates will be announced.
 
 | Assessment type | Weight (%) |
 |----|----|
-| Homework assignments/mini projects (6 × 100 points) | 100% |
+| Homework assignments/mini projects (6 × 100 points) | 60% |
+| Spot checks or exams (proctored) | 40% |
 
 **Grading Scale**
 

@@ -1,0 +1,743 @@
+---
+title: "Git and GitHub"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: "W. Evan Johnson, Ph.D."
+date: "January 25, 2027"
+date-format: "MMMM D, YYYY"
+format:
+  beamer:
+    aspectratio: 169
+    slide-level: 2
+    pdf-engine: pdflatex
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{xcolor}
+        \setbeamercolor{frametitle}{fg=black}
+        \usepackage{graphicx}
+        \usebackgroundtemplate{\includegraphics[width=\paperwidth]{gitFigs/RH_template_Page_2.png}}
+        \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+        \setbeamerfont{frametitle}{size=\huge}
+        \usepackage{tikz}
+        \usetikzlibrary{arrows.meta}
+        \newcommand{\gitboxes}{\foreach \x/\t in {0/{Working\\folder},3.7/{Staging\\area},7.4/{Local\\repository},11.1/{GitHub\\(remote)}} \node[draw=black!60,rounded corners=2pt,fill=black!4,minimum width=2.5cm,minimum height=0.95cm,align=center,font=\small] at (\x,0) {\t};}
+        \newcommand{\gitarrow}[4]{\draw[-{Latex[length=3mm]},line width=2.2pt,#4] (#1,-0.95) -- node[below,font=\small\ttfamily,text=black] {#3} (#2,-0.95);}
+        \newcommand{\gitflow}[3]{\begin{center}\begin{tikzpicture}\gitboxes\gitarrow{#1}{#2}{#3}{red!75!black}\end{tikzpicture}\end{center}}
+        \AtBeginDocument{\author{W. Evan Johnson, Ph.D.\\
+          Professor, Division of Infectious Disease\\
+          Director, Center for Data Science\\
+          Associate Director, Center for Biomedical Informatics and Health AI\\
+          Rutgers University -- New Jersey Medical School}}
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+## Learning objectives
+\large
+By the end of this lecture you should be able to:
+
+* Explain what Git does, what GitHub does, and why data scientists use both
+* Set up Git once, and sign in to GitHub from your computer
+* Track a project with `add`, `commit`, and `push`
+* Get other people's changes with `clone` and `pull`, and fix a conflict
+* Suggest a change to someone else's project with a fork and a pull request
+* Undo common mistakes, and keep private data off GitHub
+
+## Why this lecture?
+\large
+You already know the problem:
+
+\vspace{0.05in}
+`analysis.R`, `analysis_v2.R`, `analysis_final.R`, `analysis_final_REALLY.R`
+
+\vspace{0.1in}
+
+- **Version control:** one file, with its full history. Go back any time
+- **Collaboration:** several people work on one project without overwriting each other
+- **Sharing:** journals and funders expect your code. GitHub is where people look
+- **Your portfolio:** employers and collaborators will look at your GitHub page
+
+# What Are Git and GitHub?
+
+## Git is not GitHub
+\normalsize
+| | **Git** | **GitHub** |
+|---|---|---|
+| What is it? | A program | A website |
+| Where is it? | On your computer | Online |
+| What does it do? | Records the history of a folder | Stores a copy, and helps people work together |
+| Needs the internet? | No | Yes |
+| Made by | Linus Torvalds, 2005, to build Linux | A company, 2008. Microsoft has owned it since 2018 |
+
+\vspace{0.1in}
+Git also works with other websites, such as GitLab and Bitbucket.
+
+## Words you will hear
+\normalsize
+| Word | What it means |
+|---|---|
+| **Repository** (repo) | A project folder that Git is tracking |
+| **Commit** | A saved snapshot of the project, with a message |
+| **Remote** | The copy on GitHub. Its usual nickname is `origin` |
+| **Clone** | Copy a whole repo from GitHub to your computer |
+| **Push** and **pull** | Send your commits up. Bring new commits down |
+| **Branch** | A separate line of work. The usual one is `main` |
+| **Fork** | Your own GitHub copy of someone else's repo |
+| **Pull request** | "Here is my change. Would you like to add it?" |
+
+## The four places your work can be
+\large
+\begin{center}
+\begin{tikzpicture}
+\gitboxes
+\gitarrow{0}{3.6}{git add}{red!75!black}
+\gitarrow{3.8}{7.3}{git commit}{red!75!black}
+\gitarrow{7.5}{11.1}{git push}{red!75!black}
+\end{tikzpicture}
+\end{center}
+
+* **Working folder:** the files you see and edit
+* **Staging area:** the changes you have picked for the next snapshot
+* **Local repository:** all your snapshots, in a hidden folder named `.git`
+* **GitHub:** the copy that other people can see
+
+Everything left of GitHub is on your own computer.
+
+# Set Up, Only Once
+
+## Tell Git who you are
+\normalsize
+Type these in the terminal, with your own name and email:
+
+```{.bash}
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+git config --global pull.rebase false
+```
+
+* Use the same email as your GitHub account, so your commits link to you
+* Line 3 names your first branch `main`, the same as GitHub
+* Line 4 tells `git pull` to merge. Without it, Git can stop and ask you to choose
+* Check your work with `git config --global --list`
+
+\small
+Commits show your email address. To hide it, turn on the private email address in GitHub, under Settings, Emails.
+
+## Sign in to GitHub from your computer
+\normalsize
+GitHub does **not** accept your account password in the terminal. Use the GitHub command line tool, `gh`:
+
+| Your computer | Install it |
+|---|---|
+| Mac (with Homebrew) | `brew install gh` |
+| Windows (PowerShell) | `winget install --id GitHub.cli` |
+| Ubuntu in WSL | `sudo apt install gh` |
+| Anything else | Download it from <https://cli.github.com> |
+
+\vspace{0.1in}
+Then close your terminal, and open a new one.
+
+## Sign in: one command
+\large
+```{.bash}
+gh auth login
+```
+
+It asks a few questions. Choose:
+
+1. **GitHub.com**
+2. **HTTPS**
+3. **Y**, to use this sign-in for Git
+4. **Login with a web browser**. Copy the code it shows, and paste it in your browser
+
+\normalsize
+Check that it worked with `gh auth status`.
+
+## Good to know about signing in
+\large
+* You only need to do this once on each computer
+* **Windows:** Git for Windows can also open your browser to sign in the first time you push
+* **WSL and Amarel** are separate computers to Git. Set up your name and sign in there too
+* GitHub may ask for a second step, such as a code on your phone. That is normal, and it protects your work
+* Never paste a password or an access token into your code or into an AI chat
+
+# Your First Repository
+
+## Step 1: Make an empty repo on GitHub
+\large
+1. Go to <https://github.com>, and sign in
+2. Click **+** at the top right, then **New repository**
+3. Name it `my_fds_homework`. Short names without spaces are best
+4. Choose **Public** or **Private**. You can change it later
+5. Do **not** add a README or a license yet. We want it empty
+6. Click **Create repository**, and copy the web address that ends in `.git`
+
+\vspace{0.05in}
+\normalsize
+Homework answers? Choose **Private** until the due date has passed.
+
+## Step 2: Start Git in your folder
+\normalsize
+```{.bash}
+mkdir my_fds_homework
+cd my_fds_homework
+git init
+echo "# My FDS homework" > README.md
+git status
+```
+
+```
+On branch main
+No commits yet
+Untracked files:
+        README.md
+```
+
+**Untracked** means that Git sees the file but is not saving its history yet.
+
+## Step 3: Take a snapshot
+\normalsize
+```{.bash}
+git add README.md
+git commit -m "Add a README"
+```
+
+```
+[main (root-commit) 57255ee] Add a README
+ 1 file changed, 1 insertion(+)
+```
+
+\vspace{-0.1in}
+\begin{center}
+\begin{tikzpicture}
+\gitboxes
+\gitarrow{0}{3.6}{git add}{red!75!black}
+\gitarrow{3.8}{7.3}{git commit}{red!75!black}
+\end{tikzpicture}
+\end{center}
+
+* `57255ee` is the commit's ID. Yours will be different
+* Nothing is on GitHub yet
+
+## Step 4: Connect to GitHub, and push
+\normalsize
+```{.bash}
+git remote add origin https://github.com/USERNAME/my_fds_homework.git
+git push -u origin main
+```
+
+\gitflow{7.4}{11.1}{git push}
+
+* `remote add origin` saves the web address under the nickname `origin`
+* `-u` remembers where to push. After this, just type `git push`
+* Refresh the page on GitHub. Your README is there!
+
+\small
+**Shortcut:** `gh repo create my_fds_homework --private --source=. --push` does steps 1 and 4 together.
+
+## The everyday loop
+\large
+```{.bash}
+git pull                      # get the latest version first
+# ... edit your files ...
+git status                    # what did I change?
+git diff                      # show me the exact lines
+git add analysis.R            # choose what goes in the snapshot
+git commit -m "Remove samples with missing age"
+git push                      # send it to GitHub
+```
+
+* `git pull` **first**, every day. It prevents most conflicts
+* `git add .` adds everything that changed. Check `git status` before you use it
+
+## See what changed: git diff
+\normalsize
+```{.bash}
+git diff
+```
+
+```{.diff}
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1 +1,2 @@
+ # My FDS homework
++Homework for GSND 5345Q
+```
+
+* Lines with `+` were added. Lines with `-` were removed
+* `git diff` shows changes that are not staged yet. After `git add`, use `git diff --staged`
+
+## See the history: git log
+\normalsize
+```{.bash}
+git log --oneline
+```
+
+```
+5f613b6 Describe the project
+57255ee Add a README
+```
+
+GitHub shows the same history. Click any commit to see what changed:
+
+\begin{center}
+\includegraphics[height=1.4in]{gitFigs/commit_page.png}
+\end{center}
+
+## Write commit messages you can use later
+\normalsize
+| Hard to use | Easy to use |
+|---|---|
+| `update` | `Fix the age filter in the TB analysis` |
+| `stuff` | `Add a box plot of gene counts` |
+| `final version` | `Use log2 counts in Figure 2` |
+
+\large
+\vspace{0.1in}
+
+* Start with a verb: add, fix, remove, update
+* Commit small pieces, and commit often. One idea per commit
+* Write it for yourself in six months
+
+## Git in Positron
+\normalsize
+Click the **Source Control** icon on the left. It runs the same commands.
+
+| In the terminal | In Positron |
+|---|---|
+| `git clone` | Welcome page, **New Folder from Git** |
+| `git init` | **Initialize Repository** |
+| `git status` | The list of changed files |
+| `git diff` | Click a file in the list |
+| `git add` | The **+** next to the file |
+| `git commit -m` | Type a message, and click **Commit** |
+| `git push` and `git pull` | **Sync Changes** |
+
+Learn the terminal version too: Amarel has no buttons.
+
+# What Not to Put on GitHub
+
+## Never commit private data
+\large
+**Never put these in a repo, even a private one:**
+
+* Patient data, or anything that could identify a person
+* Passwords, access tokens, and API keys
+* Data that you agreed not to share
+
+\vspace{0.05in}
+**Deleting the file later does not remove it.** It stays in the history, and other people may already have a copy.
+
+\vspace{0.05in}
+If it happens, tell your PI or Dr. Johnson **right away**. Change any password or key that was exposed.
+
+## Tell Git what to ignore
+\normalsize
+Make a file named `.gitignore` in your project, with **one name on each line**. For example:
+
+```
+.DS_Store
+.Rhistory
+.env
+data/
+```
+
+* Make this file **before** your first `git add .`
+* It does not work on files that you already committed
+* **Large files:** GitHub warns you above 50 MB, and blocks files above 100 MB
+* Put sequencing data in GEO or SRA, and the download code in your repo
+
+# Working With Other People
+
+## Clone: get a whole repo
+\normalsize
+```{.bash}
+git clone https://github.com/wevanjohnson/2027_Spring_FDS.git
+cd 2027_Spring_FDS
+```
+
+\gitflow{11.1}{0}{git clone}
+
+* You get every file **and** the full history
+* Clone once. After that, use `git pull` to get what is new
+* Do not run it inside another repo. Check with `pwd` first
+* **Do this for our course,** and type `git pull` before each class
+
+## Pull: get what is new
+\normalsize
+\begin{center}
+\begin{tikzpicture}
+\gitboxes
+\gitarrow{11.1}{7.5}{git fetch}{blue!70!black}
+\gitarrow{7.3}{0}{git merge}{blue!70!black}
+\draw[-{Latex[length=3mm]},line width=2.2pt,red!75!black] (11.1,-1.95) -- node[below,font=\small\ttfamily,text=black] {git pull = fetch + merge} (0,-1.95);
+\end{tikzpicture}
+\end{center}
+
+* `git fetch` downloads new commits, but does not change your files
+* `git merge` adds them to your files
+* `git pull` does both. This is the one you will use
+
+**Clone or pull?** Clone makes a new copy. Pull updates the copy you have.
+
+## When a push is rejected
+\normalsize
+```
+ ! [rejected]        main -> main (fetch first)
+error: failed to push some refs to ...
+hint: Updates were rejected because the remote contains work
+hint: that you do not have locally.
+```
+
+\large
+Someone else pushed first. Your work is safe! Get their changes, then push again:
+
+```{.bash}
+git pull
+git push
+```
+
+\normalsize
+Do not use `git push --force`. It can erase other people's work.
+
+## When two people change the same line
+\normalsize
+Git cannot choose for you, so it stops. This is a **conflict**:
+
+```
+CONFLICT (content): Merge conflict in README.md
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+Open the file, and you will see both versions:
+
+```
+<<<<<<< HEAD
+Homework for data science
+=======
+Homework by Ana and Ben
+>>>>>>> 1e8abb92d765ac5ce2217ffaf0a80c3cf03e6f16
+```
+
+Yours is on top, after `HEAD`. Theirs is on the bottom.
+
+## Fix a conflict
+\large
+1. Edit the file so it says what you want: yours, theirs, or both
+2. Delete the three marker lines: `<<<<<<<`, `=======`, and `>>>>>>>`
+3. Save, and finish the merge:
+
+```{.bash}
+git add README.md
+git commit -m "Combine both versions"
+git push
+```
+
+\normalsize
+Changed your mind? `git merge --abort` takes you back to before the pull.
+
+Positron marks conflicts in color, and has buttons to accept either version.
+
+## Branches: try an idea safely
+\normalsize
+```{.bash}
+git switch -c new-plot        # make a branch, and move to it
+# ... edit, add, commit ...
+git switch main               # go back. main has not changed
+git merge new-plot            # happy with it? Add it to main
+git branch -d new-plot        # clean up
+```
+
+\begin{center}
+\begin{tikzpicture}[c/.style={circle,draw=black!70,minimum size=5mm,line width=1pt}]
+\foreach \x/\n in {0/a,1.6/b,3.2/c,8/d} \node[c,fill=black!15] (m\n) at (\x,0) {};
+\node[c,fill=red!35] (b1) at (4.8,-0.9) {}; \node[c,fill=red!35] (b2) at (6.4,-0.9) {};
+\draw[line width=1.5pt] (ma)--(mb)--(mc)--(md);
+\draw[line width=1.5pt,red!75!black] (mc)--(b1)--(b2)--(md);
+\node[right] at (8.4,0) {\small\ttfamily main}; \node[left] at (4.4,-1.0) {\small\ttfamily new-plot};
+\end{tikzpicture}
+\end{center}
+
+Older guides use `git checkout`. It still works, and `git switch` is the newer command.
+
+# Pull Requests
+
+## Suggest a change to someone else's project
+\large
+You cannot push to a repo that is not yours. Instead:
+
+\normalsize
+\begin{center}
+\begin{tikzpicture}[b/.style={draw=black!60,rounded corners=2pt,fill=black!4,minimum width=3.6cm,minimum height=1.05cm,align=center,font=\small},a/.style={-{Latex[length=3mm]},line width=2pt,red!75!black},t/.style={font=\small,text=black}]
+\node[b] (o) at (0,0) {Their repo\\on GitHub};
+\node[b] (f) at (8,0) {Your fork\\on GitHub};
+\node[b] (l) at (8,-2.6) {Your computer};
+\draw[a] ([yshift=2mm]o.east) -- node[above,t]{1. fork} ([yshift=2mm]f.west);
+\draw[a] ([xshift=-6mm]f.south) -- node[left,t]{2. clone} ([xshift=-6mm]l.north);
+\draw[a] ([xshift=6mm]l.north) -- node[right,t]{3. change it, commit, push} ([xshift=6mm]f.south);
+\draw[a,blue!70!black] ([yshift=-2mm]f.west) -- node[below,t]{4. pull request} ([yshift=-2mm]o.east);
+\end{tikzpicture}
+\end{center}
+
+The owner reviews your change, and decides whether to merge it. Most open source software is built this way.
+
+## Step 1: Fork
+\normalsize
+Go to <https://github.com/wevanjohnson/my.package>. Click **Fork** at the top right, then **Create fork**.
+
+\begin{center}
+\includegraphics[height=1.6in]{gitFigs/repo_page.png}
+\end{center}
+
+This older repo still uses `master`, the old name for `main`.
+
+## Step 2: Clone your fork, and make a branch
+\normalsize
+```{.bash}
+git clone https://github.com/USERNAME/my.package.git
+cd my.package
+git switch -c add-multiply
+```
+
+* Clone **your** fork, with your username. If you clone mine, you cannot push
+* Give the branch a name that says what the change is
+
+\vspace{0.05in}
+Then make your change in Positron:
+
+1. Copy `R/add.R` to `R/multiply.R`
+2. Change the comments, the function name, and the `+` to a `*`
+3. In `DESCRIPTION`, add yourself as an author
+
+## What the change looks like
+\small
+:::::: {.columns}
+::: {.column width="49%"}
+**`R/multiply.R`**
+
+```{.r}
+#' This is my multiply function
+#'
+#' @param x the first value
+#' @param y the second value
+#' @return The product of x and y
+#' @examples
+#' multiply(2, 3)
+#'
+#' @export
+multiply <- function(x, y) {
+  x * y
+}
+```
+:::
+::: {.column width="49%"}
+**`DESCRIPTION`**
+
+```{.r}
+Authors@R: c(
+    person(given = "Evan",
+           family = "Johnson",
+           role = c("aut", "cre"),
+           email = "..."),
+    person(given = "Your",
+           family = "Name",
+           role = "aut"))
+```
+
+* Keep the first author's lines as they are
+* Do not miss the new `c(` and the last `)`
+* The `#'` lines become the help page
+:::
+::::::
+
+## Step 3: Commit and push
+\normalsize
+```{.bash}
+git status
+git add R/multiply.R DESCRIPTION
+git commit -m "Add a multiply function"
+git push -u origin add-multiply
+```
+
+```
+ * [new branch]      add-multiply -> add-multiply
+branch 'add-multiply' set up to track 'origin/add-multiply'.
+```
+
+* `git status` should list only the files that you meant to change
+* This pushes the branch to **your fork**. My repo has not changed
+
+## Step 4: Open the pull request
+\large
+1. Go to your fork on GitHub. Click **Compare & pull request**
+2. Check the direction: **base** is `wevanjohnson/my.package`, and **head** is your fork
+3. Write a clear title, and say what you changed and why
+4. Click **Create pull request**
+
+\vspace{0.05in}
+\normalsize
+Need to fix something? Commit and push to the same branch. The pull request updates by itself.
+
+\vspace{0.05in}
+**A good pull request** is small, does one thing, and is polite. Everyone can read it.
+
+## Keep your fork up to date
+\normalsize
+Your fork does not update by itself. On GitHub, click **Sync fork**. Or, in the terminal:
+
+```{.bash}
+git remote add upstream https://github.com/wevanjohnson/my.package.git
+git switch master
+git pull upstream master
+git push
+```
+
+\large
+
+* `origin` is **your** copy on GitHub
+* `upstream` is the **original** that you forked
+* For most repos, type `main` instead of `master`
+* You add `upstream` only once. `git remote -v` shows both
+
+# When Things Go Wrong
+
+## Undo
+\normalsize
+| I want to... | What to type |
+|---|---|
+| Throw away my edits to a file | `git restore file.R` |
+| Unstage a file | `git restore --staged file.R` |
+| Fix my last message, before a push | `git commit --amend -m "Better"` |
+| Undo a commit I already pushed | `git revert COMMIT_ID` |
+| See an old version of a file | `git show COMMIT_ID:file.R` |
+
+\large
+\vspace{0.1in}
+
+* `git restore` throws away edits **for good**. Look at `git diff` first
+* `git revert` is safe: it adds a new commit that undoes the old one
+* If you committed it, you can almost always get it back
+
+## Common errors
+\small
+| What you see | What to do |
+|---|---|
+| `not a git repository` | You are in the wrong folder. Use `pwd`, then `cd` |
+| `Authentication failed` | Sign in again with `gh auth login` |
+| `Permission ... denied`, or error 403 | It is not your repo. Fork it, and clone your fork |
+| `src refspec main does not match any` | Make a commit first, or check `git branch` |
+| `remote origin already exists` | `git remote set-url origin NEW_ADDRESS` |
+| `Please tell me who you are` | Set `user.name` and `user.email` |
+| A strange text editor opens | You forgot `-m`. Press Esc, type `:q!`, press Enter |
+
+\normalsize
+\vspace{0.05in}
+Read the whole message. Git often tells you the exact command to type.
+
+## Git and AI tools
+\large
+Git is your safety net when an AI tool edits your files:
+
+1. **Commit first**, so you can always go back
+2. Let the AI tool make its change
+3. Read every line with `git diff`
+4. Keep it with `git commit`, or throw it away with `git restore .`
+
+\normalsize
+\vspace{0.05in}
+
+* AI is good at explaining Git errors. Paste the message, and ask what it means
+* Ask what a command does **before** you run it, above all with `--force`, `--hard`, or `clean`
+* `git restore .` does not remove **new** files. Check `git status`
+
+# Before You Go
+
+## Your turn
+\large
+1. Set your name and email, and sign in with `gh auth login`
+2. Make `my_fds_homework`, add a `README.md`, and push it to GitHub
+3. Change the README on the GitHub website, then `git pull`. What happened?
+4. Fork `my.package`, add the multiply function, and send a pull request
+
+\vspace{0.1in}
+\normalsize
+Parts 2 and 4 are in **Homework 5**. Start them now, while the TAs can help!
+
+## Summary
+\large
+* Git records history on your computer. GitHub shares it
+* Everyday loop: `pull`, edit, `add`, `commit`, `push`
+* `clone` once, `pull` often
+* A conflict is normal. Edit the file, `add`, and `commit`
+* To change someone else's project: fork, branch, push, pull request
+* Never commit private data or passwords
+* Next lecture: Advanced R and Python programming
+
+## References
+\small
+**Books and guides**
+
+* Bryan J, Hester J, et al. *Happy Git and GitHub for the useR*. <https://happygitwithr.com>. The best place to start
+* Chacon S, Straub B (2014). *Pro Git*, 2nd edition. Apress. Free at <https://git-scm.com/book>
+* Irizarry RA. *Introduction to Data Science, Part I*. The chapter on Git and GitHub. <https://rafalab.dfci.harvard.edu/dsbook-part-1/>
+
+**Papers**
+
+* Bryan J (2018). Excuse me, do you have a moment to talk about version control? *The American Statistician* 72(1):20-27
+* Perez-Riverol Y, et al. (2016). Ten simple rules for taking advantage of Git and GitHub. *PLOS Computational Biology* 12(7):e1004947
+
+## References, continued
+\small
+**Practice and help**
+
+* GitHub's Hello World: <https://docs.github.com/en/get-started/using-github/hello-world>
+* Learn Git Branching, a game: <https://learngitbranching.js.org>
+* Git in Positron: <https://positron.posit.co/git.html>
+
+## AI use statement
+\Large
+Claude (Anthropic) was used to help format, create, and refine these slides.
+
+\large
+The course team is responsible for the content. If you find a mistake, please tell us!
+
+## Python version
+\Large
+Git works the same way for R and Python, so there is no separate notebook.
+
+\large
+In a Python project, add `__pycache__/` and `.venv/` to your `.gitignore`.
+
+## Session info
+\small
+```{r}
+#| label: session
+#| echo: false
+# R version, system, and the packages this lecture loads
+s <- sessionInfo()
+cat(s$R.version$version.string, "\n", s$running, "\n", sep = "")
+for (p in s$otherPkgs) cat(" ", p$Package, p$Version, "\n")
+
+# Python version and packages (uses the Python that Quarto is set to use)
+py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
+f <- tempfile(fileext = ".py")
+writeLines(c(
+  "import sys, platform",
+  "from importlib import metadata",
+  "print('\\nPython', platform.python_version())",
+  "for p in sys.argv[1:]:",
+  "    try: print(' ', p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: print(' ', p, 'not installed')"), f)
+if (nzchar(py)) cat(system2(py, f, stdout = TRUE), sep = "\n")
+```
+
+```{r}
+#| label: git-version
+#| echo: false
+cat(system2("git", "--version", stdout = TRUE), "\n")
+```
