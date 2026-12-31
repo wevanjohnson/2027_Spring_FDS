@@ -9,6 +9,7 @@ Each lecture in `lectures/weekN/` has a Python version here that follows it sect
 | 1 | [my_first_script.py](../lectures/week1/my-first-project/my_first_script.py) | `lectures/week1/positron.qmd` |
 | 1 | [coding_basics.ipynb](week1/coding_basics.ipynb) | `lectures/week1/coding_basics.qmd` |
 | 2 | [programming_basics.ipynb](week2/programming_basics.ipynb) | `lectures/week2/programming_basics.qmd` |
+| 4 | [advanced_programming.ipynb](week4/advanced_programming.ipynb) | `lectures/week4/advanced_programming.qmd` |
 | 5 | [my_first_report.qmd](week5/my_first_report.qmd) | `lectures/week5/quarto.qmd` |
 | 8 | [open_science.ipynb](week8/open_science.ipynb) | `lectures/week8/open_science.qmd` |
 

@@ -1,0 +1,1336 @@
+---
+title: "Advanced R and Python Programming"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: "W. Evan Johnson, Ph.D."
+date: "January 27, 2027"
+date-format: "MMMM D, YYYY"
+format:
+  beamer:
+    aspectratio: 169
+    slide-level: 2
+    pdf-engine: pdflatex
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{xcolor}
+        \setbeamercolor{frametitle}{fg=black}
+        \usepackage{graphicx}
+        \usebackgroundtemplate{\includegraphics[width=\paperwidth]{advancedFigs/RH_template_Page_2.png}}
+        \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+        \setbeamerfont{frametitle}{size=\huge}
+        \usepackage{tikz}
+        \AtBeginDocument{\author{W. Evan Johnson, Ph.D.\\
+          Professor, Division of Infectious Disease\\
+          Director, Center for Data Science\\
+          Associate Director, Center for Biomedical Informatics and Health AI\\
+          Rutgers University -- New Jersey Medical School}}
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+options(width = 44)
+```
+
+## Learning objectives
+\large
+By the end of this lecture you should be able to:
+
+* Write small functions that work together, and keep them in their own file
+* Repeat a task over many groups or files without copying code
+* Stop with a clear message when something is wrong
+* Find a bug with the debugger, and catch the next one with a test
+* Make slow code faster, and know when it is not worth it
+* Recognize classes, such as S3 and S4 in R
+
+## Why this lecture?
+\large
+- On January 11 you wrote functions. Real projects have dozens, and they must work together
+- The worst bugs give **no error**. They just give the wrong answer
+- Someone will need to run your code again. Often, that someone is you
+- In two weeks you will build a package, which is functions, help pages, and tests
+
+\vspace{0.1in}
+**Remember:** you only need one language. In the Python code, `#>` marks what Python prints.
+
+# Functions That Work Together
+
+## Where we left off
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-1
+library(cdslabs)
+
+region_rate <- function(data, name) {
+  d <- data[data$region == name, ]
+  if (nrow(d) == 0) {
+    stop("No region named ", name)
+  }
+  sum(d$total) /
+    sum(d$population) * 100000
+}
+region_rate(murders, "South")
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-1
+#| eval: false
+import pandas as pd
+import numpy as np
+murders = pd.read_csv("../data/murders.csv")
+
+def region_rate(data, name):
+    d = data[data["region"] == name]
+    if len(d) == 0:
+        raise ValueError(
+            f"No region named {name}")
+    return float(d["total"].sum() /
+        d["population"].sum() * 100000)
+round(region_rate(murders, "South"), 2)
+#> 3.63
+```
+:::
+::::
+
+\normalsize
+
+This is one answer to the last "Your turn".
+
+## What makes a good function?
+\large
+
+* It does **one job**. If you need "and" to describe it, make it two functions
+* Everything it needs comes in through the **arguments**
+* It **returns** its answer, and does not change anything else
+* It fits on one screen
+* Its name is a verb or says what you get: `region_rate`, `read_counts`
+
+\vspace{0.1in}
+Then a big analysis becomes a short list of steps that reads like your methods section.
+
+## Return more than one thing
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-2
+#| results: hold
+region_stats <- function(data, name) {
+  d <- data[data$region == name, ]
+  list(states = nrow(d),
+       rate = region_rate(data, name))
+}
+s <- region_stats(murders, "West")
+s$states
+round(s$rate, 2)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-2
+#| eval: false
+def region_stats(data, name):
+    d = data[data["region"] == name]
+    return {
+        "states": len(d),
+        "rate": region_rate(data, name)}
+
+s = region_stats(murders, "West")
+s["states"]           #> 13
+round(s["rate"], 2)   #> 2.66
+```
+:::
+::::
+
+\normalsize
+
+A function returns one object, so put the pieces in a **list** (R) or a **dictionary** (Python). Name each piece, so you can pick it out by name.
+
+## Functions can take functions
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-3
+#| results: hold
+rate <- murders$total /
+  murders$population * 100000
+
+describe <- function(x, f) {
+  round(f(x), 2)
+}
+describe(rate, mean)
+describe(rate, median)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-3
+#| eval: false
+rate = (murders["total"] /
+    murders["population"] * 100000)
+
+def describe(x, f):
+    return round(float(f(x)), 2)
+
+describe(rate, np.mean)     #> 2.78
+describe(rate, np.median)   #> 2.69
+```
+:::
+::::
+
+\normalsize
+
+\large
+Write `mean`, not `mean()`. Without the parentheses, you hand over the function itself instead of running it.
+
+## Tiny functions without a name
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-4
+#| results: hold
+describe(rate, \(x) max(x) - min(x))
+
+sapply(1:4, \(x) x^2 + 1)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-4
+#| eval: false
+describe(rate, lambda x:
+         x.max() - x.min())   #> 16.13
+
+[x**2 + 1 for x in range(1, 5)]
+#> [2, 5, 10, 17]
+```
+:::
+::::
+
+\normalsize
+
+\large
+
+* Use these for a short, one-time job. R: `\(x)`. Python: `lambda x:`
+* `\(x)` is short for `function(x)`. You will see both
+* If it needs more than one line, give it a name
+
+## Pass extra arguments along
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-5
+#| results: hold
+round_mean <- function(x, ...) {
+  round(mean(x, ...), 1)
+}
+x <- c(1.25, NA, 3)
+round_mean(x)
+round_mean(x, na.rm = TRUE)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-5
+#| eval: false
+def round_mean(x, **kwargs):
+    return round(float(
+        x.mean(**kwargs)), 1)
+
+x = pd.Series([1.25, None, 3])
+round_mean(x, skipna=False)   #> nan
+round_mean(x)                 #> 2.1
+```
+:::
+::::
+
+\normalsize
+
+\large
+
+* `...` and `**kwargs` hand extra arguments to the function inside
+* **The defaults differ!** With a missing value, R answers `NA`. pandas skips it without telling you
+
+## Say what your function does
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-6
+#' Rate per 100,000 people
+#'
+#' @param count number of events
+#' @param population number of people
+#' @param per rate is per this many
+#' @return the rate
+rate_per <- function(count, population,
+                     per = 100000) {
+  count / population * per
+}
+rate_per(135, 4779736)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-6
+#| eval: false
+def rate_per(count, population,
+             per=100000):
+    """Rate per 100,000 people.
+
+    count: number of events
+    population: number of people
+    per: rate is per this many
+    """
+    return count / population * per
+
+round(rate_per(135, 4779736), 2)
+#> 2.82
+```
+:::
+::::
+
+\normalsize
+
+R packages turn the `#'` lines into a help page. Python shows the text in quotes, the **docstring**, when you type `help(rate_per)`.
+
+## Keep functions in their own file
+\normalsize
+```
+my-project/
+    functions.R          functions.py          the functions
+    test_functions.R     test_functions.py     the tests
+    analysis.qmd                               uses them
+```
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-7
+#| eval: false
+source("functions.R")
+
+region_rate(murders, "South")
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-7
+#| eval: false
+from functions import region_rate
+
+region_rate(murders, "South")
+```
+:::
+::::
+
+\normalsize
+
+* Your report stays short, and two reports can share the same functions
+* This folder is ready for you: `lectures/week4/my-functions/`
+* After you edit `functions.py`, restart Python. `import` reads the file only once
+
+# Repeat Without Copying
+
+## One function, many inputs
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-8
+regions <- c("Northeast", "South",
+             "North Central", "West")
+
+sapply(regions, \(r) {
+  round(region_rate(murders, r), 2)
+})
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-8
+#| eval: false
+regions = ["Northeast", "South",
+           "North Central", "West"]
+
+{r: round(region_rate(murders, r), 2)
+ for r in regions}
+#> {'Northeast': 2.66, 'South': 3.63,
+#>  'North Central': 2.73, 'West': 2.66}
+```
+:::
+::::
+
+\normalsize
+
+\large
+This is called **mapping** a function over a set of inputs. It replaces four copies of the same line.
+
+If it works for one region, it works the same way for all of them.
+
+## Which one do I use?
+\small
+| You want back | R | R, with `purrr` | Python |
+|:-----------------|:---------------------|:---------------|:-------------------------|
+| A list, any contents | `lapply(x, f)` | `map(x, f)` | `[f(i) for i in x]` |
+| A vector | `sapply(x, f)` | `map_dbl(x, f)` | `[f(i) for i in x]` |
+| A vector, type checked | `vapply(x, f, numeric(1))` | `map_dbl(x, f)` | |
+| Two inputs together | `mapply(f, x, y)` | `map2(x, y, f)` | `[f(i, j) for i, j in` `zip(x, y)]` |
+
+\normalsize
+`sapply` guesses what to give back, which can surprise you. In a package, use `vapply` or `map_dbl`, which stop if the type is wrong.
+
+## Split, apply, combine
+What is the highest state rate in each region?
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-9
+murders$rate <- murders$total /
+  murders$population * 100000
+
+groups <- split(murders, murders$region)
+sapply(groups, \(d) max(d$rate))
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-9
+#| eval: false
+murders["rate"] = (murders["total"] /
+    murders["population"] * 100000)
+
+groups = murders.groupby("region")
+print(groups["rate"].max().round(2))
+#> region
+#> North Central     5.36
+#> Northeast         3.60
+#> South            16.45
+#> West              3.63
+#> Name: rate, dtype: float64
+```
+:::
+::::
+
+\normalsize
+
+**Split** into groups, **apply** a function to each, **combine** the answers.
+
+## Many files: make some to practice on
+\normalsize
+Real data often come as one file per patient, plate, or clinic. Here is one file per region:
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-10
+folder <- file.path(tempdir(), "regions")
+dir.create(folder, showWarnings = FALSE)
+
+for (r in names(groups)) {
+  write.csv(groups[[r]],
+    file.path(folder, paste0(r, ".csv")),
+    row.names = FALSE)
+}
+list.files(folder)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-10
+#| eval: false
+import tempfile
+from pathlib import Path
+folder = Path(tempfile.mkdtemp())
+
+for r, d in groups:
+    d.to_csv(folder / f"{r}.csv",
+             index=False)
+
+sorted(f.name for f in folder.glob("*.csv"))
+#> ['North Central.csv', 'Northeast.csv',
+#>  'South.csv', 'West.csv']
+```
+:::
+::::
+
+\normalsize
+
+`tempdir()` and `tempfile` make a scratch folder for practice.
+
+## Many files: read them all
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-11
+#| results: hold
+files <- list.files(folder,
+  pattern = "\\.csv$", full.names = TRUE)
+
+all_data <- do.call(rbind,
+  lapply(files, read.csv))
+
+dim(all_data)
+sum(all_data$total) == sum(murders$total)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-11
+#| eval: false
+files = sorted(folder.glob("*.csv"))
+
+all_data = pd.concat(
+    [pd.read_csv(f) for f in files])
+
+all_data.shape   #> (51, 6)
+bool(all_data["total"].sum() ==
+     murders["total"].sum())   #> True
+```
+:::
+::::
+
+\normalsize
+
+\large
+
+* The same three lines read 4 files or 4,000
+* **Always check** the result: the number of rows, and a total you already know
+
+# Random, but Repeatable
+
+## Set the seed
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-12
+#| results: hold
+set.seed(2027)
+sample(1:100, 3)
+sample(1:100, 3)
+
+set.seed(2027)
+sample(1:100, 3)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-12
+#| eval: false
+rng = np.random.default_rng(2027)
+print(rng.integers(1, 101, 3))
+#> [64  1 15]
+print(rng.integers(1, 101, 3))
+#> [39 29  9]
+rng = np.random.default_rng(2027)
+print(rng.integers(1, 101, 3))
+#> [64  1 15]
+```
+:::
+::::
+
+\normalsize
+
+
+* A **seed** makes random numbers come out the same every time you run the code
+* Set it **once**, near the top. Any number works
+* R and Python give different numbers from the same seed
+
+## Repeat a random step: the bootstrap
+How sure are we about the average state rate? Resample the states 2,000 times:
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-13
+set.seed(2027)
+boot <- replicate(2000,
+  mean(sample(murders$rate,
+              replace = TRUE)))
+
+round(quantile(boot, c(0.025, 0.975)), 1)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-13
+#| eval: false
+rng = np.random.default_rng(2027)
+r = murders["rate"].to_numpy()
+boot = [rng.choice(r, len(r)).mean()
+        for i in range(2000)]
+
+np.quantile(boot, [0.025, 0.975]
+            ).round(1).tolist()
+#> [2.2, 3.5]
+```
+:::
+::::
+
+\normalsize
+
+\large
+`replicate` runs the same code many times and keeps every answer. This gives a rough 95% interval for the mean, with no formula. Resampling returns in the machine learning course.
+
+# When Something Is Wrong
+
+## Stop early, with a clear message
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-14
+#| error: true
+rate_per <- function(count, population,
+                     per = 100000) {
+  if (any(population <= 0)) {
+    stop("population must be above 0")
+  }
+  count / population * per
+}
+rate_per(5, 0)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-14
+#| eval: false
+def rate_per(count, population,
+             per=100000):
+    if population <= 0:
+        raise ValueError(
+            "population must be above 0")
+    return count / population * per
+
+rate_per(5, 1000)   #> 500.0
+```
+:::
+::::
+
+\normalsize
+
+Without the check, R answers `Inf`, and you may not notice until your paper is in review. A clear error now is much better than a wrong number later.
+
+## Errors, warnings, and messages
+\normalsize
+| | What it means | R | Python |
+|---|---|---|---|
+| **Error** | I cannot go on. The code stops | `stop()` | `raise` |
+| **Warning** | I finished, but look at this | `warning()` | `warnings.warn()` |
+| **Message** | Just so you know | `message()` | `print()` |
+
+\large
+\vspace{0.1in}
+
+* **Read them.** `NAs introduced by coercion` means you lost some data
+* Quick check: `stopifnot(nrow(d) > 0)` (R), `assert len(d) > 0` (Python)
+
+## Keep going after an error
+One bad file should not stop a job that runs all night:
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-15
+#| message: true
+safe_rate <- function(name) {
+  tryCatch(region_rate(murders, name),
+    error = function(e) {
+      message("Skipped: ",
+              conditionMessage(e))
+      NA
+    })
+}
+sapply(c("South", "Midwest"), safe_rate)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-15
+#| eval: false
+def safe_rate(name):
+    try:
+        return round(
+            region_rate(murders, name), 2)
+    except ValueError as e:
+        print("Skipped:", e)
+        return None
+
+[safe_rate(r) for r in
+ ["South", "Midwest"]]
+#> Skipped: No region named Midwest
+#> [3.63, None]
+```
+:::
+::::
+
+\normalsize
+
+**Do not hide errors.** Say what you skipped, and name the error you expect.
+
+# Find the Bug
+
+## Read the error
+:::: {.columns}
+::: {.column width="42%"}
+**R**
+
+\footnotesize
+```
+> region_rate(murders, "Midwest")
+Error in region_rate(murders,
+  "Midwest") :
+  No region named Midwest
+```
+
+\normalsize
+Then type `traceback()` to see which function called which.
+:::
+::: {.column width="56%"}
+**Python**
+
+\scriptsize
+```
+Traceback (most recent call last):
+  File "analysis.py", line 5, in <module>
+    region_rate(murders, "Midwest")
+  File "functions.py", line 24, in region_rate
+    raise ValueError(f"No region named {name}")
+ValueError: No region named Midwest
+```
+
+\normalsize
+**Start at the last line.** It says what went wrong. Then look up for the last line that is **your** code.
+:::
+::::
+
+\vspace{0.1in}
+**The fix is often in the data.** Here, the data say `North Central`, not `Midwest`. Look with `unique(murders$region)`.
+
+## The worst bugs give no error
+Which one is the murder rate for the South?
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-16
+#| results: hold
+south <- murders[
+  murders$region == "South", ]
+
+round(mean(south$rate), 2)
+round(region_rate(murders, "South"), 2)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-16
+#| eval: false
+south = murders[
+    murders["region"] == "South"]
+
+round(float(south["rate"].mean()), 2)
+#> 4.42
+round(region_rate(murders, "South"), 2)
+#> 3.63
+```
+:::
+::::
+
+\normalsize
+
+\large
+Both lines run. The first gives every state the same weight, so Washington, D.C. (0.6 million people) counts as much as Texas (25 million).
+
+**No tool will catch this for you.** Try your code on a tiny example where you can work out the answer by hand.
+
+## Two famous traps
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-17
+x <- c()       # nothing in it
+
+for (i in 1:length(x)) {
+  print(i)
+}
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-17
+#| eval: false
+def add_id(id, ids=[]):
+    ids.append(id)
+    return ids
+
+add_id("P1")   #> ['P1']
+add_id("P2")   #> ['P1', 'P2']
+```
+:::
+::::
+
+\normalsize
+
+\vspace{0.2in}
+\normalsize
+:::: {.columns}
+::: {.column width="48%"}
+`1:0` counts **down**: 1, 0. The loop runs twice on empty data. Write `for (i in seq_along(x))`.
+:::
+::: {.column width="48%"}
+The default list is made **once**, and every call shares it. Write `ids=None`, and make a new list inside.
+:::
+::::
+
+## Stop inside your code, and look around
+\normalsize
+:::: {.columns}
+::: {.column width="50%"}
+**In Positron**
+
+1. Click to the left of a line number. A red dot appears: a **breakpoint**
+2. Run your code. It stops there
+3. Look at the values in the **Variables** pane
+4. Step to the next line, or continue
+
+\vspace{0.05in}
+**Without Positron**, for example on Amarel, put `browser()` (R) or `breakpoint()` (Python) in your function, and run it.
+:::
+::: {.column width="46%"}
+| Type | What happens |
+|:-----------|:---------------------|
+| `n` | Run the next line |
+| `s` | Step into a function |
+| `c` | Continue |
+| `Q` or `q` | Quit |
+| A name | Show its value |
+
+\vspace{0.05in}
+In Python, use `p name` to show a value.
+
+Take the line out when you are done!
+:::
+::::
+
+# Test Your Code
+
+## A test is an example with a known answer
+\large
+You already check your code by trying it. A **test** saves that check, so the computer can run it again after every change.
+
+\normalsize
+What to test:
+
+* **A known answer:** 5 events in 100,000 people is a rate of 5
+* **The edges:** zero events, one row, empty data, missing values
+* **Bad input:** does it stop with the right message?
+* **Every bug you fix:** write a test that fails, then fix the bug. It can never come back quietly
+
+\vspace{0.05in}
+A few good tests are worth more than many weak ones.
+
+## Write a test
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-18
+library(testthat)
+
+test_that("rate_per works", {
+  expect_equal(rate_per(5, 100000), 5)
+  expect_equal(rate_per(0, 1000), 0)
+  expect_error(rate_per(5, 0), "above 0")
+})
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-18
+#| eval: false
+def test_known_answers():
+    assert rate_per(5, 100000) == 5
+    assert rate_per(0, 1000) == 0
+
+test_known_answers()
+# no output means it passed
+```
+:::
+::::
+
+\normalsize
+
+\normalsize
+
+* **R:** the `testthat` package. To run a file: `test_file("test_functions.R")`
+* **Python:** `pytest`. In the terminal, type `pytest`. It finds the tests by name
+* For an expected error in Python, use `with pytest.raises(ValueError):`
+
+## Test the code that AI writes
+\large
+AI tools write code quickly, and it usually **looks** right. That is what makes the mistakes hard to see.
+
+1. **Write the test first**, from your own understanding
+2. Ask the AI tool for the function
+3. Run your test
+4. Read the code. Can you explain every line?
+
+\vspace{0.1in}
+\normalsize
+If the AI tool writes the tests too, check the answers by hand. It can make the same mistake in both places.
+
+# Make It Faster
+
+## First, measure
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-19
+#| results: hold
+x <- as.numeric(1:1000000)
+
+y <- numeric(length(x))
+system.time(
+  for (i in seq_along(x)) y[i] <- x[i]^2
+)[["elapsed"]]
+
+system.time(y <- x^2)[["elapsed"]]
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-19
+#| eval: false
+import time
+x = np.arange(1_000_000, dtype=float)
+
+start = time.perf_counter()
+y = [i**2 for i in x]
+print(time.perf_counter() - start)
+
+start = time.perf_counter()
+y = x**2
+print(time.perf_counter() - start)
+```
+:::
+::::
+
+\normalsize
+
+Times are in seconds. The vectorized line wins in both languages.
+
+**Is it worth it?** Make it right, then clear, and only then fast.
+
+## What usually makes code slow
+\normalsize
+| Slow | Faster |
+|---|---|
+| A loop over every value | A function that works on the whole vector |
+| Growing an object: `x <- c(x, new)` in a loop | Make the full size first, or use `lapply` |
+| Adding rows to a data frame one at a time | Collect the pieces in a list, and combine **once** at the end |
+| Reading a huge CSV again and again | Read it once. For big files, try `data.table::fread` or `polars` |
+| Computing the same thing inside a loop | Compute it once, before the loop |
+
+**Find the slow part first**, with `profvis` (R) or `cProfile` (Python).
+
+## Use more than one core
+\footnotesize
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{.r}
+library(parallel)
+cl <- makeCluster(4)
+clusterExport(cl,
+  c("murders", "region_rate"))
+
+ans <- parLapply(cl, regions,
+  \(r) region_rate(murders, r))
+
+stopCluster(cl)
+```
+:::
+::: {.column width="48%"}
+**Python**, in a script
+
+```{.python}
+from concurrent.futures import (
+    ProcessPoolExecutor)
+from functions import region_rate
+# murders and regions as before
+if __name__ == "__main__":
+    with ProcessPoolExecutor(4) as pool:
+        ans = list(pool.map(region_rate,
+            [murders] * 4, regions))
+```
+:::
+::::
+
+\normalsize
+
+* Works when the pieces **do not depend on each other**: samples, genes, simulations
+* Starting the workers takes time. For a quick job like this one, it is **slower**
+* On Amarel, ask Slurm for the same number of cores: `--cpus-per-task=4`
+* For hundreds of samples, a Slurm **job array** is usually simpler
+
+# Classes: What Kind of Object Is This?
+
+## You already use classes
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-20
+#| results: hold
+class(murders)
+class(murders$rate)
+
+summary(factor(c("low", "high", "low")))
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-20
+#| eval: false
+type(murders).__name__   #> 'DataFrame'
+type("South").__name__   #> 'str'
+
+len("South")   #> 5
+len(murders)   #> 51
+```
+:::
+::::
+
+\normalsize
+
+A **class** says what kind of thing an object is, and what you can do with it.
+
+`summary` checks the class first, so numbers and categories get different answers. In Python, `len` counts letters in text, but rows in a data frame.
+
+## Make your own class
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-21
+new_patient <- function(id, age) {
+  stopifnot(age >= 0)
+  structure(list(id = id, age = age),
+            class = "patient")
+}
+
+print.patient <- function(x, ...) {
+  cat("Patient", x$id, "age", x$age, "\n")
+}
+new_patient("P1", 34)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-21
+#| eval: false
+class Patient:
+    def __init__(self, id, age):
+        assert age >= 0
+        self.id = id
+        self.age = age
+
+    def __repr__(self):
+        return (f"Patient {self.id} "
+                f"age {self.age}")
+
+Patient("P1", 34)   #> Patient P1 age 34
+```
+:::
+::::
+
+\normalsize
+
+* **R (S3):** a list with a class label. `print` finds the function named `print.patient`
+* **Python:** `__init__` runs when you make one, and `self` is the object itself
+* Both refuse a patient aged -5
+
+## Stricter classes, with named slots
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-22
+#| results: hold
+setClass("Sample", slots = c(
+  id = "character", reads = "numeric"))
+
+s <- new("Sample",
+         id = "S1", reads = 2.5e6)
+s@reads
+
+# reads = "many" would stop with an error
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-22
+#| eval: false
+from dataclasses import dataclass
+
+@dataclass
+class Sample:
+    id: str
+    reads: float
+
+s = Sample("S1", 2.5e6)
+s.reads   #> 2500000.0
+s   #> Sample(id='S1', reads=2500000.0)
+```
+:::
+::::
+
+\normalsize
+
+* **R (S4):** each slot has a type, and R refuses the wrong one. Get a slot with `@`
+* **Python:** a dataclass writes `__init__` for you. The types are notes for the reader, and Python does **not** check them
+
+## Which classes will you meet?
+\small
+| Class | What it looks like | Where you will see it |
+|:------------|:-----------------------------|:-------------------------------|
+| **S3** (R) | `structure(list(), class = "x")`, `x$age` | Most of R: data frames, `lm` |
+| **S4** (R) | `setClass()`, `x@reads` | Bioconductor, such as `SummarizedExperiment` |
+| **R6** (R) | `R6Class()`, `x$add()` | Shiny, and objects that change in place |
+| **Class** (Python) | `class X:`, `x.fit()` | Everywhere: pandas, scikit-learn |
+
+\normalsize
+
+* **Using** classes matters every day. **Writing** them can wait
+* You may also see **S7**, a newer R system that ggplot2 now uses
+* Homework 4 asks when you would use S3, S4, and R6
+
+# Before You Go
+
+## Your turn
+\large
+Open the folder `lectures/week4/my-functions/`. Pick R or Python.
+
+1. Run the tests. Do they all pass?
+2. Break `region_rate` on purpose: use the mean of the state rates. Which test catches it?
+3. Add a function, `highest_state(data, name)`, which returns the state with the highest rate in a region
+4. Write two tests for it: one known answer, and one bad region
+5. Use it on all four regions, without copying a line
+
+**Want more?** Commit each step with Git, as you learned on Monday.
+
+## R and Python side by side
+\small
+| Task | R | Python |
+|---|---|---|
+| Tiny function | `\(x) x + 1` | `lambda x: x + 1` |
+| Load my functions | `source("functions.R")` | `from functions import *` |
+| Map over inputs | `sapply(x, f)` | `[f(i) for i in x]` |
+| Stop with an error | `stop("...")` | `raise ValueError("...")` |
+| Handle an error | `tryCatch()` | `try:` and `except:` |
+| Pause and look | `browser()` | `breakpoint()` |
+| Test | `testthat` | `pytest` |
+| Make it repeatable | `set.seed(1)` | `np.random.default_rng(1)` |
+
+## Summary
+\large
+
+* Write small functions, one job each, and keep them in their own file
+* Map a function over groups or files instead of copying code
+* Check inputs early, and stop with a clear message
+* Read the error, then use a breakpoint to look around
+* Save your checks as tests, above all for code that AI wrote
+* Make it right, then clear, then fast
+* Next lecture, Monday, February 1: Quarto and data structures
+
+## References
+\footnotesize
+**Books**
+
+* Wickham H (2019). *Advanced R*, 2nd edition. Chapman and Hall/CRC. <https://adv-r.hadley.nz>
+* Wickham H, Bryan J (2023). *R Packages*, 2nd edition. O'Reilly. The testing chapters. <https://r-pkgs.org>
+* Irizarry RA (2020). *Introduction to Data Science*. Chapman and Hall/CRC. <https://rafalab.github.io/dsbook/>
+* McKinney W (2022). *Python for Data Analysis*, 3rd edition. O'Reilly. <https://wesmckinney.com/book/>
+
+**Paper**
+
+* Wilson G, et al. (2017). Good enough practices in scientific computing. *PLOS Computational Biology* 13(6):e1005510
+
+## References, continued
+\small
+**Data and other sources**
+
+* `murders` data: Irizarry RA, Gill A. `dslabs`. <https://CRAN.R-project.org/package=dslabs>, from `cdslabs`: <https://github.com/wevanjohnson/cdslabs>
+* `testthat`: <https://testthat.r-lib.org>. `pytest`: <https://docs.pytest.org>
+
+## AI use statement
+\Large
+Claude (Anthropic) was used to help format, create, and refine these slides.
+
+\large
+The course team is responsible for the content. If you find a mistake, please tell us!
+
+## Python version
+\large
+Every Python example from today is in a notebook you can run in Positron:
+
+`python/week4/advanced_programming.ipynb`
+
+The practice functions and tests, for both languages, are in `lectures/week4/my-functions/`.
+
+## Session info
+\small
+```{r}
+#| label: session
+#| echo: false
+# R version, system, and the packages this lecture loads
+s <- sessionInfo()
+cat(s$R.version$version.string, "\n", s$running, "\n", sep = "")
+for (p in s$otherPkgs) cat(" ", p$Package, p$Version, "\n")
+
+# Python version and packages (uses the Python that Quarto is set to use)
+py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
+f <- tempfile(fileext = ".py")
+writeLines(c(
+  "import sys, platform",
+  "from importlib import metadata",
+  "print('\\nPython', platform.python_version())",
+  "for p in sys.argv[1:]:",
+  "    try: print(' ', p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: print(' ', p, 'not installed')"), f)
+if (nzchar(py)) cat(system2(py, c(f, "pandas", "numpy"), stdout = TRUE), sep = "\n")
+```

@@ -106,7 +106,7 @@ The tentative schedule is below and may be modified as needed. Homework is due b
 | 6 | Mon 1/25/27 | Git and GitHub | Lecture notes, R and Python code (GitHub) |  |
 | 7 | Wed 1/27/27 | Advanced R and Python programming | Lecture notes, R and Python code (GitHub) |  |
 | 8 | Mon 2/1/27 | Literate programming (Quarto, Jupyter); data structures in R and Python | Lecture notes, R and Python code (GitHub) |  |
-| 9 | Wed 2/3/27 | Tidy data wrangling with the tidyverse and pandas | Lecture notes, R and Python code (GitHub) |  |
+| 9 | Wed 2/3/27 | Data wrangling in R and Python (tidyverse and pandas) | Lecture notes, R and Python code (GitHub) |  |
 | 10 | Mon 2/8/27 | Creating R and Python packages | Lecture notes, R and Python code (GitHub) |  |
 | 11 | Wed 2/10/27 | Shiny for R and Python | Lecture notes, R and Python code (GitHub) |  |
 | 12 | Mon 2/15/27 | General plotting principles; intro to ggplot2 and Python plotting | Lecture notes, R and Python code (GitHub) |  |
