@@ -1,0 +1,1003 @@
+---
+title: "Creating R and Python Packages"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: "W. Evan Johnson, Ph.D."
+date: "February 8, 2027"
+date-format: "MMMM D, YYYY"
+format:
+  beamer:
+    aspectratio: 169
+    slide-level: 2
+    pdf-engine: pdflatex
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{xcolor}
+        \setbeamercolor{frametitle}{fg=black}
+        \usepackage{graphicx}
+        \usebackgroundtemplate{\includegraphics[width=\paperwidth]{packagesFigs/RH_template_Page_2.png}}
+        \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+        \setbeamerfont{frametitle}{size=\huge}
+        \usepackage{tikz}
+        \AtBeginDocument{\author{W. Evan Johnson, Ph.D.\\
+          Professor, Division of Infectious Disease\\
+          Director, Center for Data Science\\
+          Associate Director, Center for Biomedical Informatics and Health AI\\
+          Rutgers University -- New Jersey Medical School}}
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+## Learning objectives
+\large
+By the end of this lecture you should be able to:
+
+* Explain what a package is, and name its main parts
+* Turn your functions into an R or a Python package that installs
+* Write help pages, and decide which functions users can see
+* Declare the other packages that yours needs
+* Test your package, and check that it is ready to share
+* Share it on GitHub, so anyone can install it with one line
+
+## Why this lecture?
+\large
+- A method that people can **install** gets used. A method that is only in a paper often does not
+- Jeff Leek, whose tutorial inspired this lecture: without software, "that paper doesn't exist"
+- Your future self is your first user: no more copying functions between projects
+- **Homework 5** asks you to build a package and post it on GitHub
+
+\vspace{0.1in}
+**Remember:** you only need one language. In the Python code, `#>` marks what Python prints.
+
+# What Is a Package?
+
+## You already use packages
+\large
+A package is **functions, help pages, and tests** in a folder with a standard layout.
+
+\normalsize
+
+| | R | Python |
+|:------------------|:-------------------------|:-------------------------|
+| Load it | `library(dplyr)` | `import pandas as pd` |
+| Main store | CRAN | PyPI |
+| Biology and genomics | Bioconductor | PyPI, Bioconda |
+| Newest version | GitHub | GitHub |
+| Our course package | `cdslabs` | `cdslabs` |
+
+The layout is standard, so tools can do the hard parts for you.
+
+## Where we left off
+\normalsize
+On January 27 we wrote two functions, and kept them in one file:
+
+\footnotesize
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```r
+rate_per <- function(count, population,
+                     per = 100000) {
+  if (any(population <= 0)) {
+    stop("population must be above 0")
+  }
+  count / population * per
+}
+```
+:::
+::: {.column width="50%"}
+**Python**
+```python
+def rate_per(count, population,
+             per=100000):
+    if population <= 0:
+        raise ValueError(
+            "population must be above 0")
+    return count / population * per
+```
+:::
+::::::
+
+\normalsize
+The other one, `region_rate`, used `rate_per` to get the rate for one region.
+
+**Today:** we turn that file into a package called `healthrates`.
+
+## What we will build
+\footnotesize
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```text
+healthrates/
+  DESCRIPTION     name, version, needs
+  NAMESPACE       what users can see
+  LICENSE
+  README.md
+  R/
+    rates.R       your functions
+  man/            help pages
+  tests/testthat/
+    test-rates.R  your tests
+```
+:::
+::: {.column width="50%"}
+**Python**
+```text
+healthrates/
+  pyproject.toml     name, version, needs
+  LICENSE
+  README.md
+  src/healthrates/
+    __init__.py      what users can see
+    rates.py         your functions
+  tests/
+    test_rates.py    your tests
+```
+:::
+::::::
+
+\normalsize
+The finished packages are in the course folder, in `lectures/week6/`.
+
+## Get your tools
+\small
+:::::: {.columns}
+::: {.column width="48%"}
+**R**, in the console
+```r
+install.packages(c("devtools",
+  "usethis", "roxygen2", "testthat"))
+```
+
+* `usethis` sets up files
+* `devtools` builds, checks, installs
+* `roxygen2` writes help pages
+* `testthat` runs tests
+
+**Windows:** also install Rtools, <https://cran.r-project.org/bin/windows/Rtools/>
+:::
+::: {.column width="48%"}
+**Python**, in your package folder (Step 1)
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install build pytest
+```
+
+* `venv` keeps this project separate
+* `build` makes the file you share
+* `pytest` runs tests
+
+**Windows:** activate with `.venv\Scripts\activate`
+:::
+::::::
+
+# Make the Package
+
+## Step 1: make the folder
+\small
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```r
+usethis::create_package(
+  "~/healthrates")
+```
+This makes `DESCRIPTION`, `NAMESPACE`, and an empty `R/` folder.
+:::
+::: {.column width="48%"}
+**Python**, in the terminal
+```bash
+cd ~
+mkdir -p healthrates/src/healthrates
+cd healthrates
+mkdir tests
+```
+Then make the files yourself, or copy ours.
+:::
+::::::
+
+\vspace{0.1in}
+\normalsize
+Now open the `healthrates` folder in Positron, so everything runs from there.
+
+**Not inside another project!** Do not put it in the course folder or in another Git repository.
+
+## Pick a good name
+\large
+* Letters and numbers, short, easy to say and to search for
+* All lower case saves people from guessing
+* R allows letters, numbers, and `.` only. No `_` and no `-`
+* In Python, use letters, numbers, and `_`
+* **Check that it is free:** search CRAN, Bioconductor, PyPI, and GitHub
+
+\vspace{0.1in}
+\normalsize
+```r
+available::available("healthrates")   # R: checks for you
+```
+
+## Step 2: say what it is
+\footnotesize
+:::::: {.columns}
+::: {.column width="48%"}
+**R:** `DESCRIPTION`
+```text
+Package: healthrates
+Title: Rates for Public Health Data
+Version: 0.1.0
+Authors@R:
+    person("Your", "Name",
+      email = "you@rutgers.edu",
+      role = c("aut", "cre"))
+Description: Calculates rates per
+    100,000 people, for a whole country
+    or for one region at a time.
+License: MIT + file LICENSE
+```
+`aut` is an author. `cre` keeps it working.
+
+**Python:** old tutorials use `setup.py`. Skip it.
+:::
+::: {.column width="50%"}
+**Python:** `pyproject.toml`
+```text
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "healthrates"
+version = "0.1.0"
+description = "Rates for health data"
+authors = [{name = "Your Name",
+            email = "you@rutgers.edu"}]
+license = "MIT"
+license-files = ["LICENSE"]
+```
+:::
+::::::
+
+## Step 3: choose a license
+\large
+With **no** license, other people may not legally use or change your code.
+
+\normalsize
+
+| License | In short |
+|:-------------|:-----------------------------------------------------------------|
+| MIT | Do almost anything, but keep my name on it |
+| Apache 2.0 | Like MIT, with rules about patents |
+| GPL-3 | Free to use and change, but if you share it, keep it GPL |
+
+* **R:** `usethis::use_mit_license("Your Name")`
+* **Python:** copy the text from <https://choosealicense.com> into a file called `LICENSE`
+* Your university may own work you do there, so ask first
+
+## Step 4: add your functions
+\normalsize
+Put your functions in a file, just as before. Then:
+
+\small
+:::::: {.columns}
+::: {.column width="48%"}
+**R:** `R/rates.R`
+```r
+usethis::use_r("rates")   # opens it
+```
+
+* Only functions go in `R/`. No `library()`, no `setwd()`, no analysis
+* One file for each group of related functions
+:::
+::: {.column width="48%"}
+**Python:** `src/healthrates/rates.py`
+
+Then list what users can see, in `src/healthrates/__init__.py`:
+```python
+from .rates import (rate_per,
+                    region_rate)
+```
+
+* The dot means "from this package"
+* Only functions here too: no analysis
+:::
+::::::
+
+## Step 5: try it
+\small
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```r
+devtools::load_all()
+rate_per(5, 250000)
+#> [1] 2
+```
+Changed your code? Run `load_all()` again.
+
+Shortcut: **Cmd+Shift+L**, or **Ctrl+Shift+L**
+:::
+::: {.column width="48%"}
+**Python**, first in the terminal
+```bash
+pip install -e .
+```
+Then in Python
+```python
+import healthrates
+healthrates.rate_per(5, 250000)
+#> 2.0
+```
+Changed your code? Restart Python.
+:::
+::::::
+
+\vspace{0.1in}
+\normalsize
+`-e` means **editable**: Python uses your files where they are, so you install only once.
+
+**Quick check:** what would `rate_per(0, 1000)` give? And `rate_per(5, 0)`?
+
+# Write the Help Pages
+
+## Documentation goes right above the code
+\footnotesize
+:::::: {.columns}
+::: {.column width="48%"}
+**R:** `roxygen2` comments
+```r
+#' Rate per 100,000 people
+#'
+#' @param count number of events
+#' @param population number of people,
+#'   above 0
+#' @param per the rate is per this many
+#' @return the rate, one for each count
+#' @examples
+#' rate_per(5, 250000)
+#' @export
+rate_per <- function(count, population,
+                     per = 100000) {
+```
+:::
+::: {.column width="50%"}
+**Python:** a docstring
+```python
+def rate_per(count, population,
+             per=100000):
+    """Rate per 100,000 people.
+
+    count: number of events
+    population: number of people,
+        above 0
+    per: the rate is per this many
+
+    >>> rate_per(5, 250000)
+    2.0
+    """
+```
+:::
+::::::
+
+\normalsize
+You wrote these on January 27. In a package, they become real help pages.
+
+## Build the help, and read it
+\small
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```r
+devtools::document()
+?rate_per
+```
+`document()` writes two things for you:
+
+* `man/`, one help page per function
+* `NAMESPACE`, the list of functions users can see
+
+**Never edit these by hand.** Change the comments, and run it again.
+:::
+::: {.column width="48%"}
+**Python**
+```python
+help(healthrates.rate_per)
+#> rate_per(count, population,
+#>          per=100000)
+#>     Rate per 100,000 people.
+#>     ...
+```
+Nothing to build. Python reads the docstring.
+
+Your examples can be tests too:
+```bash
+pytest --doctest-modules src
+```
+:::
+::::::
+
+## What can users see?
+\normalsize
+A small helper does not need to be public. Then you can change it later, and break no one's code.
+
+\footnotesize
+:::::: {.columns}
+::: {.column width="48%"}
+**R:** only functions with `@export`
+```r
+# no @export
+keep_region <- function(data, name) {
+  d <- data[data$region == name, ]
+  if (nrow(d) == 0) {
+    stop("No region named ", name)
+  }
+  d
+}
+```
+```r
+keep_region(murders, "South")
+#> could not find function "keep_region"
+```
+:::
+::: {.column width="50%"}
+**Python:** a name that starts with `_`
+```python
+def _keep_region(data, name):
+    d = data[data["region"] == name]
+    if len(d) == 0:
+        raise ValueError(
+            f"No region named {name}")
+    return d
+```
+The `_` is a promise, not a lock. It tells people: do not count on this one.
+:::
+::::::
+
+# Use Other Packages
+
+## Say what your package needs
+\small
+Our next function, `plot_rates`, makes a plot. So the package needs a plotting package.
+
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```r
+usethis::use_package("ggplot2")
+```
+This adds to `DESCRIPTION`:
+```text
+Imports:
+    ggplot2
+```
+:::
+::: {.column width="48%"}
+**Python:** in `pyproject.toml`
+```text
+dependencies = ["matplotlib",
+                "pandas"]
+```
+Then install again:
+```bash
+pip install -e .
+```
+:::
+::::::
+
+\normalsize
+
+* When someone installs your package, these are installed too
+* Every package you add is one more thing that can break. Add only what you need
+
+## Use it inside your functions
+\footnotesize
+:::::: {.columns}
+::: {.column width="48%"}
+**R:** `package::function()`, never `library()`
+```r
+plot_rates <- function(data) {
+  regions <- as.character(
+    unique(data$region))
+  rates <- sapply(regions,
+    function(r) region_rate(data, r))
+  ggplot2::ggplot() +
+    ggplot2::geom_col(
+      ggplot2::aes(regions, rates)) +
+    ggplot2::labs(x = "Region",
+      y = "Rate per 100,000")
+}
+```
+:::
+::: {.column width="50%"}
+**Python:** `import` at the top of the file
+```python
+import matplotlib.pyplot as plt
+from .rates import region_rate
+
+def plot_rates(data):
+    regions = list(data["region"].unique())
+    rates = [region_rate(data, r)
+             for r in regions]
+    fig, ax = plt.subplots()
+    ax.bar(regions, rates)
+    ax.set_xlabel("Region")
+    ax.set_ylabel("Rate per 100,000")
+    return ax
+```
+:::
+::::::
+
+\normalsize
+Why never `library()`? It changes the user's session.
+
+## Your package at work
+\small
+:::::: {.columns}
+::: {.column width="46%"}
+**R**
+```r
+library(healthrates)
+library(cdslabs)
+region_rate(murders, "South")
+#> [1] 3.626558
+plot_rates(murders)
+```
+**Python**
+```python
+import healthrates, cdslabs
+murders = cdslabs.load("murders")
+healthrates.region_rate(murders,
+                        "South")
+#> 3.6265581115555317
+healthrates.plot_rates(murders)
+```
+:::
+::: {.column width="52%"}
+![](packagesFigs/plot_rates.png){width=100%}
+
+Three lines, and no copied code.
+:::
+::::::
+
+## Data can go in a package too
+\small
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```r
+usethis::use_data(my_table)
+```
+
+* Saves it in `data/`, ready to use by name
+* Describe it, with its source, in `R/data.R`
+* Other files go in `inst/extdata/`. Find them with `system.file()`
+:::
+::: {.column width="48%"}
+**Python**
+
+* Put the files in `src/healthrates/data/`
+* Find them with `importlib.resources`
+```python
+from importlib.resources import files
+f = (files("healthrates") /
+     "data/x.csv")
+```
+:::
+::::::
+
+\vspace{0.1in}
+\normalsize
+
+* This is how `cdslabs` works in both languages
+* Keep it small. CRAN asks for 5 MB of data at most
+* **Never** put patient data in a package
+
+# Test It, and Check It
+
+## Set up your tests
+\footnotesize
+:::::: {.columns}
+::: {.column width="48%"}
+**R:** `tests/testthat/test-rates.R`
+```r
+usethis::use_testthat()     # once
+usethis::use_test("rates")
+```
+```r
+test_that("known answers", {
+  expect_equal(
+    rate_per(5, 100000), 5)
+  expect_equal(
+    rate_per(1, 200, per = 100), 0.5)
+})
+
+test_that("0 people is an error", {
+  expect_error(rate_per(5, 0))
+})
+```
+:::
+::: {.column width="50%"}
+**Python:** `tests/test_rates.py`
+```python
+import pytest
+from healthrates import rate_per
+
+
+def test_known_answers():
+    assert rate_per(5, 100000) == 5
+    assert rate_per(1, 200,
+                    per=100) == 0.5
+
+
+def test_zero_people_is_an_error():
+    with pytest.raises(ValueError):
+        rate_per(5, 0)
+```
+:::
+::::::
+
+\normalsize
+No `source()` needed now. The tests use the package itself.
+
+## Run them
+\footnotesize
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```r
+devtools::test()
+```
+```text
+i Testing healthrates
+v | F W  S  OK | Context
+v |          6 | rates
+
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 6 ]
+```
+:::
+::: {.column width="50%"}
+**Python**, in the terminal
+```bash
+pytest
+```
+```text
+collected 3 items
+
+tests/test_rates.py ...        [100%]
+
+======= 3 passed in 1.82s =======
+```
+:::
+::::::
+
+\normalsize
+R counts every `expect_`. Python counts every test function.
+
+**Make it a habit:** change something small, run the tests, commit.
+
+## Can your tests catch a mistake?
+\normalsize
+Someone (or an AI) "tidies up" the last line of `rate_per`:
+
+\small
+```r
+count / population * per     # before
+count / per * population     # after
+```
+
+:::::: {.columns}
+::: {.column width="58%"}
+\footnotesize
+```text
+Failure: rate_per gives known answers
+rate_per(1, 200, per = 100) not equal to 0.5
+  `actual`: 2
+
+Failure: region_rate adds up the region first
+region_rate(d, "A") not equal to 2
+  `actual`: 32
+```
+:::
+::: {.column width="40%"}
+\normalsize
+But look at the first test:
+
+`rate_per(5, 100000)`
+
+It still gives 5!
+
+**Quick check:** why?
+:::
+::::::
+
+\normalsize
+One easy example is not enough. Pick numbers that **would** show a mistake.
+
+## Check everything at once
+\small
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```r
+devtools::check()
+```
+```text
+-- R CMD check results ----------
+0 errors | 0 warnings | 0 notes
+```
+Runs your tests and examples, and looks for missing help and packages you forgot to declare.
+
+**Errors and warnings:** fix them. **Notes:** read them.
+:::
+::: {.column width="48%"}
+**Python**
+```bash
+python -m build
+```
+```text
+Successfully built
+healthrates-0.1.0.tar.gz and
+healthrates-0.1.0-py3-none-any.whl
+```
+Then install the `.whl` file in a new, empty environment, and run your tests there.
+:::
+::::::
+
+\vspace{0.1in}
+\normalsize
+"It works on my computer" is not enough. 
+
+# Share It
+
+## Help people get started
+\large
+
+* **README.md:** what it does, how to install it, and one short example. This is the front page on GitHub
+* **Vignette or tutorial:** a longer example with real data, from start to finish
+    + R: `usethis::use_vignette("intro")` makes one with Quarto or R Markdown
+    + Python: a notebook works well
+* **NEWS.md:** what changed in each version
+
+\vspace{0.1in}
+**Try it:** open `vignette(package = "dplyr")`. What do you see first?
+
+## Put it on GitHub
+\small
+The same steps you learned on January 25. First make an empty repository on GitHub, with no README. Then, in the terminal:
+
+```bash
+cd ~/healthrates
+git init -b main
+git add .
+git commit -m "First version of healthrates"
+git remote add origin https://github.com/YOURNAME/healthrates.git
+git push -u origin main
+```
+
+* **R shortcut:** `usethis::use_git()`, then `usethis::use_github()`
+* **Python:** make a `.gitignore` first, with `.venv/`, `__pycache__/`, and `dist/`
+* Look at what you are adding with `git status`. No passwords, and no patient data
+
+## Now anyone can install it
+\normalsize
+**R**
+```r
+remotes::install_github("YOURNAME/healthrates")
+```
+
+**Python**
+```bash
+pip install "https://github.com/YOURNAME/healthrates/archive/main.zip"
+```
+
+\vspace{0.1in}
+**Try it with a classmate:** install each other's package, and run one example. You will find something to fix in the first minute!
+
+## Give every version a number
+\large
+**1.4.2** means major 1, minor 4, patch 2.
+
+\normalsize
+
+| Change | Example | New version |
+|:------------------------------|:-----------------------------|:-------------|
+| Patch: fixed a bug | `rate_per` handles 0 people | 1.4.**3** |
+| Minor: added something | new function `rate_ratio` | 1.**5**.0 |
+| Major: old code may break | renamed `per` to `scale` | **2**.0.0 |
+
+* Change it in `DESCRIPTION` or `pyproject.toml`, and say why in `NEWS.md`
+* Below 1.0.0, people expect things to change
+* **Report the version you used in your papers**
+
+## Going further: CRAN, Bioconductor, PyPI
+\normalsize
+
+| Store | Who checks it | Good for |
+|:-------------|:-----------------------------------|:--------------------------|
+| GitHub | Nobody. You are the check | Class, your lab, new ideas |
+| CRAN | Automatic checks, then a person | General R tools |
+| Bioconductor | A public review by a person | Genomics and biology in R |
+| PyPI | Nobody. Names are first come | Python tools |
+
+* **PyPI has no review**, so check the spelling before you `pip install`
+* My ComBat method is in the Bioconductor package `sva`. Easy to install means easy to use
+
+## Building packages with AI
+\large
+AI is good at this. The layout is standard, and it has seen thousands. But **you** must understand every file:
+
+\normalsize
+
+* **Ask it to explain.** What does each line in `DESCRIPTION` or `pyproject.toml` do? What if I delete it?
+* **Check that packages are real.** AI sometimes invents a package name, and someone may have posted harmful code under it
+* **Write the known answers yourself.** If AI writes the code *and* the tests, both can have the same mistake
+* **Look for old advice:** `setup.py`, or editing `NAMESPACE` by hand
+
+\vspace{0.05in}
+**A fair test:** close the AI. Could you add one more function, with help and a test?
+
+# Before You Go
+
+## When something goes wrong
+\small
+
+| What you see | Try this |
+|:--------------------------------------------|:------------------------------------------------|
+| R: `could not find function` | Add `@export`, run `document()`, then `load_all()` |
+| R: `there is no package called` | Add it with `use_package()`, and install it |
+| R: help page is out of date | Run `document()` again |
+| Python: `No module named 'healthrates'` | Turn on your `.venv`, then `pip install -e .` |
+| Python: `cannot import name` | Add it to `__init__.py` |
+| Python: still runs the old code | Restart Python |
+| Both: it can't find the package folder | You are in the wrong folder. Check with `pwd` |
+
+## Your turn
+\large
+Add a function to `healthrates` that compares two groups:
+
+\normalsize
+```text
+rate_ratio(count1, population1, count2, population2)
+```
+
+1. Write it. Use `rate_per` inside. Don't repeat its code
+2. Write its help, with one example
+3. Make it visible to users: `@export`, or `__init__.py`
+4. Write a test where you know the answer: 20 in 1,000 compared with 5 in 1,000
+5. Run all the tests, and make this version 0.2.0
+
+\vspace{0.05in}
+**Then talk it over:** what should happen when the second group has 0 events?
+
+## One answer
+\scriptsize
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```r
+#' Compare two rates
+#'
+#' @param count1,population1 first group
+#' @param count2,population2 second group
+#' @return first rate divided by second
+#' @examples
+#' rate_ratio(20, 1000, 5, 1000)
+#' @export
+rate_ratio <- function(count1, population1,
+                       count2, population2) {
+  rate_per(count1, population1) /
+    rate_per(count2, population2)
+}
+
+test_that("rate_ratio is 4", {
+  expect_equal(
+    rate_ratio(20, 1000, 5, 1000), 4)
+})
+```
+:::
+::: {.column width="50%"}
+**Python**
+```python
+def rate_ratio(count1, population1,
+               count2, population2):
+    """First rate divided by the second.
+
+    >>> rate_ratio(20, 1000, 5, 1000)
+    4.0
+    """
+    return (rate_per(count1, population1) /
+            rate_per(count2, population2))
+
+
+def test_rate_ratio():
+    x = rate_ratio(20, 1000, 5, 1000)
+    assert x == pytest.approx(4)
+```
+
+\small
+0 events in group 2? R gives `Inf`, and Python stops with an error.
+:::
+::::::
+
+## R and Python side by side
+\footnotesize
+
+| Step | R | Python |
+|:---------------------|:------------------------------|:-------------------------------|
+| Start | `usethis::create_package()` | make the folders |
+| Name, version, needs | `DESCRIPTION` | `pyproject.toml` |
+| Functions | `R/` | `src/healthrates/` |
+| Try it | `devtools::load_all()` | `pip install -e .` |
+| Help | `#'` comments, `document()` | docstrings |
+| Make it public | `@export` | `__init__.py` |
+| Needs a package | `use_package()`, then `::` | `dependencies`, then `import` |
+| Test | `devtools::test()` | `pytest` |
+| Final check | `devtools::check()` | `python -m build` |
+| Install from GitHub | `remotes::install_github()` | `pip install` |
+
+## Summary
+\large
+
+* A package is functions, help, and tests, in a standard folder
+* `DESCRIPTION` or `pyproject.toml` says what it is and what it needs
+* Write the help next to the code, and make public only what users need
+* Test with answers you know, and that would fail if the code were wrong
+* Put it on GitHub, and anyone can install it with one line
+* AI can write a package. You need to understand it
+
+## Before next time
+\large
+
+* Start **Homework 5, Question 2**: your own K means package. It is due Monday, March 1
+* Keep working on **Homework 4**, due Monday, February 22
+* Next class, Wednesday, February 10: Shiny apps in R and Python. Install these first:
+
+\normalsize
+```r
+install.packages(c("shiny", "bslib"))
+```
+
+```bash
+pip install shiny
+```
+
+```{r}
+#| label: software
+#| include: false
+# Software versions, listed on the Acknowledgements slide
+v <- function(p) paste(p, packageVersion(p))
+software <- c(R.version$version.string, v("devtools"), v("usethis"), v("roxygen2"), v("testthat"))
+py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
+f <- tempfile(fileext = ".py")
+writeLines(c(
+  "import sys, platform",
+  "from importlib import metadata",
+  "print('Python', platform.python_version())",
+  "for p in sys.argv[1:]:",
+  "    try: print(p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: pass"), f)
+if (nzchar(py)) software <- c(software, system2(py, c(f, "pytest", "build"), stdout = TRUE))
+software <- paste(software, collapse = ", ")
+```
+
+## Acknowledgements
+\tiny
+**References.** The first version of this lecture was adapted from Leek, *How to develop an R package*, <https://github.com/jtleek/rpackages>. Also Wickham and Bryan, *R Packages*, 2nd ed. (2023), <https://r-pkgs.org>; *Python Packaging User Guide*, <https://packaging.python.org>; Beuzen and Timbers, *Python Packages* (2022), <https://py-pkgs.org>. Version numbers: <https://semver.org>. Licenses: <https://choosealicense.com>.
+
+\vspace{0.04in}
+**Data and other sources.** `murders`: `dslabs` (Irizarry and Gill), <https://CRAN.R-project.org/package=dslabs>, from `cdslabs`, <https://github.com/wevanjohnson/cdslabs>. ComBat: Johnson, Li, Rabinovic (2007), *Biostatistics* 8(1):118-127; `sva`, <https://bioconductor.org/packages/sva>.
+
+\vspace{0.04in}
+**The finished packages.** `lectures/week6/healthrates-r/` and `lectures/week6/healthrates-python/`.
+
+\vspace{0.04in}
+**AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!
+
+\vspace{0.04in}
+**Software.** `r software`.
+
+\par
