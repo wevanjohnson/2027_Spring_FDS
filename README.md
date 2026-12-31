@@ -59,7 +59,7 @@ Time: 12:00 pm – 1:50 pm (Eastern)
 
 ### Course delivery
 
-Lectures are on Zoom, with the option to attend in person in Room B520. Lectures are recorded.
+Lectures are on Zoom, and Dr. Johnson will not be in the classroom. Room B520 is available for students who would like to join Zoom together. Lectures are recorded.
 
 ### Location & building access
 
