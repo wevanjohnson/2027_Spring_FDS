@@ -1,0 +1,391 @@
+---
+title: "K Means Shiny App, in Python"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+format:
+  html:
+    theme: flatly
+    toc: true
+    toc-location: left
+    embed-resources: true
+---
+
+## K means example
+
+This breaks the K means example app into easy steps, adding a few Shiny elements at a time. Follow along and build the app from the template. It is the Python version of our R tutorial, which is adapted from an example by Joe Cheng at Posit.
+
+Install what you need once, in the Positron Terminal with your virtual environment active:
+
+```bash
+pip install shiny pandas matplotlib scikit-learn
+```
+
+Save each step in a file called `app.py`. Then run it from the Terminal, and open the address that it prints:
+
+```bash
+shiny run --reload app.py
+```
+
+With `--reload`, the app updates each time you save the file. Press Ctrl+C to stop it.
+
+## Step 00: Template
+
+```python
+from shiny import App, ui
+
+app_ui = ui.page_fluid(
+    # Put a title here
+    ui.layout_sidebar(
+        # Sidebar. Put your inputs inside ui.sidebar
+        ui.sidebar(
+        ),
+        # Main panel. Put your output plot here
+    ),
+)
+
+def server(input, output, session):
+    pass
+
+app = App(app_ui, server)
+```
+
+## Step 01: Title panel
+
+```python
+from shiny import App, ui
+
+app_ui = ui.page_fluid(
+    # Put a title here
+    ui.panel_title("k-means clustering"),
+    ui.layout_sidebar(
+        # Sidebar. Put your inputs inside ui.sidebar
+        ui.sidebar(
+        ),
+        # Main panel. Put your output plot here
+    ),
+)
+
+def server(input, output, session):
+    pass
+
+app = App(app_ui, server)
+```
+
+## Step 02: UI inputs
+
+```python
+from shiny import App, ui
+from sklearn.datasets import load_iris
+
+iris = load_iris(as_frame=True).data
+columns = list(iris.columns)
+
+app_ui = ui.page_fluid(
+    # Put a title here
+    ui.panel_title("k-means clustering"),
+    ui.layout_sidebar(
+        # Sidebar. Put your inputs inside ui.sidebar
+        ui.sidebar(
+            ui.input_select("xcol", "X Variable", columns),
+            ui.input_select("ycol", "Y Variable", columns,
+                            selected=columns[1]),
+            ui.input_numeric("clusters", "Cluster count", 3,
+                             min=1, max=9),
+        ),
+        # Main panel. Put your output plot here
+    ),
+)
+
+def server(input, output, session):
+    pass
+
+app = App(app_ui, server)
+```
+
+## Step 03: UI outputs
+
+```python
+from shiny import App, ui
+from sklearn.datasets import load_iris
+
+iris = load_iris(as_frame=True).data
+columns = list(iris.columns)
+
+app_ui = ui.page_fluid(
+    # Put a title here
+    ui.panel_title("k-means clustering"),
+    ui.layout_sidebar(
+        # Sidebar. Put your inputs inside ui.sidebar
+        ui.sidebar(
+            ui.input_select("xcol", "X Variable", columns),
+            ui.input_select("ycol", "Y Variable", columns,
+                            selected=columns[1]),
+            ui.input_numeric("clusters", "Cluster count", 3,
+                             min=1, max=9),
+        ),
+        # Main panel. Put your output plot here
+        ui.output_plot("plot1"),
+    ),
+)
+
+def server(input, output, session):
+    pass
+
+app = App(app_ui, server)
+```
+
+## Step 04: Output plot
+
+```python
+from shiny import App, render, ui
+from sklearn.datasets import load_iris
+import matplotlib.pyplot as plt
+
+iris = load_iris(as_frame=True).data
+columns = list(iris.columns)
+
+app_ui = ui.page_fluid(
+    # Put a title here
+    ui.panel_title("k-means clustering"),
+    ui.layout_sidebar(
+        # Sidebar. Put your inputs inside ui.sidebar
+        ui.sidebar(
+            ui.input_select("xcol", "X Variable", columns),
+            ui.input_select("ycol", "Y Variable", columns,
+                            selected=columns[1]),
+            ui.input_numeric("clusters", "Cluster count", 3,
+                             min=1, max=9),
+        ),
+        # Main panel. Put your output plot here
+        ui.output_plot("plot1"),
+    ),
+)
+
+def server(input, output, session):
+    @render.plot
+    def plot1():
+        fig, ax = plt.subplots()
+        ax.scatter(iris["sepal length (cm)"], iris["sepal width (cm)"])
+        return fig
+
+app = App(app_ui, server)
+```
+
+## Step 05: Reactive axes
+
+```python
+from shiny import App, render, ui
+from sklearn.datasets import load_iris
+import matplotlib.pyplot as plt
+
+iris = load_iris(as_frame=True).data
+columns = list(iris.columns)
+
+app_ui = ui.page_fluid(
+    # Put a title here
+    ui.panel_title("k-means clustering"),
+    ui.layout_sidebar(
+        # Sidebar. Put your inputs inside ui.sidebar
+        ui.sidebar(
+            ui.input_select("xcol", "X Variable", columns),
+            ui.input_select("ycol", "Y Variable", columns,
+                            selected=columns[1]),
+            ui.input_numeric("clusters", "Cluster count", 3,
+                             min=1, max=9),
+        ),
+        # Main panel. Put your output plot here
+        ui.output_plot("plot1"),
+    ),
+)
+
+def server(input, output, session):
+    @render.plot
+    def plot1():
+        data = iris[[input.xcol(), input.ycol()]]
+        fig, ax = plt.subplots()
+        ax.scatter(data.iloc[:, 0], data.iloc[:, 1])
+        return fig
+
+app = App(app_ui, server)
+```
+
+## Step 06: K means
+
+```python
+from shiny import App, render, ui
+from sklearn.cluster import KMeans
+from sklearn.datasets import load_iris
+import matplotlib.pyplot as plt
+
+iris = load_iris(as_frame=True).data
+columns = list(iris.columns)
+
+app_ui = ui.page_fluid(
+    # Put a title here
+    ui.panel_title("k-means clustering"),
+    ui.layout_sidebar(
+        # Sidebar. Put your inputs inside ui.sidebar
+        ui.sidebar(
+            ui.input_select("xcol", "X Variable", columns),
+            ui.input_select("ycol", "Y Variable", columns,
+                            selected=columns[1]),
+            ui.input_numeric("clusters", "Cluster count", 3,
+                             min=1, max=9),
+        ),
+        # Main panel. Put your output plot here
+        ui.output_plot("plot1"),
+    ),
+)
+
+def server(input, output, session):
+    @render.plot
+    def plot1():
+        data = iris[[input.xcol(), input.ycol()]]
+        km = KMeans(n_clusters=input.clusters()).fit(data.to_numpy())
+        fig, ax = plt.subplots()
+        ax.scatter(data.iloc[:, 0], data.iloc[:, 1], c=km.labels_)
+        return fig
+
+app = App(app_ui, server)
+```
+
+## Step 07: Cluster centers
+
+```python
+from shiny import App, render, ui
+from sklearn.cluster import KMeans
+from sklearn.datasets import load_iris
+import matplotlib.pyplot as plt
+
+iris = load_iris(as_frame=True).data
+columns = list(iris.columns)
+
+app_ui = ui.page_fluid(
+    # Put a title here
+    ui.panel_title("k-means clustering"),
+    ui.layout_sidebar(
+        # Sidebar. Put your inputs inside ui.sidebar
+        ui.sidebar(
+            ui.input_select("xcol", "X Variable", columns),
+            ui.input_select("ycol", "Y Variable", columns,
+                            selected=columns[1]),
+            ui.input_numeric("clusters", "Cluster count", 3,
+                             min=1, max=9),
+        ),
+        # Main panel. Put your output plot here
+        ui.output_plot("plot1"),
+    ),
+)
+
+def server(input, output, session):
+    @render.plot
+    def plot1():
+        data = iris[[input.xcol(), input.ycol()]]
+        km = KMeans(n_clusters=input.clusters()).fit(data.to_numpy())
+        fig, ax = plt.subplots()
+        ax.scatter(data.iloc[:, 0], data.iloc[:, 1], c=km.labels_)
+        centers = km.cluster_centers_
+        ax.scatter(centers[:, 0], centers[:, 1], marker="x", s=200, c="black")
+        return fig
+
+app = App(app_ui, server)
+```
+
+## Step 08: Save K means
+
+```python
+from shiny import App, reactive, render, ui
+from sklearn.cluster import KMeans
+from sklearn.datasets import load_iris
+import matplotlib.pyplot as plt
+
+iris = load_iris(as_frame=True).data
+columns = list(iris.columns)
+
+app_ui = ui.page_fluid(
+    # Put a title here
+    ui.panel_title("k-means clustering"),
+    ui.layout_sidebar(
+        # Sidebar. Put your inputs inside ui.sidebar
+        ui.sidebar(
+            ui.input_select("xcol", "X Variable", columns),
+            ui.input_select("ycol", "Y Variable", columns,
+                            selected=columns[1]),
+            ui.input_numeric("clusters", "Cluster count", 3,
+                             min=1, max=9),
+        ),
+        # Main panel. Put your output plot here
+        ui.output_plot("plot1"),
+    ),
+)
+
+def server(input, output, session):
+    @reactive.calc
+    def clusters():
+        data = iris[[input.xcol(), input.ycol()]]
+        return KMeans(n_clusters=input.clusters()).fit(data.to_numpy())
+
+    @render.plot
+    def plot1():
+        data = iris[[input.xcol(), input.ycol()]]
+        centers = clusters().cluster_centers_
+        fig, ax = plt.subplots()
+        ax.scatter(data.iloc[:, 0], data.iloc[:, 1], c=clusters().labels_)
+        ax.scatter(centers[:, 0], centers[:, 1], marker="x", s=200, c="black")
+        return fig
+
+app = App(app_ui, server)
+```
+
+## Step 09: Final app
+
+```python
+from shiny import App, reactive, render, ui
+from sklearn.cluster import KMeans
+from sklearn.datasets import load_iris
+import matplotlib.pyplot as plt
+
+iris = load_iris(as_frame=True).data
+columns = list(iris.columns)
+
+app_ui = ui.page_fluid(
+    # Put a title here
+    ui.panel_title("k-means clustering"),
+    ui.layout_sidebar(
+        # Sidebar. Put your inputs inside ui.sidebar
+        ui.sidebar(
+            ui.input_select("xcol", "X Variable", columns),
+            ui.input_select("ycol", "Y Variable", columns,
+                            selected=columns[1]),
+            ui.input_numeric("clusters", "Cluster count", 3,
+                             min=1, max=9),
+        ),
+        # Main panel. Put your output plot here
+        ui.output_plot("plot1"),
+    ),
+)
+
+def server(input, output, session):
+    @reactive.calc
+    def selected_data():
+        return iris[[input.xcol(), input.ycol()]]
+
+    @reactive.calc
+    def clusters():
+        return KMeans(n_clusters=input.clusters(), random_state=1).fit(
+            selected_data().to_numpy())
+
+    @render.plot
+    def plot1():
+        data = selected_data().to_numpy()
+        centers = clusters().cluster_centers_
+        fig, ax = plt.subplots()
+        ax.scatter(data[:, 0], data[:, 1], c=clusters().labels_,
+                   cmap="Set1", vmin=0, vmax=8, s=60)
+        ax.scatter(centers[:, 0], centers[:, 1], marker="x", s=200,
+                   linewidths=4, c="black")
+        ax.set_xlabel(input.xcol())
+        ax.set_ylabel(input.ycol())
+        return fig
+
+app = App(app_ui, server)
+```

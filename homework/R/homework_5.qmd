@@ -23,7 +23,9 @@ format:
 
 You may use AI tools (e.g., ChatGPT, Claude, Copilot, Gemini) on this assignment, but you must document how you used them. As you work, keep brief notes on which tools you used, what tasks you used them for, and the general way you prompted them. You will need these for the **AI Use Statement** at the end of the assignment. The AI Use Statement is required but not scored; **submissions without it will not be accepted.** Honest disclosure will not lower your grade, and you remain responsible for the correctness of everything you submit.
 
-Now it's time to build and share your own software! Please use R. Start the GitHub question right after class on January 25.
+Now it's time to build and share your own software! Start the GitHub question right after class on January 25.
+
+**This is the R version.** If you chose Python, use the one in `homework/Python/` instead. You only need to do one.
 
 ## Question 1. GitHub (40 pts)
 

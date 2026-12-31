@@ -1,0 +1,474 @@
+---
+title: "Homework 4: Data Wrangling and Visualization"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: "Due date: Monday, February 22, 2027, 11:59 PM"
+jupyter: python3
+format:
+  html:
+    theme: flatly
+    toc: true
+    toc-depth: 2
+    toc-location: left
+    code-fold: show
+    embed-resources: true
+    html-math-method: mathml
+---
+
+## Scoring (100 pts total)
+
+* **Completion (50 pts):** half of the points listed with each task are awarded for completing it.
+* **Detailed grading (50 pts):** a subset of problems will be selected and graded in detail. These 50 points are divided among the selected problems in proportion to their point values.
+
+## Use of AI Tools
+
+You may use AI tools (e.g., ChatGPT, Claude, Copilot, Gemini) on this assignment, but you must document how you used them. As you work, keep brief notes on which tools you used, what tasks you used them for, and the general way you prompted them. You will need these for the **AI Use Statement** at the end of the assignment. The AI Use Statement is required but not scored; **submissions without it will not be accepted.** Honest disclosure will not lower your grade, and you remain responsible for the correctness of everything you submit.
+
+**This is the Python version.** If you chose R, use the one in `homework/R/` instead. You only need to do one.
+
+This homework covers four lectures: data structures (February 1), pandas (February 3), and plotting (February 15 and 17). Start the first two questions early.
+
+## Question 1. Data Structures (20 pts)
+
+### Task 1.1: Getting data into Python (10 pts)
+
+Learn more about these ways to get data into Python: `open` with `readlines`, and the `pandas` functions `read_csv`, `read_excel`, `read_html`, and `read_json`. Use at least three of them to read data from files into Python. You can use your own data example or a dataset used in class. How are these different from the functions we learned in class? Report what you find and give some examples!
+
+```{python}
+# TODO: write your code here
+```
+
+*Your answer here.*
+
+### Task 1.2: Classes in Python (10 pts)
+
+Learn about **classes** in Python: a regular class with an `__init__` method, a class that **inherits** from another class, and a `dataclass`. When do you think you would use these? Describe what you learned and give some examples!
+
+```{python}
+# TODO: write your code here
+```
+
+*Your answer here.*
+
+## Question 2. Data Wrangling with pandas (50 pts)
+
+These exercises will give you some introductory experience with `pandas`. Tasks 2.1-2.4 use small datasets that come with R. Load any of them by name like this:
+
+```{python}
+#| eval: false
+import pandas as pd
+
+url = "https://raw.githubusercontent.com/wevanjohnson/2027_Spring_FDS/main/python/data/"
+co2 = pd.read_csv(url + "co2.csv")
+co2.head()
+```
+
+### Task 2.1 (2 pts)
+
+Examine the dataset `co2` (`co2.csv`), monthly carbon dioxide levels. Which of the following is true:
+
+a. `co2` is tidy data: it has one year for each row.
+b. `co2` is not tidy: we need at least one column with text.
+c. `co2` is not tidy: it has too many rows.
+d. `co2` is not tidy: to be tidy we would have to wrangle it to have three columns (year, month and value), then each co2 observation would have a row.
+
+*Your answer here.*
+
+### Task 2.2 (2 pts)
+
+Examine the dataset `chickweight` (`chickweight.csv`). Which of the following is true:
+
+a. `chickweight` is not tidy: each chick has more than one row.
+b. `chickweight` is tidy: each observation (a weight) is represented by one row. The chick from which this measurement came is one of the variables.
+c. `chickweight` is not tidy: we are missing the year column.
+d. `chickweight` is tidy: it is stored in a data frame.
+
+*Your answer here.*
+
+### Task 2.3 (2 pts)
+
+Examine the dataset `bod` (`bod.csv`). Which of the following is true:
+
+a. `bod` is not tidy: it only has six rows.
+b. `bod` is not tidy: the first column is just an index.
+c. `bod` is tidy: each row is an observation with two values (time and demand)
+d. `bod` is tidy: all small datasets are tidy by definition.
+
+*Your answer here.*
+
+### Task 2.4 (2 pts)
+
+Which of the following datasets are tidy (you can pick more than one):
+
+a. `eustockmarkets.csv` (closing prices of four European stock indices)
+b. `dnase.csv` (a lab assay)
+c. `formaldehyde.csv` (a chemistry experiment)
+d. `orange.csv` (growth of orange trees)
+e. `ucbadmissions.csv` (counts of applicants to graduate school at Berkeley)
+
+*Your answer here.*
+
+### Task 2.5 (2 pts)
+
+Load `pandas` and the murders dataset.
+
+```{python}
+#| eval: false
+import pandas as pd
+murders = pd.read_csv(url + "murders.csv")
+```
+
+You can add columns using the `assign` method. Inside it, name the new column, and use `lambda d:` to refer to the data frame:
+
+```{python}
+#| eval: false
+murders = murders.assign(
+    population_in_millions=lambda d: d["population"] / 10**6)
+```
+
+Use `assign` to add a murders column named `rate` with the per 100,000 murder rate. Make sure you redefine `murders` as done in the example code above (`murders = [your code]`) so we can keep using this variable.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.6 (2 pts)
+
+For a column `x`, `x.rank()` gives you the ranks from lowest to highest, and `x.rank(ascending=False)` gives you the ranks from highest to lowest. Use `assign` to add a column `rank` containing the rank, from highest to lowest murder rate. Make sure you redefine `murders` so we can keep using this variable.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.7 (2 pts)
+
+We can use double square brackets to show only certain columns. For example, with this code we would only show the states and population sizes:
+
+```{python}
+#| eval: false
+murders[["state", "population"]].head()
+```
+
+Show the state names and abbreviations in `murders`. Do not redefine `murders`, just show the results.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.8 (2 pts)
+
+The `query` method is used to choose specific rows of the data frame to keep. For example, you can show just the New York row in either of these two ways:
+
+```{python}
+#| eval: false
+murders.query('state == "New York"')
+murders[murders["state"] == "New York"]
+```
+
+You can use other comparisons to filter rows.
+
+Show the top 5 states with the highest murder rates. After we add murder rate and rank, do not change the murders dataset, just show the result. Remember that you can filter based on the `rank` column. Hint: `rank` is also the name of a `pandas` method, so use `murders["rank"]`, not `murders.rank`.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.9 (2 pts)
+
+We can remove rows using the `!=` operator. For example, to remove Florida, we would do this:
+
+```{python}
+#| eval: false
+no_florida = murders[murders["state"] != "Florida"]
+```
+
+Create a new data frame called `no_south` that removes states from the South region. How many states are in this category? You can use the function `len` for this.
+
+```{python}
+# TODO: write your code here
+```
+
+*Your answer here.*
+
+### Task 2.10 (2 pts)
+
+We can also use `isin` to filter. You can therefore see the data from New York and Texas like this:
+
+```{python}
+#| eval: false
+murders[murders["state"].isin(["New York", "Texas"])]
+```
+
+Create a new data frame called `murders_nw` with only the states from the Northeast and the West.  How many states are in this category?
+
+```{python}
+# TODO: write your code here
+```
+
+*Your answer here.*
+
+### Task 2.11 (2 pts)
+
+Suppose you want to live in the Northeast or West **and** want the murder rate to be less than 1. We want to see the data for the states satisfying these options. You can combine conditions with `&` (and) and `|` (or), with parentheses around each one. Here is an example in which we filter to keep only small states in the Northeast region.
+
+```{python}
+#| eval: false
+murders[(murders["population"] < 5000000) &
+        (murders["region"] == "Northeast")]
+```
+
+Make sure `murders` has been defined with `rate` and `rank` and still has all states. Create a table called `my_states` that contains rows for states satisfying both the conditions: it is in the Northeast or West and the murder rate is less than 1.  Show only the state name, the rate, and the rank.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.12 (2 pts)
+
+Methods can be **chained** to perform operations one after another without having to define intermediate objects. This is the `pandas` version of the pipe in R. Start by redefining `murders` to include rate and rank.
+
+```{python}
+#| eval: false
+murders = murders.assign(
+    rate=lambda d: d["total"] / d["population"] * 100000,
+    rank=lambda d: d["rate"].rank(ascending=False))
+```
+
+In the solution to the previous exercise, we did the following:
+
+```{python}
+#| eval: false
+my_states = murders[murders["region"].isin(["Northeast", "West"]) &
+                    (murders["rate"] < 1)]
+
+my_states[["state", "rate", "rank"]]
+```
+
+With chaining, we can do more than one step without defining an intermediate variable. For example, we could add the columns and select in one go. The outer parentheses let us put each step on its own line:
+
+```{python}
+#| eval: false
+(murders
+    .assign(rate=lambda d: d["total"] / d["population"] * 100000,
+            rank=lambda d: d["rate"].rank(ascending=False))
+    [["state", "rate", "rank"]])
+```
+
+Repeat the previous exercise, but now instead of creating a new object, show the result and only include the state, rate, and rank columns. Do it in one chain. Hint: inside `query`, you can write `region in ["Northeast", "West"] and rate < 1`.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.13 (2 pts)
+
+Reset `murders` to the original table by reading the file again. Use one chain to create a new data frame called `my_states` that considers only states in the Northeast or West which have a murder rate lower than 1, and contains only the state, rate and rank columns. The chain should have three steps after `murders`, and look something like this:
+
+```python
+my_states = (murders
+    .assign(SOMETHING)
+    .query(SOMETHING)
+    [[SOMETHING]])
+```
+
+```{python}
+# TODO: write your code here
+```
+
+For Tasks 2.14-2.20, we will be using the data from the survey collected by the United States National Center for Health Statistics (NCHS). This center has conducted a series of health and nutrition surveys since the 1960's. Starting in 1999, about 5,000 individuals of all ages have been interviewed every year and they complete the health examination component of the survey. Part of the data is made available via the **NHANES** package in R. We saved the columns you need as a CSV file:
+
+```{python}
+#| eval: false
+nhanes = pd.read_csv(url + "nhanes.csv")
+nhanes.info()
+```
+
+The NHANES data has many missing values. In Python, `pandas` skips missing values, but plain `numpy` does not. Here is an example:
+
+```{python}
+#| eval: false
+import numpy as np
+na_example = pd.read_csv(url + "na_example.csv")
+values = na_example.iloc[:, 0]
+
+values.mean()                 # pandas skips missing values
+np.mean(values.to_numpy())    # numpy returns nan
+np.nanmean(values.to_numpy()) # numpy, told to skip them
+```
+
+It is easy to miss that `pandas` dropped something, so count the missing values too: `values.isna().sum()`.
+
+Let's now explore the NHANES data.
+
+### Task 2.14 (2 pts)
+
+We will provide some basic facts about blood pressure. First let's select a group to set the standard. We will use 20-to-29-year-old females. `AgeDecade` is a categorical variable with these ages. Note that the category is coded like " 20-29", with a space in front! What is the average and standard deviation of systolic blood pressure as saved in the `BPSysAve` variable? Save it to a variable called `ref`.
+
+Hint: Filter the rows, select `BPSysAve`, and use `.agg(["mean", "std"])`.
+
+```{python}
+# TODO: write your code here
+```
+
+*Your answer here.*
+
+### Task 2.15 (2 pts)
+
+Using one chain, assign the average to a numeric variable `ref_avg`. Hint: Use the code similar to above and then `.mean()`. Check that the result is one number, not a table.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.16 (2 pts)
+
+Now report the min and max values for the same group.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.17 (2 pts)
+
+Compute the average and standard deviation for females, but for each age group separately rather than a selected decade as in Task 2.14. Note that the age groups are defined by `AgeDecade`. Hint: rather than filtering by age and gender, filter by `Gender` and then use `groupby`.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.18 (2 pts)
+
+Repeat Task 2.17 for males.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.19 (2 pts)
+
+We can actually combine both summaries for Tasks 2.17 and 2.18 into one line of code. This is because `groupby` permits us to group by more than one variable. Obtain one big summary table using `groupby(["AgeDecade", "Gender"])`.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.20 (2 pts)
+
+For males between the ages of 40-49, compare systolic blood pressure across race as reported in the `Race1` variable. Order the resulting table from lowest to highest average systolic blood pressure. Hint: use `sort_values`.
+
+```{python}
+# TODO: write your code here
+```
+
+*Your answer here.*
+
+### Task 2.21 (2 pts)
+
+Load the `murders` dataset. Which of the following is true?
+
+a. `murders` is in tidy format and is stored in a `Series`.
+b. `murders` is in tidy format and is stored in a `DataFrame`.
+c. `murders` is not in tidy format and is stored in a `Series`.
+d. `murders` is not in tidy format and is stored in a `DataFrame`.
+
+*Your answer here.*
+
+### Task 2.22 (2 pts)
+
+Use `astype` to convert the `region` column to the `category` type, and save the result in an object called `murders_cat`. Use the `dtypes` attribute to check that it worked.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.23 (2 pts)
+
+Use the `groupby` method to create `by_region`, which is `murders` grouped by region. Then use it to show the number of states and the total population in each region.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.24 (2 pts)
+
+Write one chain that is equivalent to this code:
+
+```{python}
+#| eval: false
+np.exp(np.mean(np.log(murders["population"])))
+```
+
+Use the `pipe` method, which passes a result on to any function. Hint: The code should start with `murders["population"].pipe(np.log)`.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.25 (2 pts)
+
+Use a list comprehension or `apply` to create a data frame with three columns named `n`, `s_n`, and `s_n_2`. The first column should contain the numbers 1 through 100. The second and third columns should each contain the sum of 1 through $n$ and 1 through $n^2$ respectively, where $n$ the row number.
+
+```{python}
+# TODO: write your code here
+```
+
+## Question 3. Making Your Own Plot (30 pts)
+
+Show that you understand the principles of data visualization by making an informative, well-annotated plot. Use `matplotlib`, `seaborn`, or `plotnine`. If you would like to try R here (`ggplot2`), you may.
+
+### Task 3.1: Find a dataset
+
+Choose one of the following:
+
+- A dataset provided in class.
+- A dataset from your own research or work. Use only de-identified data, and get your PI's permission.
+- A publicly available dataset from a credible source (Kaggle, government databases, academic repositories).
+
+*Your answer here.*
+
+### Task 3.2: Make your plot (18 pts)
+
+Create **at least one** well-designed, well-annotated plot that describes your dataset in a meaningful way. Apply the best practices we covered in class:
+
+- Choose a plot type that fits your data.
+- Use clear labels, titles, and legends.
+- Select an effective color scheme.
+- Show the data in a way that avoids misleading interpretations.
+- Encode three or more variables when possible.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 3.3: Explain your plot (6 pts)
+
+In one or two paragraphs, describe:
+
+- What the plot shows, and why this type of plot fits your data.
+- Which visualization principles you applied.
+- The design choices you made to improve readability or clarity.
+
+*Your answer here.*
+
+### Task 3.4: Make it reproducible (6 pts)
+
+Your code should run from start to finish on someone else's computer. Include the data file or the code that downloads it.
+
+## Deliverables
+
+* Your completed `.qmd` file
+* Your rendered `.html` file
+* Any data files your code needs
+
+Put everything in a tarball, and submit it on Canvas.
+
+## Acknowledgements
+
+The pandas exercises are adapted, from the tidyverse to pandas, from Irizarry, R. A. (2020), *Introduction to Data Science*, Chapman and Hall/CRC. <https://rafalab.github.io/dsbook/>. The NHANES data are from the CDC, by way of the `NHANES` R package (Pruim, R.). The Python version was drafted with help from Claude (Opus 5.6, Anthropic).
+
+## AI Use Statement (required, not scored)
+
+Submissions without this statement will not be accepted.
+
+Describe in detail how you used AI tools on this assignment. If you did not use any, state that explicitly. Please include the tools you used, the tasks you used them for, and the general way you prompted them.
+
+*Your answer here.*

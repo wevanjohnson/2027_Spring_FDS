@@ -6,9 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="Due date: Friday, January 22, 2027, 11:59 PM">
+<meta name="author" content="Due date: Monday, March 1, 2027, 11:59 PM">
 
-<title>Homework 2: The Terminal and Unix</title>
+<title>Homework 5: GitHub, R Packages, and Shiny</title>
 <style>
 
 code{white-space: pre-wrap;}
@@ -20,41 +20,6 @@ ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
 width: 0.8em;
 margin: 0 0.8em 0.2em -1em;  vertical-align: middle;
-}
-
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-{ counter-reset: source-line 0; }
-pre.numberSource code > span
-{ position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-{ content: counter(source-line);
-position: relative; left: -1em; text-align: right; vertical-align: baseline;
-border: none; display: inline-block;
--webkit-touch-callout: none; -webkit-user-select: none;
--khtml-user-select: none; -moz-user-select: none;
--ms-user-select: none; user-select: none;
-padding: 0 4px; width: 4em;
-}
-pre.numberSource { margin-left: 3em; padding-left: 4px; }
-div.sourceCode
-{ }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -2210,7 +2175,8 @@ vertical-align: -.125em;
   <ul class="collapse">
   <li><a href="#scoring-100-pts-total" id="toc-scoring-100-pts-total" class="nav-link active" data-scroll-target="#scoring-100-pts-total">Scoring (100 pts total)</a></li>
   <li><a href="#use-of-ai-tools" id="toc-use-of-ai-tools" class="nav-link" data-scroll-target="#use-of-ai-tools">Use of AI Tools</a></li>
-  <li><a href="#question-1.-advanced-unix-tools-100-pts" id="toc-question-1.-advanced-unix-tools-100-pts" class="nav-link" data-scroll-target="#question-1.-advanced-unix-tools-100-pts">Question 1. Advanced Unix Tools (100 pts)</a></li>
+  <li><a href="#question-1.-github-40-pts" id="toc-question-1.-github-40-pts" class="nav-link" data-scroll-target="#question-1.-github-40-pts">Question 1. GitHub (40 pts)</a></li>
+  <li><a href="#question-2.-r-packages-and-shiny-60-pts" id="toc-question-2.-r-packages-and-shiny-60-pts" class="nav-link" data-scroll-target="#question-2.-r-packages-and-shiny-60-pts">Question 2. R Packages and Shiny (60 pts)</a></li>
   <li><a href="#deliverables" id="toc-deliverables" class="nav-link" data-scroll-target="#deliverables">Deliverables</a></li>
   <li><a href="#ai-use-statement-required-not-scored" id="toc-ai-use-statement-required-not-scored" class="nav-link" data-scroll-target="#ai-use-statement-required-not-scored">AI Use Statement (required, not scored)</a></li>
   </ul>
@@ -2222,7 +2188,7 @@ vertical-align: -.125em;
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Homework 2: The Terminal and Unix</h1>
+<h1 class="title">Homework 5: GitHub, R Packages, and Shiny</h1>
 <p class="subtitle lead">GSND 5345Q, Fundamentals of Data Science</p>
 </div>
 
@@ -2233,7 +2199,7 @@ vertical-align: -.125em;
     <div>
     <div class="quarto-title-meta-heading">Author</div>
     <div class="quarto-title-meta-contents">
-             <p>Due date: Friday, January 22, 2027, 11:59 PM </p>
+             <p>Due date: Monday, March 1, 2027, 11:59 PM </p>
           </div>
   </div>
     
@@ -2256,123 +2222,68 @@ vertical-align: -.125em;
 <section id="use-of-ai-tools" class="level2">
 <h2 class="anchored" data-anchor-id="use-of-ai-tools">Use of AI Tools</h2>
 <p>You may use AI tools (e.g., ChatGPT, Claude, Copilot, Gemini) on this assignment, but you must document how you used them. As you work, keep brief notes on which tools you used, what tasks you used them for, and the general way you prompted them. You will need these for the <strong>AI Use Statement</strong> at the end of the assignment. The AI Use Statement is required but not scored; <strong>submissions without it will not be accepted.</strong> Honest disclosure will not lower your grade, and you remain responsible for the correctness of everything you submit.</p>
-<p><strong>Try each problem on your own first.</strong> You will learn to code in this course, and the in-person assessments are done without AI.</p>
+<p>Now it’s time to build and share your own software! Start the GitHub question right after class on January 25.</p>
+<p><strong>This is the R version.</strong> If you chose Python, use the one in <code>homework/Python/</code> instead. You only need to do one.</p>
 </section>
-<section id="question-1.-advanced-unix-tools-100-pts" class="level2">
-<h2 class="anchored" data-anchor-id="question-1.-advanced-unix-tools-100-pts">Question 1. Advanced Unix Tools (100 pts)</h2>
-<p>Most Unix implementations include a large number of powerful tools and utilities. (Unix has been in development for more than 50 years!) We were only able to scratch the surface in our class time. It will take time to become comfortable with Unix, but as you struggle, you will find yourself learning just by looking at <code>man</code> files and finding solutions on the internet. For this homework, you will explore several more advanced Unix functions. You can use any resource available to you: classmates, the internet (Google and ChatGPT!), and Dr. Johnson. Ask all the questions you want, just make sure you do the work and you learn!</p>
-<p>Run the commands in your terminal, then paste the commands and the important parts of the output into this document. The code cells below are set not to run, so your document will render on any computer.</p>
-<section id="task-1.1-download-files-10-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-1.1-download-files-10-pts">Task 1.1: Download files (10 pts)</h3>
-<p>Learn more about tools for downloading files from external servers (e.g., <code>scp</code>, <code>ftp</code>, <code>sftp</code>, <code>rsync</code>), and for downloading data from webpages (e.g., <code>curl</code>, <code>wget</code>, <code>mget</code>). Use an appropriate function to download the <code>homework2.tar.gz</code> file from the homework folder on the course GitHub page. Give the code you used to download these data. (<strong>Hint:</strong> To download <code>homework2.tar.gz</code> from GitHub, control/right click on the “View raw” link and copy the location (see image). If you use the URL in the address bar, it downloads the .html for the website. Note this picture might be from a different homework and class, but the action is still the same.)</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img role="img" src="homework2_tarball.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
-</figure>
-</div>
-<div class="cell">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
+<section id="question-1.-github-40-pts" class="level2">
+<h2 class="anchored" data-anchor-id="question-1.-github-40-pts">Question 1. GitHub (40 pts)</h2>
+<p>In this section, you will reinforce the concepts and skills covered in the introductory lecture on Git and GitHub. You will answer a set of conceptual questions to demonstrate your understanding of Git’s core functionality and complete hands-on tasks to practice using Git commands and interacting with GitHub.</p>
+<section id="task-1.1-git-and-github-5-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.1-git-and-github-5-pts">Task 1.1: Git and GitHub (5 pts)</h3>
+<p>What is the purpose of Git, and how does it differ from GitHub?</p>
 <p><em>Your answer here.</em></p>
 </section>
-<section id="task-1.2-tarballs-15-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-1.2-tarballs-15-pts">Task 1.2: Tarballs (15 pts)</h3>
-<p>Learn about the <code>tar</code> function. What is a tarball? How is it different from a .zip file? Extract the contents of the <code>homework2.tar.gz</code> file you downloaded, and report the code you used. How effective is the compression for this tarball? After you complete this homework, add your homework files to the directory and generate a gzipped tarball for all the Homework 2 data plus your answers. Make sure to provide the code you used to generate the tarball for your homework.</p>
-<div class="cell">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
+<section id="task-1.2-commit-and-push-5-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.2-commit-and-push-5-pts">Task 1.2: Commit and push (5 pts)</h3>
+<p>Explain the difference between a commit and a push in Git.</p>
 <p><em>Your answer here.</em></p>
 </section>
-<section id="task-1.3-permissions-with-chmod-10-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-1.3-permissions-with-chmod-10-pts">Task 1.3: Permissions with <code>chmod</code> (10 pts)</h3>
-<p>Research the <code>chmod</code> function. Give a short explanation of what this function does, its syntax, and examples of when you would use it. Practice <code>chmod</code> by changing the permissions on the <code>TB_microbiome_data.txt</code> file in the <code>homework2</code> directory from the previous questions. Give examples of the code you used and show that the code works (e.g., use <code>ls -l</code>).</p>
-<div class="cell">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
+<section id="task-1.3-clone-and-pull-5-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.3-clone-and-pull-5-pts">Task 1.3: Clone and pull (5 pts)</h3>
+<p>What does the command <code>git clone</code> do, and how is it different from <code>git pull</code>?</p>
 <p><em>Your answer here.</em></p>
 </section>
-<section id="task-1.4-searching-with-grep-25-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-1.4-searching-with-grep-25-pts">Task 1.4: Searching with <code>grep</code> (25 pts)</h3>
-<p>The <code>grep</code> function is an extremely powerful tool for searching (potentially large) files for patterns and strings. One advantage is that you don’t have to open the file to conduct a search! Using the internet, find a short tutorial on the basics of <code>grep</code>, and give the code and results for the following tasks:</p>
-<ol type="a">
-<li>How many FC receptor genes are present in the <code>TB_nanostring.txt</code> file? (Hint: search for <code>FC</code> in the file.)</li>
-<li>How many samples (rows) in <code>nanostring_annotation.txt</code> do not have a co-morbid condition or other risk factor? (I.e., inverse search: how many rows <em>do not</em> have a “Yes”?)</li>
-<li>How many coronavirus genomes are present in the <code>viral.fasta</code> file? How many of these are SARS-CoV-2?</li>
-<li>How many times does the letter ‘A’ (capital or lowercase) appear in all the files from the homework2 tar file? (I.e., ignore case.)</li>
-<li>What <em>Staphylococcus</em> species are present in the <code>TB_microbiome_data.txt</code> file? (Hint: each separate microbe has its own row in the file.) Print out the counts for <em>Mycobacterium tuberculosis</em>. How many <em>Streptococcus</em> species are present?</li>
-</ol>
-<div class="cell">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
+<section id="task-1.4-create-a-repository-10-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.4-create-a-repository-10-pts">Task 1.4: Create a repository (10 pts)</h3>
+<p>Initialize a new Git repository in a local folder and create a file named <code>README.md</code>. Add some text to it, commit the changes, and push it to a new GitHub repository. Submit the link to your repository.</p>
 <p><em>Your answer here.</em></p>
 </section>
-<section id="task-1.5-viewing-files-with-less-10-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-1.5-viewing-files-with-less-10-pts">Task 1.5: Viewing files with <code>less</code> (10 pts)</h3>
-<p>Learn how to use <code>less</code> to display large text files in the terminal using the <code>man</code> help page. Using the “OPTIONS” section of the <code>man</code> page, open the <code>viral.fasta</code> file so that it does not wrap long lines (the default), displays line numbers, and opens at the first occurrence of <code>coronavirus</code>. Provide the command you used to open the file in this way. Within <code>less</code>, learn and practice how to scroll forward/backward, scroll forward/backward <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> lines, jump to the middle or end of the file, and search for text in the document. When would it be advantageous to use <code>less</code> over a tool like Microsoft Word? Ask Dr. Johnson why in Unix <code>more</code> is less and <code>less</code> is more :-).</p>
-<div class="cell">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
+<section id="task-1.5-improve-a-package-10-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.5-improve-a-package-10-pts">Task 1.5: Improve a package (10 pts)</h3>
+<p>Fork the <a href="https://github.com/wevanjohnson/my.package" class="uri">https://github.com/wevanjohnson/my.package</a> repository and clone it to your local machine. Then add your name as an author in the <code>DESCRIPTION</code> file in your local repository and add a multiplication function to the R package (<code>R</code> folder). Then push the changes to your GitHub fork, and send me a pull request with your changes.</p>
 <p><em>Your answer here.</em></p>
 </section>
-<section id="task-1.6-editing-files-with-vim-10-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-1.6-editing-files-with-vim-10-pts">Task 1.6: Editing files with <code>vim</code> (10 pts)</h3>
-<p>Open a text file in <code>vim</code> and change the file. How do you move to the beginning/end of a line, insert text, copy and paste, and delete text and lines? How do you save your file or exit <code>vim</code> with/without saving your result? What are the advantages and disadvantages of <code>vim</code> versus <code>less</code>? In which scenarios would you use each of these?</p>
+<section id="task-1.6-improve-this-course-5-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.6-improve-this-course-5-pts">Task 1.6: Improve this course (5 pts)</h3>
+<p>Clone the <a href="https://github.com/wevanjohnson/2027_Spring_FDS" class="uri">https://github.com/wevanjohnson/2027_Spring_FDS</a> repository on your computer. Find something that could be improved (typo? explain something better?), add files/changes to it, and upload it to GitHub. Send another well-annotated pull request to Dr. Johnson.</p>
 <p><em>Your answer here.</em></p>
 </section>
-<section id="task-1.7-pipes-and-redirects-15-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-1.7-pipes-and-redirects-15-pts">Task 1.7: Pipes and redirects (15 pts)</h3>
-<p>Learn about pipes and redirects in Unix. In which scenarios would you use them, and why are they helpful? Describe what the following commands do:</p>
-<ol type="a">
-<li><code>ls -l | less</code></li>
-<li><code>ls -l &gt; directory_contents.txt</code></li>
-<li><code>ls -l &gt;&gt; directory_contents.txt</code></li>
-<li><code>cat directory_contents.txt | head -3 | tail -2</code></li>
-<li><code>ls | grep -c html</code></li>
-<li><code>ls | wc -l</code></li>
-<li><code>cat file1.txt file2.txt &gt; file3.txt</code></li>
-</ol>
-<p>You can also use pipes in R, and chain methods in Python! Pick one language, investigate how to do this, and give the code for a great example.</p>
-<div class="cell">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
+</section>
+<section id="question-2.-r-packages-and-shiny-60-pts" class="level2">
+<h2 class="anchored" data-anchor-id="question-2.-r-packages-and-shiny-60-pts">Question 2. R Packages and Shiny (60 pts)</h2>
+<section id="task-2.1-20-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-2.1-20-pts">Task 2.1 (20 pts)</h3>
+<p>Walk step by step through the K means shiny app tutorial: <code>shiny_kmeans_app.html</code>. Run the code to launch the app at each step. Document what changes are made in each step (which functions are used, what they do in the app).</p>
 <p><em>Your answer here.</em></p>
 </section>
-<section id="task-1.8-explore-a-new-command-5-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-1.8-explore-a-new-command-5-pts">Task 1.8: Explore a new command (5 pts)</h3>
-<p>Learn about another Unix command that we have not discussed. Give a short description of this function, when you would use it, its syntax, and some examples of its use.</p>
-<div class="cell">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
+<section id="task-2.2-30-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-2.2-30-pts">Task 2.2 (30 pts)</h3>
+<p>Make a K means R package with at least two functions (e.g., one that calculates the clusters, one that plots the result). Make sure to document your functions and create unit tests. Change the shiny app to rely on your functions, and add the shiny app to your <code>inst/</code> directory in your package.</p>
+<p><em>Your answer here.</em></p>
+</section>
+<section id="task-2.3-10-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-2.3-10-pts">Task 2.3 (10 pts)</h3>
+<p>Post your R package as a repository on GitHub. Please add a hyperlink to your repository to your Quarto document here.</p>
 <p><em>Your answer here.</em></p>
 </section>
 </section>
 <section id="deliverables" class="level2">
 <h2 class="anchored" data-anchor-id="deliverables">Deliverables</h2>
 <ul>
-<li>Your gzipped tarball from Task 1.2, containing the homework files, your completed <code>.qmd</code> file, and your rendered <code>.html</code> file</li>
+<li>Your completed <code>.qmd</code> file</li>
+<li>Your rendered <code>.html</code> file, with links to your repositories and pull requests</li>
 </ul>
-<p>Submit it on Canvas.</p>
+<p>Submit both on Canvas.</p>
 </section>
 <section id="ai-use-statement-required-not-scored" class="level2">
 <h2 class="anchored" data-anchor-id="ai-use-statement-required-not-scored">AI Use Statement (required, not scored)</h2>

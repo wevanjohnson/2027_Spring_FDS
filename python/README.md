@@ -25,6 +25,8 @@ pip install -r python/requirements.txt
 macOS doesn't include a bare `pip` command, and Homebrew Python blocks system-wide installs; the venv handles both. If `python3` isn't found, install it with `xcode-select --install` or `brew install python`.
 
 ## Data
-`data/` holds CSV exports of the datasets used in lecture, so R and Python use identical data. In R, the same datasets are in our package, [cdslabs](https://github.com/wevanjohnson/cdslabs), where each help page gives the source.
+`data/` holds CSV exports of the datasets used in lecture, so R and Python use identical data. In R, the same datasets are in our package, [cdslabs](https://github.com/wevanjohnson/cdslabs), where each help page gives the source. You can also install `cdslabs` for Python and load data by name; see its [Python page](https://github.com/wevanjohnson/cdslabs/tree/main/python).
+
+Homework 3 and 4 also use datasets that come with R: `airquality`, `co2` (one row per year), `chickweight`, `bod`, `eustockmarkets`, `dnase`, `formaldehyde`, `orange`, and `ucbadmissions` (one column per department). Each has a help page in R with its source, for example `?airquality`. `nhanes.csv` has six columns from the [NHANES](https://CRAN.R-project.org/package=NHANES) R package; the survey data are from the US National Center for Health Statistics.
 
 Note: Python and R use different random number generators, so some numbers will differ slightly from the R slides.

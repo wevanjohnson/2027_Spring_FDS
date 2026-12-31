@@ -3,6 +3,10 @@ pandas
 scipy
 matplotlib
 seaborn
+scikit-learn
+pytest
+lxml
+openpyxl
 plotnine
 jupyterlab
 ipykernel

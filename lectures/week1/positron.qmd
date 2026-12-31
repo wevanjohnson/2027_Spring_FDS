@@ -353,6 +353,35 @@ pip install pandas matplotlib
 * `.venv` is a private set of Python packages for this one project
 * Then choose `.venv` in the language picker at the top right
 
+## Get our course datasets: cdslabs
+\normalsize
+`cdslabs` is our own package. It lives on GitHub, not in the usual package stores, so the install looks a little different.
+
+**R** (in the console)
+
+```{r}
+#| label: cdslabs-r
+#| eval: false
+install.packages("remotes")
+remotes::install_github("wevanjohnson/cdslabs")
+
+library(cdslabs)
+head(murders)
+```
+
+**Python** (in the Terminal, with `.venv` active, all on one line)
+
+\scriptsize
+
+```{bash}
+#| label: cdslabs-py
+#| eval: false
+pip install "https://github.com/wevanjohnson/cdslabs/archive/main.zip#subdirectory=python"
+```
+
+\normalsize
+Then, in Python: `import cdslabs` and `cdslabs.load("murders")`
+
 ## See what you have installed
 :::::: {.columns}
 ::: {.column width="50%"}

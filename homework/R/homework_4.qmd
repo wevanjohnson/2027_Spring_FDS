@@ -23,6 +23,8 @@ format:
 
 You may use AI tools (e.g., ChatGPT, Claude, Copilot, Gemini) on this assignment, but you must document how you used them. As you work, keep brief notes on which tools you used, what tasks you used them for, and the general way you prompted them. You will need these for the **AI Use Statement** at the end of the assignment. The AI Use Statement is required but not scored; **submissions without it will not be accepted.** Honest disclosure will not lower your grade, and you remain responsible for the correctness of everything you submit.
 
+**This is the R version.** If you chose Python, use the one in `homework/Python/` instead. You only need to do one.
+
 This homework covers four lectures: data structures (February 1), the tidyverse (February 3), and plotting (February 15 and 17). Start the first two questions early.
 
 ## Question 1. Data Structures (20 pts)
@@ -408,7 +410,7 @@ Use the `map_df` to create a data frame with three columns named `n`, `s_n`, and
 
 ## Question 3. Making Your Own Plot (30 pts)
 
-Show that you understand the principles of data visualization by making an informative, well-annotated plot. For this question only, you may use Python (`matplotlib`, `seaborn`, or `plotnine`) instead of R (`ggplot2`).
+Show that you understand the principles of data visualization by making an informative, well-annotated plot. Use `ggplot2`. If you would like to try Python here (`matplotlib`, `seaborn`, or `plotnine`), you may.
 
 ### Task 3.1: Find a dataset
 

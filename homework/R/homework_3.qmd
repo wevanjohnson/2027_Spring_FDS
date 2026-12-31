@@ -27,7 +27,7 @@ You may use AI tools (e.g., ChatGPT, Claude, Copilot, Gemini) on this assignment
 
 ## Question 1. Programming Basics (100 pts)
 
-Please use R for these exercises.
+**This is the R version.** If you chose Python, use the one in `homework/Python/` instead. You only need to do one.
 
 ### Task 1.1 (10 pts)
 

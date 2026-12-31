@@ -35,7 +35,7 @@ Complete the markdown tutorial at <https://www.markdowntutorial.com/>. Confirm h
 
 ### Task 1.2: Make this document your own (10 pts)
 
-**This is the Python version.** If you chose R, use `homework_1.qmd` instead. You only need to do one.
+**This is the Python version.** If you chose R, use the one in `homework/R/` instead. You only need to do one.
 
 Work in this `.qmd` file in Positron, and use Python. Add your name to the header. Then, below, write a short paragraph about yourself that includes a bulleted list, some **bold** text, and a link. Add one Python code cell that shows its output, and click **Preview** to check your work.
 

@@ -6,9 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="Due date: Friday, January 15, 2027, 11:59 PM">
+<meta name="author" content="Due date: Friday, February 5, 2027, 11:59 PM">
 
-<title>Homework 1: Quarto and Python Basics</title>
+<title>Homework 3: Programming Basics</title>
 <style>
 
 code{white-space: pre-wrap;}
@@ -2210,8 +2210,7 @@ vertical-align: -.125em;
   <ul class="collapse">
   <li><a href="#scoring-100-pts-total" id="toc-scoring-100-pts-total" class="nav-link active" data-scroll-target="#scoring-100-pts-total">Scoring (100 pts total)</a></li>
   <li><a href="#use-of-ai-tools" id="toc-use-of-ai-tools" class="nav-link" data-scroll-target="#use-of-ai-tools">Use of AI Tools</a></li>
-  <li><a href="#question-1.-quarto-20-pts" id="toc-question-1.-quarto-20-pts" class="nav-link" data-scroll-target="#question-1.-quarto-20-pts">Question 1. Quarto (20 pts)</a></li>
-  <li><a href="#question-2.-python-basics-80-pts" id="toc-question-2.-python-basics-80-pts" class="nav-link" data-scroll-target="#question-2.-python-basics-80-pts">Question 2. Python Basics (80 pts)</a></li>
+  <li><a href="#question-1.-programming-basics-100-pts" id="toc-question-1.-programming-basics-100-pts" class="nav-link" data-scroll-target="#question-1.-programming-basics-100-pts">Question 1. Programming Basics (100 pts)</a></li>
   <li><a href="#deliverables" id="toc-deliverables" class="nav-link" data-scroll-target="#deliverables">Deliverables</a></li>
   <li><a href="#acknowledgements" id="toc-acknowledgements" class="nav-link" data-scroll-target="#acknowledgements">Acknowledgements</a></li>
   <li><a href="#ai-use-statement-required-not-scored" id="toc-ai-use-statement-required-not-scored" class="nav-link" data-scroll-target="#ai-use-statement-required-not-scored">AI Use Statement (required, not scored)</a></li>
@@ -2224,7 +2223,7 @@ vertical-align: -.125em;
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Homework 1: Quarto and Python Basics</h1>
+<h1 class="title">Homework 3: Programming Basics</h1>
 <p class="subtitle lead">GSND 5345Q, Fundamentals of Data Science</p>
 </div>
 
@@ -2235,7 +2234,7 @@ vertical-align: -.125em;
     <div>
     <div class="quarto-title-meta-heading">Author</div>
     <div class="quarto-title-meta-contents">
-             <p>Due date: Friday, January 15, 2027, 11:59 PM </p>
+             <p>Due date: Friday, February 5, 2027, 11:59 PM </p>
           </div>
   </div>
     
@@ -2260,256 +2259,146 @@ vertical-align: -.125em;
 <p>You may use AI tools (e.g., ChatGPT, Claude, Copilot, Gemini) on this assignment, but you must document how you used them. As you work, keep brief notes on which tools you used, what tasks you used them for, and the general way you prompted them. You will need these for the <strong>AI Use Statement</strong> at the end of the assignment. The AI Use Statement is required but not scored; <strong>submissions without it will not be accepted.</strong> Honest disclosure will not lower your grade, and you remain responsible for the correctness of everything you submit.</p>
 <p><strong>Try each problem on your own first.</strong> You will learn to code in this course, and the in-person assessments are done without AI.</p>
 </section>
-<section id="question-1.-quarto-20-pts" class="level2">
-<h2 class="anchored" data-anchor-id="question-1.-quarto-20-pts">Question 1. Quarto (20 pts)</h2>
-<section id="task-1.1-learn-markdown-10-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-1.1-learn-markdown-10-pts">Task 1.1: Learn markdown (10 pts)</h3>
-<p>Complete the markdown tutorial at <a href="https://www.markdowntutorial.com/" class="uri">https://www.markdowntutorial.com/</a>. Confirm here that you completed it (on your honor!).</p>
+<section id="question-1.-programming-basics-100-pts" class="level2">
+<h2 class="anchored" data-anchor-id="question-1.-programming-basics-100-pts">Question 1. Programming Basics (100 pts)</h2>
+<p><strong>This is the R version.</strong> If you chose Python, use the one in <code>homework/Python/</code> instead. You only need to do one.</p>
+<section id="task-1.1-10-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.1-10-pts">Task 1.1 (10 pts)</h3>
+<p>What will this conditional expression return?</p>
+<div class="cell">
+<details open class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>,<span class="sc">-</span><span class="dv">3</span>,<span class="dv">4</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span>(<span class="fu">all</span>(x<span class="sc">&gt;</span><span class="dv">0</span>)){</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="st">&quot;All Positives&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span>{</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="st">&quot;Not all positives&quot;</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details open class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
 <p><em>Your answer here.</em></p>
 </section>
-<section id="task-1.2-make-this-document-your-own-10-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-1.2-make-this-document-your-own-10-pts">Task 1.2: Make this document your own (10 pts)</h3>
-<p><strong>This is the Python version.</strong> If you chose R, use <code>homework_1.qmd</code> instead. You only need to do one.</p>
-<p>Work in this <code>.qmd</code> file in Positron, and use Python. Add your name to the header. Then, below, write a short paragraph about yourself that includes a bulleted list, some <strong>bold</strong> text, and a link. Add one Python code cell that shows its output, and click <strong>Preview</strong> to check your work.</p>
-<p><em>Your answer here.</em></p>
-</section>
-</section>
-<section id="question-2.-python-basics-80-pts" class="level2">
-<h2 class="anchored" data-anchor-id="question-2.-python-basics-80-pts">Question 2. Python Basics (80 pts)</h2>
-<p>These exercises will give you some introductory experience with Python. You will need <code>pandas</code>, <code>numpy</code>, and <code>jupyter</code>. If you did not install them in class, run this line in the Positron Terminal, with your virtual environment active:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install pandas numpy jupyter</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<section id="task-2.1-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.1-4-pts">Task 2.1 (4 pts)</h3>
-<p>What is the sum of the first 100 positive integers? The formula for the sum of integers <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> through <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">n(n+1)/2</annotation></semantics></math>. Define <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">n=100</annotation></semantics></math> and then use Python to compute the sum of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> through <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>100</mn><annotation encoding="application/x-tex">100</annotation></semantics></math> using the formula. What is the sum?</p>
-<div id="019e2c3a" class="cell" data-execution_count="1">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-</section>
-<section id="task-2.2-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.2-4-pts">Task 2.2 (4 pts)</h3>
-<p>Now use the same formula to compute the sum of the integers from 1 through 1,000.</p>
-<div id="457338d7" class="cell" data-execution_count="2">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-</section>
-<section id="task-2.3-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.3-4-pts">Task 2.3 (4 pts)</h3>
-<p>Look at the result of typing the following code into Python:</p>
-<div id="9bb6024b" class="cell" data-execution_count="3">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">1000</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="bu">range</span>(<span class="dv">1</span>, n <span class="op">+</span> <span class="dv">1</span>)</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">sum</span>(x)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<p>Based on the result, what do you think the functions <code>range</code> and <code>sum</code> do? You can use <code>help</code>.</p>
+<section id="task-1.2-10-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.2-10-pts">Task 1.2 (10 pts)</h3>
+<p>Which of the following expressions is always <code>FALSE</code> when at least one entry of a logical vector <code>x</code> is TRUE?</p>
 <ol type="a">
-<li><code>sum</code> creates a sequence of numbers and <code>range</code> adds them up.</li>
-<li><code>range</code> creates a sequence of numbers and <code>sum</code> adds them up.</li>
-<li><code>range</code> creates a random list and <code>sum</code> computes the sum of 1 through 1,000.</li>
-<li><code>sum</code> always returns the same number.</li>
+<li><code>all(x)</code></li>
+<li><code>any(x)</code></li>
+<li><code>any(!x)</code></li>
+<li><code>all(!x)</code></li>
 </ol>
 <p><em>Your answer here.</em></p>
 </section>
-<section id="task-2.4-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.4-4-pts">Task 2.4 (4 pts)</h3>
-<p>In math and programming, we say that we evaluate a function when we replace the argument with a given number. So if we type <code>math.sqrt(4)</code>, we evaluate the <code>sqrt</code> function from the <code>math</code> module. In Python, you can evaluate a function inside another function. The evaluations happen from the inside out. Use one line of code to compute the log, in base 10, of the square root of 100. Remember to <code>import math</code> first.</p>
-<div id="68657cd8" class="cell" data-execution_count="4">
+<section id="task-1.3-10-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.3-10-pts">Task 1.3 (10 pts)</h3>
+<p>Create a function <code>sum_n</code> that for any given value, say <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>, computes the sum of the integers from 1 to n (inclusive). Use the function to determine the sum of integers from 1 to 5,000.</p>
+<div class="cell">
 <details open class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
-<section id="task-2.5-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.5-4-pts">Task 2.5 (4 pts)</h3>
-<p>Which of the following will always return the numeric value stored in <code>x</code>? You can try out examples and use the help system if you want.</p>
-<ol type="a">
-<li><code>math.log(10**x)</code></li>
-<li><code>math.log10(x**10)</code></li>
-<li><code>math.log(math.exp(x))</code></li>
-<li><code>math.exp(math.log(x, 2))</code></li>
-</ol>
-<p><em>Your answer here.</em></p>
-</section>
-<section id="task-2.6-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.6-4-pts">Task 2.6 (4 pts)</h3>
-<p>Load the US murders dataset.</p>
-<div id="4dc215af" class="cell" data-execution_count="5">
+<section id="task-1.4-10-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.4-10-pts">Task 1.4 (10 pts)</h3>
+<p>After running the code below, what is the value of <code>x</code>?</p>
+<div class="cell">
 <details open class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>murders <span class="op">=</span> pd.read_csv(<span class="st">&quot;https://raw.githubusercontent.com/wevanjohnson/2027_Spring_FDS/main/python/data/murders.csv&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="dv">3</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>my_func <span class="ot">&lt;-</span> <span class="cf">function</span>(y){</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="dv">5</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  y<span class="sc">+</span><span class="dv">5</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Use <code>murders.info()</code> and <code>murders.head()</code> to examine the structure of the <code>murders</code> object. Which of the following best describes the variables represented in this data frame?</p>
-<ol type="a">
-<li>The 51 states.</li>
-<li>The murder rates for all 50 states and DC.</li>
-<li>The state name, the abbreviation of the state name, the state’s region, and the state’s population and total number of murders for 2010.</li>
-<li><code>info</code> shows no relevant information.</li>
-</ol>
-<div id="b1b0dbba" class="cell" data-execution_count="6">
+<div class="cell">
 <details open class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p><em>Your answer here.</em></p>
 </section>
-<section id="task-2.7-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.7-4-pts">Task 2.7 (4 pts)</h3>
-<p>What are the column names used by the data frame for these five variables?</p>
-<div id="22fd52a2" class="cell" data-execution_count="7">
+<section id="task-1.5-10-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.5-10-pts">Task 1.5 (10 pts)</h3>
+<p>Write a function <code>compute_s_n</code> that for any given <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> computes the sum <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><msup><mn>1</mn><mn>2</mn></msup><mo>+</mo><msup><mn>2</mn><mn>2</mn></msup><mo>+</mo><msup><mn>3</mn><mn>2</mn></msup><mo>+</mo><mi>…</mi><msup><mi>n</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">S_n = 1^2 + 2^2 + 3^2 + \dots n^2</annotation></semantics></math>. Report the value of the sum when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">n=10</annotation></semantics></math>.</p>
+<div class="cell">
 <details open class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="task-1.6-10-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.6-10-pts">Task 1.6 (10 pts)</h3>
+<p>Write a function <code>bmi_category</code> that takes one BMI value and uses <code>if</code> and <code>else</code> to return <code>&quot;underweight&quot;</code> (below 18.5), <code>&quot;healthy&quot;</code> (18.5 to below 25), <code>&quot;overweight&quot;</code> (25 to below 30), or <code>&quot;obese&quot;</code> (30 and above). Test it on 17, 22, 27, and 35. Then use <code>sapply</code> to run it on all four values at once.</p>
+<div class="cell">
+<details open class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="task-1.7-10-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.7-10-pts">Task 1.7 (10 pts)</h3>
+<p>Write a for-loop that uses your <code>compute_s_n</code> function from Task 1.5 to find <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>n</mi></msub><annotation encoding="application/x-tex">S_n</annotation></semantics></math> for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">n = 1, 2, \dots, 25</annotation></semantics></math>. Create an empty vector to store the results before the loop starts. Then plot <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>n</mi></msub><annotation encoding="application/x-tex">S_n</annotation></semantics></math> against <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>.</p>
+<div class="cell">
+<details open class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="task-1.8-10-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.8-10-pts">Task 1.8 (10 pts)</h3>
+<p>Create a list called <code>patient</code> with three named elements: <code>id</code> (a character string), <code>age</code> (a number), and <code>medications</code> (a vector of three drug names). Write code to pull out the age, pull out only the second medication, and add a new element called <code>smoker</code> that is <code>FALSE</code>. What is the difference between <code>patient[&quot;age&quot;]</code> and <code>patient[[&quot;age&quot;]]</code>?</p>
+<div class="cell">
+<details open class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p><em>Your answer here.</em></p>
 </section>
-<section id="task-2.8-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.8-4-pts">Task 2.8 (4 pts)</h3>
-<p>Use the dot (as in <code>murders.state</code>) to extract the state abbreviations and assign them to the object <code>a</code>. What is the type of this object?</p>
-<div id="e9455a4a" class="cell" data-execution_count="8">
+<section id="task-1.9-10-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.9-10-pts">Task 1.9 (10 pts)</h3>
+<p>The function below should return the mean BMI for a group of patients, but it has three problems. Find and fix each one, and explain how you found it. Your fixed function should return about 23.6 for the data given.</p>
+<div class="cell">
 <details open class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>mean_bmi <span class="ot">&lt;-</span> <span class="cf">function</span>(weight_kg, height_cm){</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  bmi <span class="ot">&lt;-</span> weight_kg <span class="sc">/</span> height_cm<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">retrun</span>(<span class="fu">mean</span>(bmi))</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>weight <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">70</span>, <span class="dv">82</span>, <span class="cn">NA</span>, <span class="dv">58</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>height <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">175</span>, <span class="dv">180</span>, <span class="dv">168</span>, <span class="dv">160</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="fu">mean_bmi</span>(weight, height)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details open class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p><em>Your answer here.</em></p>
 </section>
-<section id="task-2.9-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.9-4-pts">Task 2.9 (4 pts)</h3>
-<p>Now use the square brackets to extract the state abbreviations and assign them to the object <code>b</code>. Use the <code>equals</code> method to determine if <code>a</code> and <code>b</code> are the same.</p>
-<div id="5b9f46da" class="cell" data-execution_count="9">
+<section id="task-1.10-10-pts" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.10-10-pts">Task 1.10 (10 pts)</h3>
+<p>The built-in <code>airquality</code> dataset has missing values. Write a function <code>summarize_column</code> that takes a vector and returns its mean, its standard deviation, and its number of missing values, ignoring missing values in the first two. Use <code>sapply</code> to run it on every column of <code>airquality</code>. Which column has the most missing values?</p>
+<div class="cell">
 <details open class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-</section>
-<section id="task-2.10-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.10-4-pts">Task 2.10 (4 pts)</h3>
-<p>The <code>region</code> column stores categories as text. You can look at it by typing:</p>
-<div id="eddc7940" class="cell" data-execution_count="10">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>murders[<span class="st">&quot;region&quot;</span>].head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<p>With one line of code, use the <code>unique</code> method and the <code>len</code> function to determine the number of regions defined by this dataset.</p>
-<div id="445f977a" class="cell" data-execution_count="11">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-</section>
-<section id="task-2.11-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.11-4-pts">Task 2.11 (4 pts)</h3>
-<p>The method <code>value_counts</code> returns the frequency of each element of a column. You can quickly see how many states are in each region by applying this method. Use it in one line of code to create a table of states per region.</p>
-<div id="b9168ac1" class="cell" data-execution_count="12">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-</section>
-<section id="task-2.12-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.12-4-pts">Task 2.12 (4 pts)</h3>
-<p>Create a list with the average high temperatures in January for Beijing, Lagos, Paris, Rio de Janeiro, San Juan, and Toronto, which are 35, 88, 42, 84, 81, and 30 degrees Fahrenheit. Call the object <code>temp</code>.</p>
-<div id="9e4f8404" class="cell" data-execution_count="13">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-</section>
-<section id="task-2.13-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.13-4-pts">Task 2.13 (4 pts)</h3>
-<p>Now create a list with the city names and call the object <code>city</code>.</p>
-<div id="91de46af" class="cell" data-execution_count="14">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-</section>
-<section id="task-2.14-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.14-4-pts">Task 2.14 (4 pts)</h3>
-<p>Use <code>pd.Series</code> and the objects defined in the previous exercises to associate the temperature data with its corresponding city. Call the result <code>city_temp</code>. Hint: use the <code>index</code> argument.</p>
-<div id="f4c70652" class="cell" data-execution_count="15">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-</section>
-<section id="task-2.15-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.15-4-pts">Task 2.15 (4 pts)</h3>
-<p>Use <code>.iloc</code> with <code>[</code> and <code>:</code> to access the temperature of the first three cities in <code>city_temp</code>.</p>
-<div id="31e82b83" class="cell" data-execution_count="16">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-</section>
-<section id="task-2.16-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.16-4-pts">Task 2.16 (4 pts)</h3>
-<p>Use the <code>[</code> operator and the city names to access the temperature of Paris and San Juan.</p>
-<div id="e7b05504" class="cell" data-execution_count="17">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-</section>
-<section id="task-2.17-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.17-4-pts">Task 2.17 (4 pts)</h3>
-<p>Use the <code>range</code> function to create a sequence of numbers <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>,</mo><mn>13</mn><mo>,</mo><mn>14</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>73</mn></mrow><annotation encoding="application/x-tex">12,13,14,\dots,73</annotation></semantics></math>, and turn it into a list.</p>
-<div id="98a516db" class="cell" data-execution_count="18">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-</section>
-<section id="task-2.18-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.18-4-pts">Task 2.18 (4 pts)</h3>
-<p>Create a list containing all the positive odd numbers smaller than 100.</p>
-<div id="5d457cbd" class="cell" data-execution_count="19">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-</section>
-<section id="task-2.19-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.19-4-pts">Task 2.19 (4 pts)</h3>
-<p>Create an array of numbers that starts at 6, does not pass 55, and adds numbers in increments of 4/7: 6, 6 + 4/7, 6 + 8/7, and so on. How many numbers does the list have? Hint: use <code>np.arange</code> and <code>len</code>.</p>
-<div id="aeafa80e" class="cell" data-execution_count="20">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-</section>
-<section id="task-2.20-4-pts" class="level3">
-<h3 class="anchored" data-anchor-id="task-2.20-4-pts">Task 2.20 (4 pts)</h3>
-<p>What is the type of the following object: <code>a = np.arange(1, 10.5, 0.5)</code>? What is the type of the numbers inside it? Hint: try <code>a.dtype</code>.</p>
-<div id="4aa5924b" class="cell" data-execution_count="21">
-<details open class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co">: write your code here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p><em>Your answer here.</em></p>
@@ -2525,16 +2414,12 @@ vertical-align: -.125em;
 </section>
 <section id="acknowledgements" class="level2">
 <h2 class="anchored" data-anchor-id="acknowledgements">Acknowledgements</h2>
-<p>The exercises are adapted, from R to Python, from Irizarry, R. A. (2020), <em>Introduction to Data Science</em>, Chapman and Hall/CRC. <a href="https://rafalab.github.io/dsbook/" class="uri">https://rafalab.github.io/dsbook/</a>.</p>
+<p>Tasks 1.1-1.5 are adapted from Irizarry, R. A. (2020), <em>Introduction to Data Science</em>, Chapman and Hall/CRC. <a href="https://rafalab.github.io/dsbook/" class="uri">https://rafalab.github.io/dsbook/</a>. Tasks 1.6-1.10 were drafted with help from Claude (Opus 5.6, Anthropic).</p>
 </section>
 <section id="ai-use-statement-required-not-scored" class="level2">
 <h2 class="anchored" data-anchor-id="ai-use-statement-required-not-scored">AI Use Statement (required, not scored)</h2>
 <p>Submissions without this statement will not be accepted.</p>
 <p>Describe in detail how you used AI tools on this assignment. If you did not use any, state that explicitly. Please include the tools you used, the tasks you used them for, and the general way you prompted them.</p>
-<p><strong>Example:</strong></p>
-<blockquote class="blockquote">
-<p>I used Claude (Anthropic) as a tutor for this assignment. I tried each problem on my own first. I asked the AI to explain two error messages, and what “coercion” means, because I did not fully understand it from class. For Task 2.19, I asked it to explain how the step argument of <code>np.arange</code> works, and then I wrote the code myself. I asked it to check my answer to Task 2.18, and it suggested a shorter way, which I tested and used. I ran all the code myself and checked the output. I am responsible for the final content and can explain every line of code in this assignment.</p>
-</blockquote>
 <p><em>Your answer here.</em></p>
 </section>
 
