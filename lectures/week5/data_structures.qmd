@@ -1,0 +1,1202 @@
+---
+title: "Data Structures in R and Python"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: "W. Evan Johnson, Ph.D."
+date: "February 1, 2027"
+date-format: "MMMM D, YYYY"
+format:
+  beamer:
+    aspectratio: 169
+    slide-level: 2
+    pdf-engine: pdflatex
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{xcolor}
+        \setbeamercolor{frametitle}{fg=black}
+        \usepackage{graphicx}
+        \usebackgroundtemplate{\includegraphics[width=\paperwidth]{structuresFigs/RH_template_Page_2.png}}
+        \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+        \setbeamerfont{frametitle}{size=\huge}
+        \usepackage{tikz}
+        \AtBeginDocument{\author{W. Evan Johnson, Ph.D.\\
+          Professor, Division of Infectious Disease\\
+          Director, Center for Data Science\\
+          Associate Director, Center for Biomedical Informatics and Health AI\\
+          Rutgers University -- New Jersey Medical School}}
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+options(width = 44)
+```
+
+## Learning objectives
+\large
+By the end of this lecture you should be able to:
+
+* Read a data file, and fix common problems as it comes in
+* Choose the right structure: vector, matrix, data frame, or list
+* Spot when the computer has quietly changed your data
+* Work with categories, dates, and missing values
+* Keep a table of measurements matched to a table of samples
+* Sort, look up, and pick rows without breaking that match
+
+## Why this lecture?
+\large
+- Most real work is getting data into the right shape. The analysis is the short part
+- Many published mistakes are not statistics mistakes. They are data mistakes: a wrong type, a shifted row, a `-99` counted as a number
+- Every tool expects a certain structure. Give it the right one, and it just works
+
+\vspace{0.1in}
+You already know vectors, columns, and `murders`. Today we fill in the rest.
+
+# Quick Review
+
+## Vectors: several values of one kind
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-1
+#| results: hold
+temp <- c(Beijing = 35, Lagos = 88,
+          Paris = 42)
+temp["Lagos"]
+temp[temp > 40]
+round((temp - 32) * 5 / 9, 1)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-1
+#| eval: false
+import pandas as pd
+import numpy as np
+temp = pd.Series([35, 88, 42], index=
+    ["Beijing", "Lagos", "Paris"])
+int(temp["Lagos"])   #> 88
+temp[temp > 40].to_dict()
+#> {'Lagos': 88, 'Paris': 42}
+((temp - 32) * 5 / 9).round(1).tolist()
+#> [1.7, 31.1, 5.6]
+```
+:::
+::::
+
+\normalsize
+
+
+* Pick values by **name**, by **position**, or with a **question**
+* Positions start at 1 in R, and at 0 in Python
+
+## Data frames: one row per observation
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-2
+#| results: hold
+library(cdslabs)
+dim(murders)
+names(murders)
+murders$state[murders$total > 800]
+class(murders$region)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-2
+#| eval: false
+murders = pd.read_csv("../data/murders.csv")
+murders.shape   #> (51, 5)
+list(murders.columns)
+#> ['state', 'abb', 'region',
+#>  'population', 'total']
+big = murders["total"] > 800
+murders["state"][big].tolist()
+#> ['California', 'Texas']
+```
+:::
+::::
+
+\normalsize
+
+\large
+
+* Each **column** is a vector, and every column has the same length
+* `$` in R, or `[" "]` in Python, takes one column out
+
+**Quick check:** how would you get the population of Ohio?
+
+# Getting Data In
+
+## Pick the reader for the file
+\normalsize
+| File | R | Python (`import pandas as pd`) |
+|:-----------------------|:----------------------------|:----------------------------|
+| `.csv`, commas | `read.csv()` | `pd.read_csv()` |
+| `.txt` or `.tsv`, tabs | `read.delim()` | `pd.read_csv(sep="\t")` |
+| `.xlsx`, Excel | `readxl::read_excel()` | `pd.read_excel()` |
+| `.rds`, saved from R | `readRDS()` | |
+| Plain text, any kind | `readLines()` | `open()` |
+
+\vspace{0.1in}
+
+* Not sure what is inside? Look first, in the terminal: `head -3 file.csv`
+* Keep data in your project folder, and use a short path such as `data/visits.csv`. A path that starts with `/Users/` only works on your computer
+
+## Read a file, and look at it
+\normalsize
+A small, made-up clinic file. **What is wrong here?**
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-3
+visits <- read.csv(
+  "clinic/clinic_visits.csv")
+visits
+mean(visits$weight, na.rm = TRUE)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-3
+#| eval: false
+visits = pd.read_csv(
+    "../data/clinic_visits.csv")
+print(visits)
+#>    id sex       visit  weight    result
+#> 0   1   F  2027-01-04    61.2  positive
+#> 1   2   M  2027-01-11   -99.0  negative
+#> 2   3   F  2027-02-01    70.5  not done
+#> 3   4   M  2027-02-08    82.0  negative
+#> 4   5   F  2027-02-10     NaN  positive
+round(float(visits["weight"].mean()), 1)
+#> 28.7
+```
+:::
+::::
+
+\normalsize
+
+
+## Fix it as it comes in
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-4
+visits <- read.csv(
+  "clinic/clinic_visits.csv",
+  colClasses = c(id = "character"),
+  na.strings = c("", "-99", "not done"))
+visits
+round(mean(visits$weight, na.rm = TRUE), 1)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-4
+#| eval: false
+visits = pd.read_csv(
+    "../data/clinic_visits.csv",
+    dtype={"id": str},
+    na_values=["-99", "not done"])
+print(visits)
+#>     id sex       visit  weight    result
+#> 0  001   F  2027-01-04    61.2  positive
+#> 1  002   M  2027-01-11     NaN  negative
+#> 2  003   F  2027-02-01    70.5       NaN
+#> 3  004   M  2027-02-08    82.0  negative
+#> 4  005   F  2027-02-10     NaN  positive
+round(float(visits["weight"].mean()), 1)
+#> 71.2
+```
+:::
+::::
+
+\normalsize
+
+IDs are text, or `001` becomes 1. And `-99` meant **missing**.
+
+## What Excel can do to your data
+\large
+Gene names such as `SEPT2` and `MARCH1` turn into **dates** when Excel opens the file.
+
+* In 2016, about **one in five** papers with Excel gene lists had this mistake
+* It was so common that the genes were **renamed** in 2020: `SEPTIN2` and `MARCHF1`
+
+\vspace{0.1in}
+**Protect yourself:**
+
+* Never edit your raw data. Make every change in code, so there is a record
+* In a shared spreadsheet, use one header row, one table per sheet, and no colors that mean something
+
+## Save your work
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-5
+f <- tempfile()
+
+# for people, and other programs
+write.csv(visits, f, row.names = FALSE)
+
+# for R: keeps types, factors, and dates
+saveRDS(visits, f)
+again <- readRDS(f)
+identical(visits, again)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-5
+#| eval: false
+import tempfile, os
+f = os.path.join(tempfile.mkdtemp(), "v")
+
+# for people, and other programs
+visits.to_csv(f, index=False)
+
+# for Python: keeps the types
+visits.to_pickle(f)
+again = pd.read_pickle(f)
+visits.equals(again)   #> True
+```
+:::
+::::
+
+\normalsize
+
+* A CSV opens anywhere, but it is only text. It forgets types and level order
+* Only open `.rds` and pickle files from people you trust. They can run code
+
+# Which Structure?
+
+## Four structures do almost everything
+\small
+\vspace{-0.1in}
+\begin{center}
+\begin{tikzpicture}[scale=0.75,transform shape,c/.style={draw=black!60,minimum width=5mm,minimum height=5mm},l/.style={font=\small,align=center}]
+\foreach \i in {0,...,3} \node[c,fill=red!25] at (0,-0.5*\i) {};
+\foreach \j in {0,1,2} \foreach \i in {0,...,3} \node[c,fill=red!25] at (3.2+0.5*\j,-0.5*\i) {};
+\foreach \j/\k in {0/red!25,1/blue!20,2/orange!35} \foreach \i in {0,...,3} \node[c,fill=\k] at (7.2+0.5*\j,-0.5*\i) {};
+\node[c,fill=blue!20] at (11.2,0) {};
+\foreach \j in {0,...,3} \node[c,fill=red!25] at (11.2+0.5*\j,-0.75) {};
+\foreach \j in {0,1} \foreach \i in {0,1} \node[c,fill=orange!35] at (11.2+0.5*\j,-1.5-0.5*\i) {};
+\node[l] at (0,-2.6) {\textbf{Vector}}; \node[l] at (3.7,-2.6) {\textbf{Matrix}}; \node[l] at (7.7,-2.6) {\textbf{Data frame}}; \node[l] at (11.9,-2.6) {\textbf{List}};
+\end{tikzpicture}
+\end{center}
+
+| | Types inside | R | Python |
+|:--------------|:------------------|:-----------------|:----------------------------|
+| **Vector** | One | `c()` | `np.array`, `pd.Series` |
+| **Matrix** | One | `matrix()` | `np.array`, 2D |
+| **Data frame** | One **per column** | `data.frame()` | `pd.DataFrame` |
+| **List** | Anything | `list()` | `list`, `dict` |
+
+# Vectors, and Their Surprises
+
+## One odd value changes everything
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-6
+#| warning: true
+#| results: hold
+crp <- c("5.1", "<2", "7.4")
+class(crp)
+as.numeric(crp)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-6
+#| eval: false
+crp = pd.Series(["5.1", "<2", "7.4"])
+
+pd.to_numeric(crp, errors="coerce"
+              ).tolist()
+#> [5.1, nan, 7.4]
+```
+:::
+::::
+
+\normalsize
+
+\large
+
+* A vector holds **one** type. A single `<2` from the lab turns the whole column into text
+* Converting back turns `<2` into a missing value. R warns you. With `errors="coerce"`, pandas does not
+* **Look before you convert.** `<2` is not missing. It is a low value, below what the test can measure
+
+## Recycling: R fills in the gaps
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-7
+dose <- c(1, 2, 3)
+weight <- c(50, 60, 70, 80, 90, 100)
+
+dose * weight
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-7
+#| eval: false
+dose = np.array([1, 2, 3])
+weight = np.array(
+    [50, 60, 70, 80, 90, 100])
+try:
+    dose * weight
+except ValueError:
+    print("Shapes do not match")
+#> Shapes do not match
+```
+:::
+::::
+
+\normalsize
+
+\large
+
+* R repeats the shorter vector, and here it gives **no warning** at all
+* It warns only when the lengths do not fit evenly, such as 3 and 7
+* NumPy stops with an error, which is safer. Check lengths with `length(x)` or `len(x)`
+
+## Factors: categories with an order
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-8
+dose <- c("low", "high", "medium", "low")
+table(dose)
+
+dose <- factor(dose, levels =
+  c("low", "medium", "high"))
+table(dose)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-8
+#| eval: false
+dose = pd.Series(pd.Categorical(
+    ["low", "high", "medium", "low"],
+    categories=["low", "medium", "high"],
+    ordered=True))
+
+dose.value_counts(sort=False).to_dict()
+#> {'low': 2, 'medium': 1, 'high': 1}
+dose.max()   #> 'high'
+```
+:::
+::::
+
+\normalsize
+
+Without levels, tables and plots use alphabetical order. The **first** level is also the comparison group in R models.
+
+## A factor trap in R
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-9
+#| results: hold
+age <- factor(c("30", "45", "30", "62"))
+
+as.numeric(age)                 # wrong!
+as.numeric(as.character(age))   # right
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-9
+#| eval: false
+age = pd.Series(["30", "45", "30", "62"],
+                dtype="category")
+
+age.cat.codes.tolist()   #> [0, 1, 0, 2]
+age.astype(int).tolist()
+#> [30, 45, 30, 62]
+```
+:::
+::::
+
+\normalsize
+
+\large
+Behind the scenes, a factor is a set of **codes**: 1 for the first level, 2 for the second, and so on. `as.numeric` gives you the codes, not the ages, with no warning.
+
+**Always go through text first.** In pandas, `astype(int)` does the right thing.
+
+## Dates
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-10
+#| results: hold
+d <- as.Date(visits$visit)
+d[3] - d[1]
+format(d[1], "%A, %B %d")
+
+as.Date("1/4/27", format = "%m/%d/%y")
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-10
+#| eval: false
+d = pd.to_datetime(visits["visit"])
+(d[2] - d[0]).days   #> 28
+d[0].strftime("%A, %B %d")
+#> 'Monday, January 04'
+x = pd.to_datetime("1/4/27",
+                   format="%m/%d/%y")
+str(x.date())   #> '2027-01-04'
+```
+:::
+::::
+
+\normalsize
+
+\large
+
+* Once it is a date, you can subtract, sort, and plot it correctly
+* Is `1/4/27` January 4 or April 1? Give the **format**, so nobody has to guess
+* Write dates as `2027-01-04` (year, month, day). They sort correctly, even as text
+
+# Lists
+
+## A list holds anything
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-11
+#| results: hold
+patient <- list(
+  id = "P1",
+  age = 45,
+  weights = c(61.2, 60.8, 62.0),
+  tb = TRUE)
+
+names(patient)
+patient$weights
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-11
+#| eval: false
+patient = {
+    "id": "P1",
+    "age": 45,
+    "weights": [61.2, 60.8, 62.0],
+    "tb": True}
+
+list(patient)
+#> ['id', 'age', 'weights', 'tb']
+patient["weights"]
+#> [61.2, 60.8, 62.0]
+```
+:::
+::::
+
+\normalsize
+
+\large
+Use a list when the pieces are different types or lengths. In Python, a **dictionary** (`dict`) is the version with names.
+
+Lists can hold lists, data frames, and even functions.
+
+## Getting things out of a list
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-12
+#| results: hold
+class(patient["weights"])
+class(patient[["weights"]])
+
+mean(patient[["weights"]])
+patient$weights[2]
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-12
+#| eval: false
+type(patient["weights"]).__name__
+#> 'list'
+
+float(np.mean(patient["weights"]).round(2))
+#> 61.33
+patient["weights"][1]   #> 60.8
+```
+:::
+::::
+
+\normalsize
+
+\large
+In R, think of a train:
+
+* `patient["weights"]` gives you a **smaller train** with one car: still a list
+* `patient[["weights"]]` gives you **what is inside** the car
+* `patient$weights` is a shortcut for `[[ ]]`
+
+## Results are lists too
+Did the people with TB differ in age from the controls?
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-13
+samples <- tb_microbiome_samples
+people <- unique(samples[,
+  c("patient", "disease", "age")])
+
+fit <- t.test(age ~ disease, data = people)
+names(fit)[1:4]
+round(fit$p.value, 2)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-13
+#| eval: false
+from scipy import stats
+samples = pd.read_csv(
+    "../data/tb_microbiome_samples.csv")
+people = samples[["patient", "disease",
+    "age"]].drop_duplicates()
+tb = people["disease"] == "TB"
+fit = stats.ttest_ind(people["age"][tb],
+    people["age"][~tb], equal_var=False)
+round(float(fit.pvalue), 2)   #> 0.79
+```
+:::
+::::
+
+\normalsize
+
+Take the number out by name, and your report updates itself. Why `unique`? Each person gave 2 or 3 samples.
+
+# Matrices
+
+## Rows, then columns
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-14
+#| results: hold
+m <- matrix(1:6, nrow = 2)
+m
+m[2, 3]
+m[2, ]
+dim(m[, 1:2])
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-14
+#| eval: false
+m = np.array([[1, 3, 5],
+              [2, 4, 6]])
+print(m)
+#> [[1 3 5]
+#>  [2 4 6]]
+int(m[1, 2])        #> 6
+m[1, :].tolist()    #> [2, 4, 6]
+m[:, 0:2].shape     #> (2, 2)
+```
+:::
+::::
+
+\normalsize
+
+* Every value has the same type, so math on a matrix is very fast
+* R fills **down the columns**. NumPy fills **across the rows**
+* One row becomes a plain vector, unless you add `drop = FALSE`
+
+## A real one: bacteria in the airway
+\normalsize
+Each row is a microbe, and each column is a sample from a person:
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-15
+counts <- tb_microbiome_counts
+dim(counts)
+counts["Rothia mucilaginosa", 1:3]
+
+total <- colSums(counts)
+range(total)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-15
+#| eval: false
+counts = pd.read_csv(
+    "../data/tb_microbiome_counts.csv",
+    index_col=0)
+counts.shape   #> (247, 30)
+
+total = counts.sum()
+[int(total.min()), int(total.max())]
+#> [10371, 42120]
+```
+:::
+::::
+
+\normalsize
+
+`colSums` gives one total per sample, and `rowSums` one per microbe.
+For any other function: `apply(counts, 1, f)` by row, or `2` by column.
+
+## Two tables, one order
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-16
+head(samples[, c("run", "disease",
+                 "tissue")], 3)
+
+identical(colnames(counts), samples$run)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-16
+#| eval: false
+print(samples[["run", "disease",
+               "tissue"]].head(3))
+#>           run disease      tissue
+#> 0  SRR1204622      TB      Sputum
+#> 1  SRR1204623      TB       Nasal
+#> 2  SRR1204624      TB  Oropharynx
+(list(counts.columns) ==
+    list(samples["run"]))   #> True
+```
+:::
+::::
+
+\normalsize
+
+\large
+
+* The counts are in one table, and the facts about each sample are in another
+* They only make sense together if they are in the **same order**
+* If they are not, nothing fails. You just compare the wrong people
+
+**Run this check every time** you load or change the data.
+
+## Now the two tables work together
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-17
+nasal <- samples$tissue == "Nasal"
+
+counts_n <- counts[, nasal]
+samples_n <- samples[nasal, ]
+
+stopifnot(identical(colnames(counts_n),
+                    samples_n$run))
+tapply(colSums(counts_n),
+       samples_n$disease, median)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-17
+#| eval: false
+nasal = samples["tissue"] == "Nasal"
+
+counts_n = counts.loc[:, nasal.values]
+samples_n = samples[nasal]
+
+assert list(counts_n.columns) == list(
+    samples_n["run"])
+m = counts_n.sum().groupby(
+    samples_n["disease"].values).median()
+m.to_dict()
+#> {'Control': 16928.0, 'TB': 21587.5}
+```
+:::
+::::
+
+\normalsize
+
+\large
+Pick the **columns** of the counts and the **rows** of the samples with the same question. Then check again.
+
+## Genomics keeps them in one object
+:::: {.columns}
+::: {.column width="52%"}
+\footnotesize
+```{r}
+#| label: se
+library(SummarizedExperiment)
+se <- SummarizedExperiment(
+  assays = list(counts = counts),
+  colData = samples)
+
+se_n <- se[, se$tissue == "Nasal"]
+dim(se_n)
+table(se_n$disease)
+```
+:::
+::: {.column width="46%"}
+\center
+\begin{tikzpicture}[scale=0.9,every node/.style={font=\footnotesize}]
+\draw[fill=red!20] (0,0) rectangle (3,-3); \node[align=center] at (1.2,-1.5) {\texttt{assay}\\counts\\by gene};
+\draw[fill=blue!15] (0,0.25) rectangle (3,1.45); \node[align=center] at (1.2,0.85) {\texttt{colData}\\samples};
+\draw[fill=orange!30] (-0.25,0) rectangle (-1.95,-3); \node[align=center] at (-1.1,-1.5) {\texttt{rowData}\\about\\each\\gene};
+\draw[red!75!black,line width=1.5pt] (2.35,1.45) rectangle (2.7,-3);
+\end{tikzpicture}
+
+\small One sample is one column, all the way down
+:::
+::::
+
+\normalsize
+One `[ , ]` picks from every table at once, so they stay in order. You will use this S4 class in Biomedical Data Analysis. In Python, see `anndata`.
+
+# Data Frames, Up Close
+
+## A data frame is a list of columns
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-18
+#| results: hold
+is.list(samples)
+length(samples)
+sapply(samples, class)[1:4]
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-18
+#| eval: false
+samples.shape[1]   #> 6
+print(samples.dtypes.iloc[:4])
+#> run          str
+#> patient      str
+#> disease      str
+#> age        int64
+#> dtype: object
+```
+:::
+::::
+
+\normalsize
+
+
+* That is why `$` and `[[ ]]` work on both lists and data frames
+* It is also why `sapply(samples, f)` runs `f` on each **column**
+
+**Check the types right after you read a file.** A number column that says `character` has a problem.
+
+## Pick rows and columns
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-19
+#| results: hold
+samples[1:2, c("run", "age")]
+
+old <- samples$age > 43 &
+  samples$tissue == "Nasal"
+samples[old, c("patient", "age")]
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-19
+#| eval: false
+print(samples.loc[0:1, ["run", "age"]])
+#>           run  age
+#> 0  SRR1204622   45
+#> 1  SRR1204623   45
+old = ((samples["age"] > 43) &
+       (samples["tissue"] == "Nasal"))
+print(samples.loc[old, ["patient", "age"]])
+#>       patient  age
+#> 1   Patient 1   45
+#> 10  Patient 4   44
+#> 18  Control 1   46
+```
+:::
+::::
+
+\normalsize
+
+* Always `[rows, columns]`. Do not forget the comma!
+* **pandas:** `.loc` uses names, and `.iloc` uses positions
+
+## Tibbles: data frames with better manners
+\footnotesize
+:::: {.columns}
+::: {.column width="50%"}
+**R**
+
+```{r}
+#| label: tib
+library(tibble)
+as_tibble(samples)[1:4, 1:4]
+```
+:::
+::: {.column width="46%"}
+\normalsize
+
+* Prints a few rows, and shows the **type** of each column
+* Does not guess at short column names. A data frame accepts `samples$dis` for `disease`
+* Pick one column with brackets, and it is still a tibble
+* `read_csv` (from `readr`) gives you a tibble
+
+A pandas data frame already prints this way.
+:::
+::::
+
+\normalsize
+You will use tibbles on Wednesday, with the tidyverse.
+
+## Sort a whole table
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-20
+#| results: hold
+x <- c(31, 4, 15)
+sort(x)
+order(x)
+
+people <- people[order(-people$age), ]
+head(people, 3)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-20
+#| eval: false
+x = np.array([31, 4, 15])
+np.argsort(x).tolist()   #> [1, 2, 0]
+
+people = people.sort_values(
+    "age", ascending=False,
+    kind="stable")
+print(people.head(3))
+#>       patient  disease  age
+#> 18  Control 1  Control   46
+#> 0   Patient 1       TB   45
+#> 9   Patient 4       TB   44
+```
+:::
+::::
+
+\normalsize
+
+
+* `sort` gives the values. `order` gives the **positions**, so you can sort a whole table
+* **Never sort one column by itself.** Every row is then wrong
+
+## Look things up: %in% and match
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-21
+#| results: hold
+want <- c("SRR1204630", "SRR1204624",
+          "SRR9999999")
+
+want %in% samples$run
+
+i <- match(want, samples$run)
+i
+samples$tissue[i]
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-21
+#| eval: false
+want = ["SRR1204630", "SRR1204624",
+        "SRR9999999"]
+
+pd.Series(want).isin(samples["run"]
+                     ).tolist()
+#> [True, True, False]
+by_run = samples.set_index("run")
+by_run["tissue"].reindex(want).tolist()
+#> ['Oropharynx', 'Oropharynx', nan]
+```
+:::
+::::
+
+\normalsize
+
+\normalsize
+
+* `%in%`: is it there? `match`: **where** is it? Not found comes back as missing
+* To line up two tables, use `match` to put the rows in order
+
+# Before You Go
+
+## Which one should I use?
+\normalsize
+| You have | Use |
+|---|---|
+| Several values of one kind | A vector (R), a list or array (Python) |
+| A table with different kinds of columns | A data frame or tibble |
+| A big table of numbers, all the same kind | A matrix |
+| Pieces that do not fit in one table | A list (R), a dictionary (Python) |
+| Categories, with an order that matters | A factor (R), a `Categorical` (pandas) |
+| Counts, plus facts about samples | `SummarizedExperiment` (R), `anndata` (Python) |
+
+\vspace{0.1in}
+**When in doubt, use a data frame**, one row per thing you measured.
+
+## Your turn
+\large
+Use `clinic_visits.csv` and the TB airway data. Pick R or Python.
+
+1. Read the clinic file so that the IDs, dates, and missing values are all correct
+2. How many days are between the first and the last visit?
+3. Shuffle the rows of `samples`. Which check fails? Fix it with `samples[match(colnames(counts), samples$run), ]`
+4. Which nasal sample has the most sequences? Is that person in the TB group?
+5. Make a list with your answers, and save it
+
+## R and Python side by side
+\small
+| Task | R | Python |
+|---|---|---|
+| Text to number | `as.numeric(x)` | `pd.to_numeric(x, errors="coerce")` |
+| Categories | `factor(x, levels = )` | `pd.Categorical(x, categories=)` |
+| Dates | `as.Date(x)` | `pd.to_datetime(x)` |
+| From a list | `x[["a"]]` or `x$a` | `x["a"]` |
+| Rows and columns | `d[1:2, "age"]` | `d.loc[0:1, "age"]` |
+| Column totals | `colSums(m)` | `m.sum()` |
+| Sort a table | `d[order(d$age), ]` | `d.sort_values("age")` |
+| Is it in there? | `x %in% y` | `x.isin(y)` |
+
+## Summary
+\large
+
+* Tell the reader what is an ID, and what means "missing"
+* A vector holds one type, so one odd value changes them all
+* Use factors for categories, real dates for dates, and lists for mixed pieces
+* Check the order every time you use two tables together
+* Look at the types and the size of your data right after you load it
+* Next lecture, Wednesday, February 3: Data Wrangling in R and Python
+
+## Before next time
+\large
+
+* Finish **Your turn**
+* Start **Homework 4, Question 1**: getting data in, and classes. It uses today's lecture and January 27
+* For Wednesday, install the packages:
+
+\footnotesize
+```r
+install.packages(c("tidyverse", "readxl"))
+```
+
+```bash
+pip install pandas openpyxl
+```
+
+## References
+\footnotesize
+**Books**
+
+* Irizarry RA (2020). *Introduction to Data Science*. Chapman and Hall/CRC. <https://rafalab.github.io/dsbook/> (parts of this lecture are adapted from it)
+* Wickham H (2019). *Advanced R*, 2nd edition. Chapman and Hall/CRC. <https://adv-r.hadley.nz> (the train example)
+* McKinney W (2022). *Python for Data Analysis*, 3rd edition. O'Reilly. <https://wesmckinney.com/book/>
+
+**Papers**
+
+* Ziemann M, Eren Y, El-Osta A (2016). Gene name errors are widespread in the scientific literature. *Genome Biology* 17:177
+* Bruford EA, et al. (2020). Guidelines for human gene nomenclature. *Nature Genetics* 52:754-758
+* Broman KW, Woo KH (2018). Data organization in spreadsheets. *The American Statistician* 72(1):2-10
+
+## References, continued
+\footnotesize
+**Data and software**
+
+* Airway microbiome in TB: Botero LE, et al. (2014). Respiratory tract clinical sample selection for microbiota analysis in patients with pulmonary tuberculosis. *Microbiome* 2:29. NCBI BioProject PRJNA242354
+* Johnson WE. `cdslabs`: datasets for data science courses. <https://github.com/wevanjohnson/cdslabs>
+* Morgan M, Obenchain V, Hester J, Pagès H. `SummarizedExperiment`. Bioconductor. <https://bioconductor.org/packages/SummarizedExperiment>
+* The clinic file is made up for this lecture
+
+## AI use statement
+\Large
+Claude (Anthropic) was used to help format, create, and refine these slides.
+
+\large
+The course team is responsible for the content. If you find a mistake, please tell us!
+
+## Python version
+\large
+Every Python example from today is in a notebook you can run in Positron:
+
+`python/week5/data_structures.ipynb`
+
+## Session info
+\small
+```{r}
+#| label: session
+#| echo: false
+# R version, system, and the packages this lecture loads
+s <- sessionInfo()
+cat(s$R.version$version.string, "\n", s$running, "\n", sep = "")
+for (p in s$otherPkgs[c("cdslabs", "tibble", "SummarizedExperiment")])
+  cat(" ", p$Package, p$Version, "\n")
+
+# Python version and packages (uses the Python that Quarto is set to use)
+py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
+f <- tempfile(fileext = ".py")
+writeLines(c(
+  "import sys, platform",
+  "from importlib import metadata",
+  "print('\\nPython', platform.python_version())",
+  "for p in sys.argv[1:]:",
+  "    try: print(' ', p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: print(' ', p, 'not installed')"), f)
+if (nzchar(py)) cat(system2(py, c(f, "pandas", "numpy", "scipy"), stdout = TRUE), sep = "\n")
+```
