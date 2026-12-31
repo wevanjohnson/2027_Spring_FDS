@@ -1,32 +1,39 @@
 ---
 title: "Course Introduction"
 subtitle: "GSND 5345Q, Fundamentals of Data Science"
-author: |
-  | W. Evan Johnson, Ph.D.
-  | Professor, Division of Infectious Disease
-  | Director, Center for Data Science
-  | Associate Director, Center for Biomedical Informatics and Health AI
-  | Rutgers University -- New Jersey Medical School
+author: "W. Evan Johnson, Ph.D."
 date: "January 4, 2027"
-header-includes:
-  - \usepackage{amsmath}
-  - \usepackage{xcolor}
-  - \setbeamercolor{frametitle}{fg=black}
-  - \usepackage{graphicx}
-  - \usebackgroundtemplate{\includegraphics[width=\paperwidth]{introFigs/RH_template_Page_2.png}}
-  - \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
-  - \setbeamerfont{frametitle}{size=\huge}
-  - \usepackage{tikz}
-output:
-  beamer_presentation
-classoption: aspectratio=169
-editor_options:
-  chunk_output_type: console
-tables: true
+date-format: "MMMM D, YYYY"
+format:
+  beamer:
+    aspectratio: 169
+    slide-level: 2
+    pdf-engine: pdflatex
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{xcolor}
+        \setbeamercolor{frametitle}{fg=black}
+        \usepackage{graphicx}
+        \usebackgroundtemplate{\includegraphics[width=\paperwidth]{introFigs/RH_template_Page_2.png}}
+        \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+        \setbeamerfont{frametitle}{size=\huge}
+        \usepackage{tikz}
+        \AtBeginDocument{\author{W. Evan Johnson, Ph.D.\\
+          Professor, Division of Infectious Disease\\
+          Director, Center for Data Science\\
+          Associate Director, Center for Biomedical Informatics and Health AI\\
+          Rutgers University -- New Jersey Medical School}}
+execute:
+  echo: true
+  message: false
+  warning: false
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, fig.align = "center", message = FALSE, warning = FALSE)
+```{r}
+#| label: setup
+#| include: false
 img_path <- "introFigs/"
 ```
 
@@ -181,7 +188,8 @@ Johnson Lab approach to science:
 `ToothGrowth`: tooth cell length in 60 guinea pigs given vitamin C, by supplement (orange juice or ascorbic acid) and dose (mg/day).
 
 \small
-```{r tooth-head}
+```{r}
+#| label: tooth-head
 head(ToothGrowth, 4)
 ```
 
@@ -195,7 +203,9 @@ Does average tooth length change with dose?
 :::::: {.columns}
 ::: {.column width="48%"}
 **R**
-```{r tooth-r, eval=FALSE}
+```{r}
+#| label: tooth-r
+#| eval: false
 library(dplyr)
 
 ToothGrowth |>
@@ -205,7 +215,9 @@ ToothGrowth |>
 :::
 ::: {.column width="48%"}
 **Python**
-```{python tooth-py, eval=FALSE}
+```{python}
+#| label: tooth-py
+#| eval: false
 import pandas as pd
 tooth = pd.read_csv("toothgrowth.csv")
 
@@ -221,7 +233,9 @@ You don't need to understand every line yet. Notice how similar they are!
 
 ## The answer
 \small
-```{r tooth-result, echo=FALSE}
+```{r}
+#| label: tooth-result
+#| echo: false
 library(dplyr)
 ToothGrowth |>
   group_by(dose) |>
@@ -270,6 +284,7 @@ All code from this lecture, in Python:
 
 ## Session Info
 \tiny
-```{r session}
+```{r}
+#| label: session
 print(sessionInfo(), locale = FALSE, tzone = FALSE)
 ```

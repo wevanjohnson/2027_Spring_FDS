@@ -1,0 +1,560 @@
+---
+title: "Communicating Science with Quarto"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: "W. Evan Johnson, Ph.D."
+date: "February 1, 2027"
+date-format: "MMMM D, YYYY"
+format:
+  beamer:
+    aspectratio: 169
+    slide-level: 2
+    pdf-engine: pdflatex
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{xcolor}
+        \setbeamercolor{frametitle}{fg=black}
+        \usepackage{graphicx}
+        \usebackgroundtemplate{\includegraphics[width=\paperwidth]{quartoFigs/RH_template_Page_2.png}}
+        \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+        \setbeamerfont{frametitle}{size=\huge}
+        \usepackage{tikz}
+        \AtBeginDocument{\author{W. Evan Johnson, Ph.D.\\
+          Professor, Division of Infectious Disease\\
+          Director, Center for Data Science\\
+          Associate Director, Center for Biomedical Informatics and Health AI\\
+          Rutgers University -- New Jersey Medical School}}
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+img_path <- "quartoFigs/"
+```
+
+## Learning objectives
+\large
+By the end of this lecture you should be able to:
+
+* Identify your audience and shape a message for them
+* Explain what literate programming is and why it makes work reproducible
+* Create and render a Quarto document in Positron, in R or Python
+* Control what code, output, and figures appear in a report
+* Add equations, cross-references, and tabs
+
+## Why this lecture?
+\large
+- An analysis only matters if someone else can understand it and repeat it
+- A Quarto report keeps your code, results, and explanation in one file, so they cannot drift apart
+- You already write your homework in Quarto; today you learn how it works
+- These slides are a Quarto document too
+
+# Communicating science
+
+## Who are you talking to?
+\large
+Effective science communicators explain topics, issues, and debates to non-specialists in ways that are informative, accessible, and empowering.
+
+Before you start, answer three questions:
+
+* Who is my audience?
+* What is my message for that audience?
+* What medium will I use to reach them?
+
+## The lay public
+\large
+The **lay public** is everyone who is not an expert in your field.
+
+* Keep the story simple, and put the exciting part first
+* Make it relevant to your audience
+* Use analogies and visuals
+* Avoid jargon: simple language, without oversimplifying
+* Include the people and the process: challenges, successes, collaborations
+
+## The media
+\large
+The **media** is a "mediator" between scientists and the public, and it is not one homogeneous group.
+
+* A good press release describes your process, challenges, successes, and collaborations
+* Read a few popular science articles to see how your research might appear in the news
+* Include photos or videos that draw readers in and help them get the gist
+
+## Policy makers
+Scientists share knowledge with **policy makers** through meetings, testimony, and open presentations.
+
+* Know what issues they are currently discussing and debating
+* Keep your explanations simple and relevant
+* Think of some actionable solutions to the problem
+* Consider the problem and solution in the context of their constituency
+* Be confident in yourself and what you know
+* Approach a meeting as a conversation, not a presentation
+* Create a one-pager with your message and key points
+
+## Visuals
+Visuals make the data behind your message clear and accessible.
+
+:::: {.columns}
+::: {.column width="48%"}
+**Types of visuals**
+
+1. Graphs, tables, and infographics
+2. Conceptual diagrams
+3. Maps and satellite photos
+4. Photographs
+:::
+::: {.column width="48%"}
+**Good habits**
+
+1. Use a consistent style and format
+2. Use colors with purpose
+3. Use high-resolution graphics
+4. Include labels, legends, and captions
+:::
+::::
+
+# Reproducible reports
+
+## Reports change
+\large
+The product of a data analysis is often a report: a paper, a news article, a company analysis, or lecture notes.
+
+Now imagine you finish, and then realize that:
+
+* you had the wrong dataset
+* you have a new dataset for the same analysis
+* you made a mistake and must fix it
+* your boss or a trainee wants to see the code and reproduce the results
+
+These situations are common for a data scientist.
+
+## Literate programming
+\large
+**Literate programming** weaves explanation, equations, and comments among executable code.
+
+* **Quarto** is a tool for literate programming in R, Python, and other languages
+* Text is written in **Markdown**, a simple way to format plain text
+* Quarto files end in `.qmd`
+* Change the data or the code, render again, and every number and figure updates
+
+New to Markdown? Try the [Markdown tutorial](https://www.markdowntutorial.com/).
+
+## Markdown in one slide
+\small
+
+| You type | You get |
+|:---------------------------------|:---------------------------------|
+| `# Heading`, `## Subheading` | Section headings |
+| `**bold**` and `*italic*` | **bold** and *italic* |
+| `` `mean(x)` `` | `mean(x)` |
+| `* item` or `1. item` | Bulleted or numbered list |
+| `[Quarto](https://quarto.org)` | [Quarto](https://quarto.org) |
+| `![Caption](plot.png)` | An image with a caption |
+| `$\alpha = 0.05$` | $\alpha = 0.05$ |
+
+## If you know R Markdown
+\small
+| | R Markdown | Quarto |
+|:----------------|:------------------------------|:------------------------------|
+| File | `.Rmd` | `.qmd` |
+| Output | `output: html_document` | `format: html` |
+| Chunk options | `{r, echo=FALSE}` | `#| echo: false` |
+| Defaults | `knitr::opts_chunk$set()` | `execute:` in the header |
+| Tabs | `{.tabset}` | `::: {.panel-tabset}` |
+| Build it | Knit | Preview or Render |
+| Python | Through R | Directly, no R needed |
+
+Quarto replaces R Markdown in this course. Most old `.Rmd` files render in Quarto unchanged.
+
+# Your first Quarto document
+
+## Create one in Positron
+\large
+Quarto comes with Positron, so there is nothing extra to install.
+
+1. Choose **File**, then **New File...**, then **Quarto Document**
+2. Save it with a name ending in `.qmd`
+3. Click **Preview**, or press Cmd+Shift+K (Mac) or Ctrl+Shift+K (Windows)
+
+The finished report opens beside your document.
+
+## Rendering
+\large
+**Rendering** runs all of your code and builds the finished report.
+
+* R code runs through `knitr`; Python code runs through Jupyter
+* Rendering starts a **fresh session**: objects in your console are not available, so the document must load everything it needs
+* You can also render from the Terminal:
+
+```bash
+quarto render my-first-report.qmd
+```
+
+If it renders cleanly, someone else can run it too. That is the point.
+
+## What you need for each language
+\large
+**R**: the `knitr` and `rmarkdown` packages
+
+```r
+install.packages(c("knitr", "rmarkdown"))
+```
+
+**Python**: `jupyter` in your project's virtual environment
+
+```bash
+pip install jupyter
+```
+
+**PDF output**: a LaTeX installation (once per computer)
+
+```bash
+quarto install tinytex
+```
+
+## The header
+The top of the document is the **YAML header**, between two lines of `---`:
+
+```yaml
+---
+title: "Nanostring Analysis"
+author: "Evan Johnson"
+date: today
+format: html
+---
+```
+
+Change `format` to change the output:
+
+* Documents: `html`, `pdf`, `docx`
+* Slides: `revealjs` (web), `beamer` (PDF), `pptx` (PowerPoint)
+
+Spacing matters in YAML: indent with spaces, never tabs.
+
+## The header: more options
+\small
+
+```yaml
+---
+title: "Nanostring Analysis"
+format:
+  html:
+    code-fold: true        # hide code behind a button
+    toc: true              # table of contents
+    theme: flatly
+    embed-resources: true  # one file that holds everything
+---
+```
+
+\normalsize
+**Sharing or submitting an HTML file?** Use `embed-resources: true`. Without it, your figures sit in a separate folder and disappear when you send only the `.html`.
+
+# Code in your report
+
+## Code cells
+Code goes in a **code cell** (R Markdown calls it a chunk):
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+````{.markdown}
+```{{r}}
+summary(pressure)
+```
+````
+:::
+::: {.column width="48%"}
+**Python**
+
+````{.markdown}
+```{{python}}
+growth.describe()
+```
+````
+:::
+::::
+
+When you render, the code runs and its result appears at that spot in the report.
+
+* Insert a cell: Cmd+Shift+I (Mac) or Ctrl+Shift+I (Windows)
+* Run a cell without rendering: Cmd+Shift+Enter or Ctrl+Shift+Enter
+
+## Cell options
+Options go at the top of the cell, on lines that start with `#|`:
+
+````{.markdown}
+```{{r}}
+#| label: pressure-summary
+#| echo: false
+summary(pressure)
+```
+````
+
+* The same options work in R and Python
+* Give each cell a short, unique **label**. When something fails, the error message tells you which cell
+
+## Show it, run it, or hide it
+\small
+
+| Option | What it does |
+|:----------------------|:--------------------------------------------------------|
+| `echo: false` | Hides the code, shows the result |
+| `eval: false` | Shows the code, does not run it |
+| `include: false` | Runs the code, shows nothing |
+| `warning: false` | Hides warnings |
+
+\vspace{-0.15in}
+To show an install command without running it:
+
+````{.markdown}
+```{{r}}
+#| eval: false
+install.packages("tidyverse")
+```
+````
+
+## Defaults for the whole document
+\large
+Set options once, in the header:
+
+```yaml
+execute:
+  echo: false
+  warning: false
+```
+
+* These apply to every cell; a cell can override them with its own `#|` line
+* This replaces the `knitr::opts_chunk$set(...)` setup chunk in R Markdown
+
+## Figures
+
+:::: {.columns}
+::: {.column width="52%"}
+\small
+
+````{.markdown}
+```{{r}}
+#| label: fig-pressure
+#| fig-cap: "Vapor pressure"
+#| fig-width: 5
+#| fig-height: 3.5
+#| fig-align: center
+plot(pressure)
+```
+````
+
+\normalsize
+
+* `fig-width` and `fig-height` set the size in inches
+* `out-width: 50%` scales the image on the page
+:::
+::: {.column width="44%"}
+
+```{r}
+#| echo: false
+#| fig-width: 5
+#| fig-height: 3.8
+#| out-width: 100%
+par(mar = c(4, 4, 1, 1))
+plot(pressure)
+```
+
+:::
+::::
+
+## Cross-references
+Quarto numbers your figures and tables, and keeps the numbers right.
+
+* Start the label with `fig-` or `tbl-`, and add a caption
+* Refer to it in your text with `@`:
+
+```markdown
+As @fig-pressure shows, pressure rises quickly with temperature.
+```
+
+This becomes: As **Figure 1** shows, pressure rises quickly with temperature.
+
+If you add another figure before it, the number updates by itself.
+
+## Numbers in your sentences
+**Inline code** puts a result directly in your text:
+
+```markdown
+We studied `{{r}} nrow(ToothGrowth)` guinea pigs.
+The mean length was `{{r}} round(mean(ToothGrowth$len), 1)`.
+```
+
+This becomes:
+
+> We studied `{r} nrow(ToothGrowth)` guinea pigs. The mean length was `{r} round(mean(ToothGrowth$len), 1)`.
+
+In Python, write `` `{{python}} len(growth)` ``.
+
+Never type a result by hand. If the data change, a typed number will be wrong.
+
+## Other languages
+Quarto can run many languages in one document:
+
+````{.markdown}
+```{{python}}
+x = [2, 1, 3]
+print(x[0], "Hello Python!")
+```
+````
+
+```{python}
+#| echo: false
+x = [2, 1, 3]
+print(x[0], "Hello Python!")
+```
+
+* Others include SQL, Bash, Rcpp, Stan, Julia, and JavaScript
+* If a document has any R cells, `knitr` runs it, and Python cells need the R package `reticulate`
+* Python-only documents use Jupyter, and do not need R at all
+
+# Equations and layout
+
+## Equations
+Quarto renders \LaTeX\ equations in HTML, PDF, and Word. For the probability under the normal curve in the interval $(a,b)$, type:
+
+\footnotesize
+
+```latex
+$$
+\Pr(a < x < b) = \int_a^b \frac{1}{\sqrt{2\pi}\sigma}
+  e^{-\frac{1}{2}\left( \frac{x-\mu}{\sigma} \right)^2} \, dx
+$$
+```
+
+\normalsize
+This renders as:
+
+$$\Pr(a < x < b) = \int_a^b \frac{1}{\sqrt{2\pi}\sigma} e^{-\frac{1}{2}\left( \frac{x-\mu}{\sigma} \right)^2} \, dx$$
+
+Use single dollar signs for math inside a sentence.
+
+## Tabs
+Tabs keep a long HTML report tidy. Each heading inside the block becomes a tab:
+
+```markdown
+::: {.panel-tabset}
+## R
+R code or results here
+
+## Python
+Python code or results here
+:::
+```
+
+The block ends at the closing `:::`. Tabs work in HTML; in a PDF the sections print one after another.
+
+## Tabs made by a loop
+\small
+**Pro tip:** code can write the tabs for you. `output: asis` tells Quarto to treat what you print as Markdown.
+
+````{.markdown}
+::: {.panel-tabset}
+```{{r}}
+#| output: asis
+#| echo: false
+for (d in unique(ToothGrowth$dose)) {
+  cat("## Dose", d, "\n\n")
+  hist(ToothGrowth$len[ToothGrowth$dose == d], main = "", xlab = "Length")
+  cat("\n\n")
+}
+```
+:::
+````
+
+\normalsize
+This makes one tab, with its own plot, for each dose.
+
+# Try it
+
+## A complete report
+
+:::: {.columns}
+::: {.column width="42%"}
+Download the folder `my-first-report` from the course GitHub page and open it in Positron.
+
+1. Open `my-first-report.qmd`
+2. Click **Preview**
+3. Change the box color, and preview again
+4. Add a sentence with inline code
+5. Change `format: html` to `docx`
+
+Python version: `python/week5/my_first_report.qmd`
+:::
+::: {.column width="54%"}
+![](quartoFigs/report.png){width=80%}
+:::
+::::
+
+## When it does not render
+\large
+
+* **"object not found"**: it is in your console but not in your document. Load or create it in a cell
+* **"cannot open file"**: Quarto looks for files starting from the folder that holds the `.qmd`
+* **YAML error**: check the indentation and the space after each colon
+* **"No module named..."**: Quarto is using a different Python. Select your `.venv` in Positron
+* Otherwise, read the first error, and check the label of the cell it names
+
+# Wrapping up
+
+## Your homework
+\large
+Every homework in this course is a Quarto document. In yours, include:
+
+* Headers and descriptive text, not just code
+* Figures with captions, and equations where they help
+* Inline code for any number you report
+
+Before you submit, render it one last time and look at the result.
+
+## Summary
+\large
+
+* Know your audience, your message, and your medium
+* Quarto keeps text, code, and results in one `.qmd` file, for R and Python
+* The header controls the format; `#|` lines control each cell
+* Use inline code and cross-references so nothing is typed by hand
+* Rendering in a fresh session is a test of reproducibility
+
+## More on Quarto
+\large
+
+1. Quarto guide: <https://quarto.org/docs/guide/>
+2. Quarto in Positron: <https://quarto.org/docs/tools/positron/>
+3. Coming from R Markdown: <https://quarto.org/docs/faq/rmarkdown.html>
+4. All cell options for R: <https://quarto.org/docs/reference/cells/cells-knitr.html>
+5. *R for Data Science*, Quarto chapter: <https://r4ds.hadley.nz/quarto>
+
+## Install these before next time
+**R**
+
+```{r}
+#| eval: false
+install.packages("tidyverse")
+install.packages(c("devtools", "styler", "testthat"))
+install.packages("shiny")
+```
+
+**Python**, in the Positron Terminal with your virtual environment active:
+
+```bash
+pip install pandas matplotlib seaborn shiny
+```
+
+## Session info
+\tiny
+
+```{r}
+#| label: session-info
+#| echo: false
+sessionInfo()
+```

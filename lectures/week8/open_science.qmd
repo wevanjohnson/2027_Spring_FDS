@@ -1,32 +1,39 @@
 ---
 title: "Open Science and Reproducibility"
 subtitle: "GSND 5345Q, Fundamentals of Data Science"
-author: |
-  | W. Evan Johnson, Ph.D.
-  | Professor, Division of Infectious Disease
-  | Director, Center for Data Science
-  | Associate Director, Center for Biomedical Informatics and Health AI
-  | Rutgers University -- New Jersey Medical School
+author: "W. Evan Johnson, Ph.D."
 date: "February 22, 2027"
-header-includes:
-  - \usepackage{amsmath}
-  - \usepackage{xcolor}
-  - \setbeamercolor{frametitle}{fg=black}
-  - \usepackage{graphicx}
-  - \usebackgroundtemplate{\includegraphics[width=\paperwidth]{openFigs/RH_template_Page_2.png}}
-  - \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
-  - \setbeamerfont{frametitle}{size=\huge}
-  - \usepackage{tikz}
-output:
-  beamer_presentation
-classoption: aspectratio=169
-editor_options:
-  chunk_output_type: console
-tables: true
+date-format: "MMMM D, YYYY"
+format:
+  beamer:
+    aspectratio: 169
+    slide-level: 2
+    pdf-engine: pdflatex
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{xcolor}
+        \setbeamercolor{frametitle}{fg=black}
+        \usepackage{graphicx}
+        \usebackgroundtemplate{\includegraphics[width=\paperwidth]{openFigs/RH_template_Page_2.png}}
+        \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+        \setbeamerfont{frametitle}{size=\huge}
+        \usepackage{tikz}
+        \AtBeginDocument{\author{W. Evan Johnson, Ph.D.\\
+          Professor, Division of Infectious Disease\\
+          Director, Center for Data Science\\
+          Associate Director, Center for Biomedical Informatics and Health AI\\
+          Rutgers University -- New Jersey Medical School}}
+execute:
+  echo: true
+  message: false
+  warning: false
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, fig.align = "center", message = FALSE, warning = FALSE)
+```{r}
+#| label: setup
+#| include: false
 img_path <- "openFigs/"
 ```
 
@@ -201,7 +208,9 @@ Compare two groups with **no true difference**, 20 times. How many are "signific
 :::::: {.columns}
 ::: {.column width="48%"}
 **R**
-```{r null-r, eval=FALSE}
+```{r}
+#| label: null-r
+#| eval: false
 set.seed(2027)
 one_study <- function() {
   a <- rnorm(15)
@@ -214,7 +223,9 @@ sum(p < 0.05)
 :::
 ::: {.column width="48%"}
 **Python**
-```{python null-py, eval=FALSE}
+```{python}
+#| label: null-py
+#| eval: false
 import numpy as np
 from scipy.stats import ttest_ind
 rng = np.random.default_rng(2027)
@@ -228,12 +239,19 @@ sum(x < 0.05 for x in p)
 
 ## What happens over many tries?
 \small
-```{r null-many, echo=FALSE}
+```{r}
+#| label: null-many
+#| echo: false
 set.seed(2027)
 hits <- replicate(2000, sum(replicate(20, t.test(rnorm(15), rnorm(15))$p.value) < 0.05))
 any_hit <- round(100 * mean(hits > 0))
 ```
-```{r null-plot, echo=FALSE, fig.width=6.5, fig.height=2.4, out.width="78%"}
+```{r}
+#| label: null-plot
+#| echo: false
+#| fig-width: 6.5
+#| fig-height: 2.4
+#| out-width: 78%
 par(mar = c(4, 4, 0.5, 0.5))
 barplot(table(factor(hits, levels = 0:6)) / 2000, col = "#CC0033", border = NA, las = 1,
         xlab = "Number of 'significant' results out of 20", ylab = "Proportion")
@@ -250,14 +268,17 @@ Random steps are reproducible only if you **set the seed**:
 :::::: {.columns}
 ::: {.column width="48%"}
 **R**
-```{r seed-r}
+```{r}
+#| label: seed-r
 set.seed(42); round(rnorm(3), 2)
 set.seed(42); round(rnorm(3), 2)
 ```
 :::
 ::: {.column width="48%"}
 **Python**
-```{python seed-py, eval=FALSE}
+```{python}
+#| label: seed-py
+#| eval: false
 import numpy as np
 rng = np.random.default_rng(42)
 rng.normal(size=3).round(2)
@@ -326,7 +347,7 @@ Many hydroxychloroquine trials were launched, and many stopped early. Large rand
 
 ## Tools for reproducible science
 \normalsize
-- **Quarto / R Markdown / Jupyter:** documents that combine code, results, figures, and text
+- **Quarto / Jupyter:** documents that combine code, results, figures, and text
 - **Git and GitHub:** version control and collaboration for code and documents
 - **Shiny (R and Python):** interactive apps for exploring data
 - **R and Python packages:** share tested, documented code that others can install
@@ -341,7 +362,9 @@ We used the first four in this course!
 :::::: {.columns}
 ::: {.column width="48%"}
 **R**
-```{r versions-r, eval=FALSE}
+```{r}
+#| label: versions-r
+#| eval: false
 # what am I running?
 sessionInfo()
 
@@ -352,7 +375,9 @@ renv::snapshot()
 :::
 ::: {.column width="48%"}
 **Python** (in the Terminal)
-```{bash versions-py, eval=FALSE}
+```{bash}
+#| label: versions-py
+#| eval: false
 # a private environment
 python3 -m venv .venv
 source .venv/bin/activate
@@ -624,7 +649,8 @@ A paper reports oxygen uptake for eight athletes. Were these numbers measured?
 ::: {.column width="48%"}
 **R**
 
-```{r detective-r}
+```{r}
+#| label: detective-r
 vo2 <- c(3.923, 3.439, 3.671, 3.738,
          3.681, 3.553, 3.958, 3.556)
 match_seed <- function(s) {
@@ -638,7 +664,9 @@ which(r > 0.9999)
 ::: {.column width="48%"}
 **Python** (its own version of the data)
 
-```{python detective-py, eval=FALSE}
+```{python}
+#| label: detective-py
+#| eval: false
 import numpy as np
 vo2 = [3.704, 3.545, 3.742, 3.961,
        3.521, 3.521, 3.975, 3.772]
@@ -734,6 +762,7 @@ All code from this lecture, in Python:
 
 ## Session Info
 \tiny
-```{r session}
+```{r}
+#| label: session
 print(sessionInfo(), locale = FALSE, tzone = FALSE)
 ```

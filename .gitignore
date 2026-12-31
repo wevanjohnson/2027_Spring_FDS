@@ -20,11 +20,15 @@
 */*/*.snm
 */*/*.toc
 
-## for the syllabus
-~$ndamentals_Syllabus.docx
+## Old syllabus versions (the Title II syllabus is the one we use)
+Fundamentals_Syllabus*
 
-## Hide this one for homework
-homework/Rmarkdown_example.Rmd
+## Student work, grades, and answer keys
+homework/submissions/
+*submissions*/
+*grading*
+*answer_key*
+*solutions*
 
 .Rproj.user
 
@@ -34,6 +38,13 @@ __pycache__/
 .ipynb_checkpoints/
 .quarto/
 
-## Office lock files and private forms
+## Office lock files, private forms, and duplicate downloads
 ~$*
 TA Form*
+*_signed.pdf
+* (1).*
+
+## Working notes and templates
+CLAUDE.md
+TODO.md
+lectures/_template/

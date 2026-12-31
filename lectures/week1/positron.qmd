@@ -1,32 +1,39 @@
 ---
 title: "Introduction to Positron"
 subtitle: "GSND 5345Q, Fundamentals of Data Science"
-author: |
-  | W. Evan Johnson, Ph.D.
-  | Professor, Division of Infectious Disease
-  | Director, Center for Data Science
-  | Associate Director, Center for Biomedical Informatics and Health AI
-  | Rutgers University -- New Jersey Medical School
+author: "W. Evan Johnson, Ph.D."
 date: "January 4, 2027"
-header-includes:
-  - \usepackage{amsmath}
-  - \usepackage{xcolor}
-  - \setbeamercolor{frametitle}{fg=black}
-  - \usepackage{graphicx}
-  - \usebackgroundtemplate{\includegraphics[width=\paperwidth]{positronFigs/RH_template_Page_2.png}}
-  - \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
-  - \setbeamerfont{frametitle}{size=\huge}
-  - \usepackage{tikz}
-output:
-  beamer_presentation
-classoption: aspectratio=169
-editor_options:
-  chunk_output_type: console
-tables: true
+date-format: "MMMM D, YYYY"
+format:
+  beamer:
+    aspectratio: 169
+    slide-level: 2
+    pdf-engine: pdflatex
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{xcolor}
+        \setbeamercolor{frametitle}{fg=black}
+        \usepackage{graphicx}
+        \usebackgroundtemplate{\includegraphics[width=\paperwidth]{positronFigs/RH_template_Page_2.png}}
+        \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+        \setbeamerfont{frametitle}{size=\huge}
+        \usepackage{tikz}
+        \AtBeginDocument{\author{W. Evan Johnson, Ph.D.\\
+          Professor, Division of Infectious Disease\\
+          Director, Center for Data Science\\
+          Associate Director, Center for Biomedical Informatics and Health AI\\
+          Rutgers University -- New Jersey Medical School}}
+execute:
+  echo: true
+  message: false
+  warning: false
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, fig.align = "center", message = FALSE, warning = FALSE)
+```{r}
+#| label: setup
+#| include: false
 img_path <- "positronFigs/"
 ```
 
@@ -54,7 +61,7 @@ By the end of this lecture you should be able to:
 Positron does **not** include R, so we install R first.
 
 \large
-Used RStudio before? Positron is made by the same company, Posit, and will feel familiar.
+Positron is made by Posit, and it is free.
 
 # Step 1: Install R
 
@@ -83,7 +90,9 @@ A warning about X11 or XQuartz is safe to ignore for this class.
 \large
 Open R and type:
 
-```{r r-version, eval=FALSE}
+```{r}
+#| label: r-version
+#| eval: false
 R.version.string
 ```
 
@@ -167,7 +176,8 @@ What is a 15% tip on a $19.71 meal?
 
 Type this in the console and press Enter:
 
-```{r tip}
+```{r}
+#| label: tip
 0.15 * 19.71
 ```
 
@@ -179,7 +189,9 @@ It's the same line in R and in Python. The console is for quick questions; anyth
 ::: {.column width="48%"}
 **R:** `my-first-script.R`
 
-```{r script-r, eval=FALSE}
+```{r}
+#| label: script-r
+#| eval: false
 tip <- 0.15 * 19.71
 tip
 
@@ -196,7 +208,9 @@ boxplot(len ~ dose, data = growth,
 ::: {.column width="48%"}
 **Python:** `my_first_script.py`
 
-```{python script-py, eval=FALSE}
+```{python}
+#| label: script-py
+#| eval: false
 import pandas as pd
 import matplotlib.pyplot as plt
 
@@ -314,7 +328,9 @@ Install once, then load in every script that uses it.
 ::: {.column width="48%"}
 **R** (in the console)
 
-```{r pkg-r, eval=FALSE}
+```{r}
+#| label: pkg-r
+#| eval: false
 install.packages("tidyverse")
 
 library(tidyverse)
@@ -323,7 +339,9 @@ library(tidyverse)
 ::: {.column width="48%"}
 **Python** (in the Terminal, Mac)
 
-```{bash pkg-py, eval=FALSE}
+```{bash}
+#| label: pkg-py
+#| eval: false
 python3 -m venv .venv
 source .venv/bin/activate
 pip install pandas matplotlib
@@ -410,6 +428,7 @@ Both scripts and the data are in:
 
 ## Session Info
 \tiny
-```{r session}
+```{r}
+#| label: session
 print(sessionInfo(), locale = FALSE, tzone = FALSE)
 ```

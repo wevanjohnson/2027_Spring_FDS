@@ -1,0 +1,52 @@
+---
+title: "Tooth growth and vitamin C"
+author: "Your Name"
+date: today
+format:
+  html:
+    toc: true
+    code-fold: true
+    embed-resources: true
+execute:
+  warning: false
+jupyter: python3
+---
+
+## Data
+
+```{python}
+#| label: load-data
+import pandas as pd
+import matplotlib.pyplot as plt
+
+growth = pd.read_csv("../data/toothgrowth.csv")
+```
+
+We measured tooth length in `{python} len(growth)` guinea pigs.
+The average length was `{python} round(float(growth["len"].mean()), 1)`.
+
+## Results
+
+@fig-growth shows that teeth were longer at higher doses of vitamin C.
+
+```{python}
+#| label: fig-growth
+#| fig-cap: "Tooth length by vitamin C dose."
+fig, ax = plt.subplots(figsize=(6, 3.5))
+doses = sorted(growth["dose"].unique())
+ax.boxplot([growth.loc[growth["dose"] == d, "len"] for d in doses])
+ax.set_xticks(range(1, len(doses) + 1), doses)
+ax.set_xlabel("Dose (mg/day)")
+ax.set_ylabel("Tooth length")
+plt.show()
+```
+
+@tbl-means gives the average for each dose.
+
+```{python}
+#| label: tbl-means
+#| tbl-cap: "Mean tooth length by dose."
+means = growth.groupby("dose", as_index=False)["len"].mean()
+means.columns = ["Dose (mg/day)", "Mean length"]
+means.style.hide(axis="index").format(precision=1)
+```

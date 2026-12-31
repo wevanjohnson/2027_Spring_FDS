@@ -1,0 +1,45 @@
+---
+title: "Tooth growth and vitamin C"
+author: "Your Name"
+date: today
+format:
+  html:
+    toc: true
+    code-fold: true
+    embed-resources: true
+execute:
+  warning: false
+---
+
+## Data
+
+```{r}
+#| label: load-data
+growth <- read.csv("toothgrowth.csv")
+```
+
+We measured tooth length in `{r} nrow(growth)` guinea pigs.
+The average length was `{r} round(mean(growth$len), 1)`.
+
+## Results
+
+@fig-growth shows that teeth were longer at higher doses of vitamin C.
+
+```{r}
+#| label: fig-growth
+#| fig-cap: "Tooth length by vitamin C dose."
+#| fig-width: 6
+#| fig-height: 3.5
+par(mar = c(4, 4, 1, 1))
+boxplot(len ~ dose, data = growth, col = "#CC0033",
+        xlab = "Dose (mg/day)", ylab = "Tooth length")
+```
+
+@tbl-means gives the average for each dose.
+
+```{r}
+#| label: tbl-means
+#| tbl-cap: "Mean tooth length by dose."
+means <- aggregate(len ~ dose, data = growth, FUN = mean)
+knitr::kable(means, digits = 1, col.names = c("Dose (mg/day)", "Mean length"))
+```
