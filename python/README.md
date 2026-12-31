@@ -7,6 +7,8 @@ Each lecture in `lectures/weekN/` has a Python version here that follows it sect
 |---|---|---|
 | 1 | [course_introduction.ipynb](week1/course_introduction.ipynb) | `lectures/week1/course_introduction.qmd` |
 | 1 | [my_first_script.py](../lectures/week1/my-first-project/my_first_script.py) | `lectures/week1/positron.qmd` |
+| 1 | [coding_basics.ipynb](week1/coding_basics.ipynb) | `lectures/week1/coding_basics.qmd` |
+| 2 | [programming_basics.ipynb](week2/programming_basics.ipynb) | `lectures/week2/programming_basics.qmd` |
 | 5 | [my_first_report.qmd](week5/my_first_report.qmd) | `lectures/week5/quarto.qmd` |
 | 8 | [open_science.ipynb](week8/open_science.ipynb) | `lectures/week8/open_science.qmd` |
 
@@ -23,6 +25,6 @@ pip install -r python/requirements.txt
 macOS doesn't include a bare `pip` command, and Homebrew Python blocks system-wide installs; the venv handles both. If `python3` isn't found, install it with `xcode-select --install` or `brew install python`.
 
 ## Data
-`data/` holds CSV exports of the datasets used in lecture, so R and Python use identical data.
+`data/` holds CSV exports of the datasets used in lecture, so R and Python use identical data. In R, the same datasets are in our package, [cdslabs](https://github.com/wevanjohnson/cdslabs), where each help page gives the source.
 
 Note: Python and R use different random number generators, so some numbers will differ slightly from the R slides.

@@ -105,7 +105,7 @@ Load the __dplyr__ package and the murders dataset.
 #| eval: false
 suppressWarnings({
   library(dplyr)
-  library(dslabs)
+  library(cdslabs)
   data(murders)
 })
 ```
@@ -278,7 +278,7 @@ The __NHANES__ data has many missing values. The `mean` and `sd` functions in R 
 
 ```{r}
 #| eval: false
-suppressWarnings({library(dslabs)})
+suppressWarnings({library(cdslabs)})
 data(na_example)
 mean(na_example)
 sd(na_example)

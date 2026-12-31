@@ -1,0 +1,1075 @@
+---
+title: "Programming Basics in R and Python"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: "W. Evan Johnson, Ph.D."
+date: "January 11, 2027"
+date-format: "MMMM D, YYYY"
+format:
+  beamer:
+    aspectratio: 169
+    slide-level: 2
+    pdf-engine: pdflatex
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{xcolor}
+        \setbeamercolor{frametitle}{fg=black}
+        \usepackage{graphicx}
+        \usebackgroundtemplate{\includegraphics[width=\paperwidth]{programmingFigs/RH_template_Page_2.png}}
+        \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+        \setbeamerfont{frametitle}{size=\huge}
+        \usepackage{tikz}
+        \AtBeginDocument{\author{W. Evan Johnson, Ph.D.\\
+          Professor, Division of Infectious Disease\\
+          Director, Center for Data Science\\
+          Associate Director, Center for Biomedical Informatics and Health AI\\
+          Rutgers University -- New Jersey Medical School}}
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+options(width = 44)
+```
+
+## Learning objectives
+\large
+By the end of this lecture you should be able to:
+
+* Compare values, and use the answers to pick out data
+* Make decisions in code with `if` and `else`
+* Write your own functions, with sensible defaults
+* Repeat work with a loop, and know when you do not need one
+* Say exactly which package a function comes from
+* Do each of these in R, and recognize the same step in Python
+
+## Why this lecture?
+\large
+- Last time, you ran one step at a time. Today, the computer does the repeating and deciding
+- If you copy and paste the same code three times, you need a function or a loop
+- You will write your own packages in a few weeks, and packages are made of functions
+
+**Reminder:** in the Python code, `#>` marks what Python prints.
+
+## Warm-up: load the data again
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-1
+library(cdslabs)
+murders$rate <- murders$total /
+  murders$population * 100000
+round(murders$rate[1:3], 2)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-1
+#| eval: false
+import pandas as pd
+import numpy as np
+murders = pd.read_csv(
+    "../data/murders.csv")
+murders["rate"] = (murders["total"] /
+    murders["population"] * 100000)
+print(list(murders["rate"][:3].round(2)))
+#> [2.82, 2.68, 3.63]
+```
+:::
+::::
+
+\normalsize
+
+**Quick check, with a neighbor:** which row is the state with the *lowest* rate? What function finds it?
+
+# Asking yes-or-no questions
+
+## Comparing values
+A comparison gives back true or false:
+
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-2
+#| results: hold
+3 > 2
+3 == 2
+"a" != "b"
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-2
+#| eval: false
+3 > 2        #> True
+3 == 2       #> False
+"a" != "b"   #> True
+```
+:::
+::::
+
+\normalsize
+
+| Meaning | Code (both languages) |
+|:------------------------------|:------------------------------|
+| Less, greater | `<`, `>` |
+| At most, at least | `<=`, `>=` |
+| Equal, not equal | `==`, `!=` |
+
+**Watch out:** two equal signs **ask**, and one equal sign **assigns**.
+
+## Combining questions
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-3
+#| results: hold
+x <- 5
+x > 0 & x < 10
+x < 0 | x > 3
+!(x > 0)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-3
+#| eval: false
+x = 5
+x > 0 and x < 10   #> True
+x < 0 or x > 3     #> True
+not (x > 0)        #> False
+```
+:::
+::::
+
+\normalsize
+
+| | R | Python, one value | Python, whole column |
+|:-----------|:-----------|:------------------|:------------------|
+| And | `&` | `and` | `&` |
+| Or | `|` | `or` | `|` |
+| Not | `!` | `not` | `~` |
+
+## Picking rows with a question
+A comparison on a whole column gives one answer per row. Use those answers to keep the rows you want.
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-4
+#| results: hold
+low <- murders$rate < 0.71
+sum(low)
+murders$state[low]
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-4
+#| eval: false
+low = murders["rate"] < 0.71
+int(low.sum())   #> 5
+murders["state"][low].tolist()
+#> ['Hawaii', 'Iowa', 'New Hampshire',
+#>  'North Dakota', 'Vermont']
+```
+:::
+::::
+
+\normalsize
+
+* These states have a lower murder rate than Italy's 0.71
+* `sum` counts, because `TRUE` counts as 1 and `FALSE` as 0
+
+## Two conditions at once
+Which western states have a rate below 1?
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-5
+safe <- murders$rate < 1
+west <- murders$region == "West"
+murders$state[safe & west]
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-5
+#| eval: false
+safe = murders["rate"] < 1
+west = murders["region"] == "West"
+murders["state"][safe & west].tolist()
+#> ['Hawaii', 'Idaho', 'Oregon', 'Utah',
+#>  'Wyoming']
+```
+:::
+::::
+
+\normalsize
+
+\large
+Give each condition a name. The last line then reads almost like the question.
+
+## Any and all
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-6
+#| results: hold
+z <- c(TRUE, TRUE, FALSE)
+any(z)
+all(z)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-6
+#| eval: false
+z = [True, True, False]
+any(z)   #> True
+all(z)   #> False
+```
+:::
+::::
+
+\normalsize
+
+\large
+* `any`: is at least one true?
+* `all`: is every one true?
+
+For example, `any(murders$rate > 10)` asks if any place is above 10 per 100,000.
+
+# Making decisions
+
+## If and else
+Print the reciprocal of `x`, unless `x` is 0:
+
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-7
+x <- 0
+
+if (x != 0) {
+  print(1 / x)
+} else {
+  print("No reciprocal for 0.")
+}
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-7
+#| eval: false
+x = 0
+
+if x != 0:
+    print(1 / x)
+else:
+    print("No reciprocal for 0.")
+#> No reciprocal for 0.
+```
+:::
+::::
+
+\normalsize
+
+* R groups code with braces `{ }`. We indent so people can read it
+* Python groups code **by indentation**, so the spaces matter
+
+## A decision about data
+Which state has the lowest rate, and is it below our cutoff?
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-8
+cutoff <- 0.5
+i <- which.min(murders$rate)
+
+if (murders$rate[i] < cutoff) {
+  print(murders$state[i])
+} else {
+  print("No state is that low.")
+}
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-8
+#| eval: false
+cutoff = 0.5
+i = murders["rate"].idxmin()
+
+if murders["rate"][i] < cutoff:
+    print(murders["state"][i])
+else:
+    print("No state is that low.")
+#> Vermont
+```
+:::
+::::
+
+\normalsize
+
+**Predict, then try:** what happens if you change the cutoff to 0.25?
+
+## More than two choices
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-9
+rate <- 3.2
+
+if (rate < 1) {
+  "low"
+} else if (rate < 4) {
+  "medium"
+} else {
+  "high"
+}
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-9
+#| eval: false
+rate = 3.2
+
+if rate < 1:
+    level = "low"
+elif rate < 4:
+    level = "medium"
+else:
+    level = "high"
+level   #> 'medium'
+```
+:::
+::::
+
+\normalsize
+
+* The checks run in order, and the **first** true one wins
+* `if` looks at **one** value. For a whole column, use the next slide
+
+## Deciding for every value
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-10
+a <- c(0, 1, 2, -4, 5)
+ifelse(a > 0, 1 / a, NA)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-10
+#| eval: false
+a = pd.Series([0, 1, 2, -4, 5])
+(1 / a).where(a > 0).tolist()
+#> [nan, 1.0, 0.5, nan, 0.2]
+```
+:::
+::::
+
+\normalsize
+
+\large
+`ifelse` takes a question and two answers. It checks each value in turn.
+
+* `NA` in R means **not available**: a missing value
+* In pandas, `where` keeps the values that pass, and puts `NaN` (missing) in the rest
+
+## Finding missing values
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-11
+#| results: hold
+sum(is.na(na_example))
+no_nas <- ifelse(is.na(na_example),
+                 0, na_example)
+sum(is.na(no_nas))
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-11
+#| eval: false
+x = pd.read_csv(
+    "../data/na_example.csv")["x"]
+int(x.isna().sum())        #> 145
+no_nas = x.fillna(0)
+int(no_nas.isna().sum())   #> 0
+```
+:::
+::::
+
+\normalsize
+
+**Be careful.** Turning missing values into zeros changes your results:
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-12
+#| results: hold
+mean(na_example, na.rm = TRUE)
+mean(no_nas)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-12
+#| eval: false
+print(round(x.mean(), 2))        #> 2.3
+print(round(no_nas.mean(), 2))   #> 1.97
+```
+:::
+::::
+
+\normalsize
+
+# Writing your own functions
+
+## Why write a function?
+\large
+A function gives a name to a set of steps, so you can use it again.
+
+* Fix a mistake once, and it is fixed everywhere
+* The name tells the reader what is happening
+* You can test it by itself
+
+**Rule of thumb:** when you are about to paste the same code a third time, write a function.
+
+## Your first function
+R already has `mean`, but let us build our own:
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-13
+#| results: hold
+avg <- function(x) {
+  s <- sum(x)
+  n <- length(x)
+  s / n
+}
+
+avg(1:100)
+identical(avg(1:100), mean(1:100))
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-13
+#| eval: false
+def avg(x):
+    s = sum(x)
+    n = len(x)
+    return s / n
+
+avg(range(1, 101))   #> 50.5
+```
+:::
+::::
+
+\normalsize
+
+* R gives back the **last line**. Python needs `return`, or you get `None`
+* Check a new function against an answer you already know
+
+## The general form
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-14
+#| eval: false
+my_function <- function(input) {
+  # do something with input
+  # and store it in result
+  return(result)
+}
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-14
+#| eval: false
+def my_function(input_value):
+    # do something with it
+    # and store it in result
+    return result
+```
+:::
+::::
+
+\normalsize
+
+\large
+**Inputs** go in through the parentheses, and **one result** comes out.
+
+Functions are objects too, so name them like other objects. Verbs work well: `count_genes`, `plot_rates`.
+
+## What happens inside stays inside
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-15
+#| results: hold
+s <- 3
+avg(1:10)
+s
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-15
+#| eval: false
+s = 3
+avg(range(1, 11))   #> 5.5
+s                   #> 3
+```
+:::
+::::
+
+\normalsize
+
+\large
+`avg` makes its own `s`, but yours is still 3.
+
+* Objects made in a function disappear when it finishes
+* Pass in everything a function needs as an argument. If it quietly uses something from your workspace, it will surprise you later
+
+## Defaults
+Compute the usual average, or the geometric mean if asked:
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-16
+#| results: hold
+avg <- function(x, geometric = FALSE) {
+  if (geometric) {
+    exp(mean(log(x)))
+  } else {
+    mean(x)
+  }
+}
+avg(c(1, 10, 100))
+avg(c(1, 10, 100), geometric = TRUE)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-16
+#| eval: false
+def avg(x, geometric=False):
+    x = np.array(x)
+    if geometric:
+        x = np.log(x)
+        return float(np.exp(x.mean()))
+    return float(x.mean())
+
+avg([1, 10, 100])   #> 37.0
+round(avg([1, 10, 100],
+          geometric=True), 6)   #> 10.0
+```
+:::
+::::
+
+\normalsize
+
+\small
+The geometric mean suits data with a few very large values, such as viral load.
+
+## Your turn: write a function
+\large
+Write `rate_per(count, population, per)`:
+
+* It returns the count per `per` people
+* `per` should default to 100,000
+
+Test it: 135 murders among 4,779,736 people (Alabama) should give about 2.82.
+
+Then use it on the whole `murders` data at once. Do you need to change anything?
+
+# Repeating work
+
+## For loops
+A **for loop** runs the same code once for each value:
+
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-17
+for (i in 1:3) {
+  print(i^2)
+}
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-17
+#| eval: false
+for i in range(1, 4):
+    print(i**2)
+#> 1
+#> 4
+#> 9
+```
+:::
+::::
+
+\normalsize
+
+\large
+Each time around, `i` takes the next value.
+
+## A question for a loop
+The formula for $1 + 2 + \dots + n$ is $n(n+1)/2$. How could we check it? First, a function that does the sum the long way:
+
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-18
+compute_s_n <- function(n) {
+  sum(1:n)
+}
+compute_s_n(4)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-18
+#| eval: false
+def compute_s_n(n):
+    return sum(range(1, n + 1))
+
+compute_s_n(4)   #> 10
+```
+:::
+::::
+
+\normalsize
+
+\large
+Now we want the answer for every $n$ from 1 to 25. Writing 25 lines is no fun, so we loop.
+
+## Storing results from a loop
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-19
+m <- 25
+s_n <- numeric(m)
+
+for (n in 1:m) {
+  s_n[n] <- compute_s_n(n)
+}
+s_n[1:5]
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-19
+#| eval: false
+m = 25
+s_n = []
+
+for n in range(1, m + 1):
+    s_n.append(compute_s_n(n))
+
+s_n[:5]   #> [1, 3, 6, 10, 15]
+```
+:::
+::::
+
+\normalsize
+
+1. Make a place for the results: `numeric(m)` is 25 zeros, and `[]` is an empty list
+2. Loop, and store each answer as you go
+
+Forgetting step 1 is a very common mistake.
+
+## Check the formula
+\small
+
+:::: {.columns}
+::: {.column width="50%"}
+**R**
+
+```{r}
+#| label: check-r
+#| eval: false
+n <- 1:m
+plot(n, s_n)
+lines(n, n * (n + 1) / 2)
+```
+
+**Python**
+
+```{python}
+#| label: check-py
+#| eval: false
+import matplotlib.pyplot as plt
+n = np.arange(1, m + 1)
+plt.scatter(n, s_n)
+plt.plot(n, n * (n + 1) / 2)
+plt.show()
+```
+:::
+::: {.column width="46%"}
+
+```{r}
+#| label: check-plot
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4
+#| out-width: 100%
+par(mar = c(4.2, 4.2, 1, 1))
+n <- 1:m
+plot(n, s_n, pch = 19, col = "#CC0033", ylab = "Sum of 1 to n")
+lines(n, n * (n + 1) / 2)
+```
+
+:::
+::::
+
+\normalsize
+The points are our sums, and the line is the formula. They agree for all 25 values. That is good evidence, but it is not a proof.
+
+## Often, you do not need a loop
+Many functions already work on every value at once. This is called **vectorization**.
+
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-20
+#| results: hold
+x <- 1:5
+round(sqrt(x), 2)
+x * x
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-20
+#| eval: false
+x = np.arange(1, 6)
+print(np.sqrt(x).round(2))
+#> [1.   1.41 1.73 2.   2.24]
+print(x * x)
+#> [ 1  4  9 16 25]
+```
+:::
+::::
+
+\normalsize
+
+\large
+* Shorter, clearer, and usually much faster than a loop
+* Our `rate_per` function works this way: give it columns, and it returns a column
+
+## When a function takes one value
+`compute_s_n` expects a single number. To run it on many, **apply** it to each one:
+
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-21
+n <- 1:5
+sapply(n, compute_s_n)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-21
+#| eval: false
+[compute_s_n(k) for k in range(1, 6)]
+#> [1, 3, 6, 10, 15]
+```
+:::
+::::
+
+\normalsize
+
+\large
+* `sapply` does the loop and the storing for you
+* Python's version is a **list comprehension**: a loop inside square brackets
+
+R has a family of these: `lapply` returns a list, `apply` works on the rows or columns of a matrix, and `replicate` repeats a random experiment.
+
+## Which one should I use?
+\large
+
+1. Is there a function that works on the whole vector? **Use it**
+2. If not, `sapply` or a list comprehension
+3. If each step depends on the one before, or there are many steps, write a **loop**
+
+A loop that is clear and correct is better than a clever line nobody can read.
+
+# Which function did I get?
+
+## Two functions, one name
+\large
+Load the `dplyr` package in R, and you will see this message:
+
+\small
+
+```
+The following objects are masked from 'package:stats':
+    filter, lag
+```
+
+\large
+Two packages each have a function called `filter`, and they do different things. The one you loaded **last** is used.
+
+This can give you a confusing error, or worse, a wrong answer.
+
+## Say which one you mean
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-22
+#| eval: false
+stats::filter
+dplyr::filter
+
+search()   # the order R looks in
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-22
+#| eval: false
+import numpy as np
+import math
+
+np.sqrt(4)
+math.sqrt(4)
+```
+:::
+::::
+
+\normalsize
+
+\large
+* In R, `package::function` always gets the right one. It works even without `library`
+* In Python, you normally write the module name every time, so this problem is rare
+* That is why we avoid `from numpy import *`: it loses the labels
+
+# Wrapping up
+
+## R and Python side by side
+\small
+
+| | R | Python |
+|:------------------|:----------------------------|:----------------------------|
+| Decide | `if (x > 0) { }` | `if x > 0:` |
+| Otherwise, if | `else if` | `elif` |
+| Decide for a column | `ifelse(x > 0, a, b)` | `np.where(x > 0, a, b)` |
+| Define a function | `f <- function(x) { }` | `def f(x):` |
+| Give back a result | last line, or `return()` | `return` |
+| Loop | `for (i in 1:5) { }` | `for i in range(1, 6):` |
+| Apply to each | `sapply(x, f)` | `[f(i) for i in x]` |
+| Missing value | `NA`, `is.na(x)` | `NaN`, `x.isna()` |
+
+## When your code breaks
+\large
+
+1. **Read the error**, starting with the last line in Python
+2. Find the smallest piece that fails, and run it alone
+3. Print the objects going in. Are they what you expect?
+4. Restart the console, and run from the top
+5. Then ask: a classmate, a TA, or an AI tool. Show the code **and** the error
+
+You are responsible for understanding any code you use, wherever it came from.
+
+## Your turn: put it together
+\large
+Write a function `region_summary(region_name)` that:
+
+1. Keeps only the rows of `murders` in that region
+2. Stops with a helpful message if there are none. In R, use `stop("...")`
+3. Returns the region's overall rate per 100,000: **total** murders divided by **total** population
+
+Then run it for all four regions, without writing it four times.
+
+**Discuss:** why is this better than averaging the state rates?
+
+## Before next time
+\large
+* Finish **Homework 1**, due Friday, January 15
+* Next class, Wednesday, January 13: the terminal and Unix
+* **Windows users:** have WSL installed before class. The steps are in the Positron slides
+
+## Summary
+\large
+* Comparisons give true or false, and you can use them to pick rows
+* `if` decides for one value; `ifelse` decides for a whole vector
+* A function names a set of steps, so you can reuse and test it
+* Look for a vectorized function first, then apply, then loop
+* Use `package::function` when names collide
+
+## References
+Adapted from Irizarry, R. A. (2020), *Introduction to Data Science*, Chapman and Hall/CRC. <https://rafalab.github.io/dsbook/>
+
+To learn more:
+
+* Functions and loops in R: *R for Data Science*, <https://r4ds.hadley.nz/program>
+* The Python tutorial: <https://docs.python.org/3/tutorial/>
+
+## Python version
+\large
+Every Python example from today is in a notebook you can run in Positron:
+
+`python/week2/programming_basics.ipynb`
+
+## Session info
+\tiny
+
+```{r}
+#| label: session-info
+#| echo: false
+sessionInfo()
+```

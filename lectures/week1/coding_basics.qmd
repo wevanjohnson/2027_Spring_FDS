@@ -1,0 +1,1094 @@
+---
+title: "Introduction to Coding in R and Python"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: "W. Evan Johnson, Ph.D."
+date: "January 6, 2027"
+date-format: "MMMM D, YYYY"
+format:
+  beamer:
+    aspectratio: 169
+    slide-level: 2
+    pdf-engine: pdflatex
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{xcolor}
+        \setbeamercolor{frametitle}{fg=black}
+        \usepackage{graphicx}
+        \usebackgroundtemplate{\includegraphics[width=\paperwidth]{codingFigs/RH_template_Page_2.png}}
+        \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+        \setbeamerfont{frametitle}{size=\huge}
+        \usepackage{tikz}
+        \AtBeginDocument{\author{W. Evan Johnson, Ph.D.\\
+          Professor, Division of Infectious Disease\\
+          Director, Center for Data Science\\
+          Associate Director, Center for Biomedical Informatics and Health AI\\
+          Rutgers University -- New Jersey Medical School}}
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(ggplot2)
+library(cdslabs)
+options(width = 46)
+```
+
+## Learning objectives
+\large
+By the end of this lecture you should be able to:
+
+* Store values in objects and use them in calculations
+* Call functions, set their arguments, and read their help pages
+* Write a clear, commented script
+* Create vectors and lists, and pull out the parts you want
+* Load a data frame, look inside it, and make a first plot
+* Do each of these in R, and recognize the same step in Python
+
+## Why this lecture?
+\large
+- Everything else in the course builds on these few ideas
+- R and Python differ in spelling much more than in thinking
+- Homework 1 uses the R from today, so follow along and type as we go
+
+\vspace{0.1in}
+**How to read the slides:** R is on the left and Python is on the right. In the Python code, `#>` marks what Python prints.
+
+# A question to answer with data
+
+## Case study: US gun murders
+Imagine you want to take a data-driven approach to your opinion on gun regulations. You find this:
+
+```{r}
+#| label: g8
+#| echo: false
+#| fig-width: 7.5
+#| fig-height: 3.3
+#| out-width: 78%
+d <- data.frame(country = c("US", "Italy", "Canada", "UK", "Japan", "Germany", "France", "Russia"),
+  count = c(3.2, 0.71, 0.5, 0.1, 0, 0.2, 0.1, 0),
+  label = c("3.2", "0.71", "0.5", "0.1", "0", "0.2", "0.1", "No data"))
+ggplot(d, aes(reorder(country, -count), count, label = label)) +
+  geom_col(fill = "darkred") + geom_text(nudge_y = 0.2, color = "darkred", size = 4.5) +
+  labs(x = "", y = "Per 100,000 people", title = "Gun homicides in G-8 countries",
+       caption = "Source: UNODC Homicide Statistics") + theme_minimal(base_size = 13)
+```
+
+## Case study: US gun murders
+Or this version, from [everytown.org](https://everytownresearch.org):
+
+```{r}
+#| label: everytown
+#| echo: false
+#| fig-width: 7.5
+#| fig-height: 4
+#| out-width: 72%
+d <- data.frame(country = c("United States", "Canada", "Portugal", "Ireland", "Italy", "Belgium", "Finland", "France", "Netherlands", "Denmark", "Sweden", "Slovakia", "Austria", "New Zealand", "Australia", "Spain", "Czech Republic", "Hungary", "Germany", "United Kingdom", "Norway", "Japan", "Republic of Korea"),
+  count = c(3.61, 0.5, 0.48, 0.35, 0.35, 0.33, 0.26, 0.20, 0.20, 0.20, 0.19, 0.19, 0.18, 0.16, 0.16, 0.15, 0.12, 0.10, 0.06, 0.04, 0.04, 0.01, 0.01))
+ggplot(d, aes(count, reorder(country, count), label = count)) +
+  geom_col(fill = "darkred", width = 0.6) + geom_text(nudge_x = 0.13, size = 3) +
+  labs(x = "", y = "", title = "Gun homicides per 100,000 residents") + theme_minimal(base_size = 11) +
+  theme(panel.grid = element_blank(), axis.text.x = element_blank())
+```
+
+## Case study: US gun murders
+But the US is a large and diverse country, with 50 very different states:
+
+![](codingFigs/us_map.png){width=70% fig-align="center"}
+
+## Case study: US gun murders
+\large
+* California has more people than Canada
+* More than 20 US states have more people than Norway
+* Lithuania, Ukraine, and Russia were left out, and their murder rates are above 4 per 100,000
+
+So how should this change what you conclude?
+
+We will look at the state data for 2010 ourselves. First, we need some building blocks.
+
+# Objects
+
+## Objects store values
+To solve $x^2 + x - 1 = 0$, we use the quadratic formula:
+
+$$\frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$
+
+First, store the values of $a$, $b$, and $c$:
+
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-1
+a <- 1
+b <- 1
+c <- -1
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-1
+#| eval: false
+a = 1
+b = 1
+c = -1
+```
+:::
+::::
+
+\normalsize
+
+* R uses an arrow, `<-`, to assign. Python uses `=`
+* `=` also works in R, but we recommend `<-` to avoid confusion
+
+## See what is stored
+Type the name, or use `print`:
+
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-2
+a
+print(a)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-2
+#| eval: false
+a          #> 1
+print(a)   #> 1
+```
+:::
+::::
+
+\normalsize
+
+* In a script, Python shows a value only if you `print` it
+* An **object** is anything stored: a number, a dataset, even a function
+
+## Your workspace
+\large
+Every object you create goes into your **workspace**.
+
+* Positron lists them in the **Variables** pane
+* R and Python each have their own workspace
+* In the R console, `ls()` prints the list
+
+Ask for something you never created, and you get an error:
+
+* R: `Error: object 'x' not found`
+* Python: `NameError: name 'x' is not defined`
+
+Most of the time, this means a typo, or a line you forgot to run.
+
+## Solve the equation
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-3
+(-b + sqrt(b^2 - 4*a*c)) / (2*a)
+(-b - sqrt(b^2 - 4*a*c)) / (2*a)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-3
+#| eval: false
+import math
+(-b + math.sqrt(b**2 - 4*a*c)) / (2*a)
+#> 0.6180339887498949
+(-b - math.sqrt(b**2 - 4*a*c)) / (2*a)
+#> -1.618033988749895
+```
+:::
+::::
+
+\normalsize
+
+Two differences to notice:
+
+* Powers are `^` in R and `**` in Python. In Python, `^` means something else
+* R has `sqrt` ready to use. Python keeps it in the `math` module, so you `import` that first
+
+## Arithmetic
+
+| | R | Python |
+|:---------------------|:-------------|:-------------|
+| Add, subtract | `5 + 2`, `5 - 2` | same |
+| Multiply, divide | `5 * 2`, `5 / 2` | same |
+| Power | `5^2` | `5**2` |
+| Whole-number division | `5 %/% 2` | `5 // 2` |
+| Remainder | `5 %% 2` | `5 % 2` |
+
+Both follow the usual order of operations. When in doubt, add parentheses.
+
+# Functions
+
+## Functions do the work
+A data analysis is mostly a series of **functions** applied to data. You have used some already.
+
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-4
+log(8)
+sqrt(16)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-4
+#| eval: false
+math.log(8)
+#> 2.0794415416798357
+math.sqrt(16)   #> 4.0
+```
+:::
+::::
+
+\normalsize
+
+* The parentheses tell the computer to **run** the function
+* What goes inside them are the **arguments**
+* Without parentheses, you get the function itself: try `ls` and then `ls()`
+
+## Getting help
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-5
+#| eval: false
+?log
+help("log")
+args(log)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-5
+#| eval: false
+help(math.log)
+?math.log      # Positron console
+```
+:::
+::::
+
+\normalsize
+
+\large
+* The help page lists each argument, and whether it has a **default**
+* In R, `log(x, base = exp(1))` says the base is optional. Leave it out and you get the natural log
+* In Positron, put your cursor on a function name and press F1
+
+## Arguments
+All of these ask for the log of 8, base 2:
+
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-6
+#| results: hold
+log(8, base = 2)
+log(8, 2)
+log(base = 2, x = 8)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-6
+#| eval: false
+math.log(8, 2)   #> 3.0
+math.log2(8)     #> 3.0
+```
+:::
+::::
+
+\normalsize
+
+* Without names, arguments are matched **by position**
+* With names, any order works. Names make code easier to read
+* Inside the parentheses always use `=`, never `<-`
+
+## Functions inside functions
+The inside runs first, and its result goes to the outside:
+
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-7
+sqrt(log(16, base = 2))
+round(sqrt(2), 3)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-7
+#| eval: false
+math.sqrt(math.log2(16))   #> 2.0
+round(math.sqrt(2), 3)     #> 1.414
+```
+:::
+::::
+
+\normalsize
+
+**Your turn:** what does `log(exp(3))` give in R? Decide first, then run it.
+
+## Things that are already there
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-8
+pi
+Inf + 1
+head(co2, 3)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-8
+#| eval: false
+math.pi        #> 3.141592653589793
+math.inf + 1   #> inf
+```
+:::
+::::
+
+\normalsize
+
+* R comes with practice datasets. `co2` is atmospheric CO$_2$ measured at Mauna Loa
+* Type `data()` to see them all
+* In Python, practice datasets come from packages such as `seaborn`
+
+# Habits for readable code
+
+## Naming objects
+\large
+**Rules:** start with a letter, and do not use spaces.
+
+**Good habits:**
+
+* Use words that say what is stored: `murder_rate`, not `x2`
+* Use lower case, with underscores for spaces
+* Do not reuse names that already mean something, such as `c`, `mean`, or `list`
+
+We broke that last rule with `c` a few slides ago. R can cope, but in Python, naming something `list` or `sum` breaks the original until you restart.
+
+## Scripts and comments
+Save your steps in a **script**, so you can change a value and run it again. Anything after `#` is a **comment**: a note for people.
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-9
+#| results: hold
+# Solve ax^2 + bx + c = 0
+a <- 3
+b <- 2
+c <- -1
+
+root <- sqrt(b^2 - 4*a*c)
+(-b + root) / (2*a)
+(-b - root) / (2*a)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-9
+#| eval: false
+# Solve ax^2 + bx + c = 0
+a = 3
+b = 2
+c = -1
+
+root = math.sqrt(b**2 - 4*a*c)
+(-b + root) / (2*a)
+#> 0.3333333333333333
+(-b - root) / (2*a)
+#> -1.0
+```
+:::
+::::
+
+\normalsize
+
+Good comments say **why**, not just what.
+
+## Start clean
+\large
+R can save your workspace when you quit, and load it again next time. **We recommend you do not.** Old objects hide mistakes.
+
+* Save your **script**, not your workspace. The script can recreate everything
+* Restart the console now and then, and run your script from the top
+* To remove one object, use `rm(a)` in R or `del a` in Python
+* If something took hours to compute, save that one object: `saveRDS(fit, "fit.rds")`
+
+# Types, vectors, and lists
+
+## Every object has a type
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-10
+#| results: hold
+class(2)
+class("Ohio")
+class(TRUE)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-10
+#| eval: false
+type(2)        #> <class 'int'>
+type(2.5)      #> <class 'float'>
+type("Ohio")   #> <class 'str'>
+type(True)     #> <class 'bool'>
+```
+:::
+::::
+
+\normalsize
+
+* Text always goes in quotes. Without them, the computer looks for an object by that name
+* True and false are `TRUE` and `FALSE` in R, `True` and `False` in Python
+* The type decides what you can do: `"2" + 1` is an error in both languages
+
+## Several values together
+A **vector** in R, or a **list** in Python, holds values in order:
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-11
+#| results: hold
+temp <- c(35, 88, 42)
+city <- c("Beijing", "Lagos", "Paris")
+length(temp)
+mean(temp)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-11
+#| eval: false
+temp = [35, 88, 42]
+city = ["Beijing", "Lagos", "Paris"]
+len(temp)              #> 3
+sum(temp) / len(temp)  #> 55.0
+```
+:::
+::::
+
+\normalsize
+
+* `c` stands for **combine**
+* An R vector holds one type. Mix them, and R converts: `c(1, "a")` becomes all text
+* A Python list can mix types
+
+## Sequences
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-12
+1:5
+seq(1, 9, by = 2)
+length(seq(0, 1, by = 0.25))
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-12
+#| eval: false
+list(range(1, 6))
+#> [1, 2, 3, 4, 5]
+list(range(1, 10, 2))
+#> [1, 3, 5, 7, 9]
+```
+:::
+::::
+
+\normalsize
+
+\large
+**Watch out:** Python stops **before** the last number. `range(1, 6)` ends at 5.
+
+R includes both ends: `1:5` ends at 5.
+
+## Picking values
+Use square brackets to pick values by position:
+
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-13
+#| results: hold
+city[1]
+city[2:3]
+city[c(1, 3)]
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-13
+#| eval: false
+city[0]     #> 'Beijing'
+city[1:3]   #> ['Lagos', 'Paris']
+[city[i] for i in (0, 2)]
+#> ['Beijing', 'Paris']
+```
+:::
+::::
+
+\normalsize
+
+\large
+**R counts from 1. Python counts from 0.**
+
+This is the most common mistake when you switch between them, and it often gives a wrong answer instead of an error.
+
+## Picking by name
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-14
+names(temp) <- city
+temp
+temp["Lagos"]
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-14
+#| eval: false
+temps = {"Beijing": 35, "Lagos": 88,
+         "Paris": 42}
+temps["Lagos"]   #> 88
+```
+:::
+::::
+
+\normalsize
+
+* In R, any vector can have names
+* In Python, a **dictionary** stores pairs of names and values
+* Names are safer than positions: they still work if the order changes
+
+## Math on a whole vector
+Convert all the temperatures to Celsius at once:
+
+\small
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-15
+round((temp - 32) * 5 / 9, 1)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-15
+#| eval: false
+import numpy as np
+t = np.array(temp)
+print(((t - 32) * 5 / 9).round(1))
+#> [ 1.7 31.1  5.6]
+```
+:::
+::::
+
+\normalsize
+
+* R does math on every value of a vector
+* Python lists do not: `[1, 2] * 2` gives `[1, 2, 1, 2]`
+* For math in Python, use a **NumPy array**. By convention, `numpy` is imported as `np`
+
+# Data frames
+
+## Load the murders data
+A **data frame** is a table: each row is one observation, and each column is one variable.
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="54%"}
+**R**
+
+```{r}
+#| label: r-16
+library(cdslabs)
+head(murders, 3)
+```
+:::
+::: {.column width="42%"}
+**Python**
+
+```{python}
+#| label: py-16
+#| eval: false
+import pandas as pd
+murders = pd.read_csv(
+    "../data/murders.csv")
+murders.head(3)
+```
+:::
+::::
+
+\normalsize
+
+`cdslabs` is our own package of course datasets. Install it once, in the console:
+
+\footnotesize
+
+```r
+install.packages("remotes")
+remotes::install_github("wevanjohnson/cdslabs")
+```
+
+\small
+Python reads the same data from the course folder, `python/data`.
+
+## Look before you analyze
+\footnotesize
+
+:::: {.columns}
+::: {.column width="46%"}
+**R**
+
+```{r}
+#| label: r-17
+dim(murders)
+names(murders)
+str(murders$population)
+```
+:::
+::: {.column width="50%"}
+**Python**
+
+```{python}
+#| label: py-17
+#| eval: false
+murders.shape    #> (51, 5)
+list(murders.columns)
+#> ['state', 'abb', 'region',
+#>  'population', 'total']
+murders.info()
+```
+:::
+::::
+
+\normalsize
+
+\large
+* `str(murders)` in R and `murders.info()` in Python describe every column
+* 51 rows: the 50 states and Washington, DC
+* In Positron, click the grid next to `murders` in the Variables pane to browse it
+
+## Pull out a column
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-18
+pop <- murders$population
+pop[1:3]
+class(pop)
+identical(pop,
+          murders[["population"]])
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-18
+#| eval: false
+pop = murders["population"]
+list(pop[:3])
+#> [4779736, 710231, 6392017]
+pop.dtype       #> dtype('int64')
+```
+:::
+::::
+
+\normalsize
+
+\large
+* In R, `$` is the quick way. `murders[["population"]]` does the same
+* In Python, use square brackets and quotes
+
+## Categories
+In R, a column of categories can be a **factor**. Its possible values are its **levels**.
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-19
+#| results: hold
+class(murders$region)
+levels(murders$region)
+table(murders$region)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-19
+#| eval: false
+sorted(murders["region"].unique())
+#> ['North Central', 'Northeast',
+#>  'South', 'West']
+murders["region"].value_counts()
+```
+:::
+::::
+
+\normalsize
+
+`table` and `value_counts` count the rows in each category.
+
+## Add a column
+States differ in size, so we need a **rate**: murders per 100,000 people.
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-20
+murders$rate <- murders$total /
+  murders$population * 100000
+round(mean(murders$rate), 2)
+murders$state[which.max(murders$rate)]
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-20
+#| eval: false
+murders["rate"] = (murders["total"] /
+    murders["population"] * 100000)
+print(round(murders["rate"].mean(), 2))
+#> 2.78
+top = murders["rate"].idxmax()
+murders["state"][top]
+#> 'District of Columbia'
+```
+:::
+::::
+
+\normalsize
+
+**Think about it:** this is the average of the state rates. Why is it not the same as the rate for the whole country?
+
+# First plots
+
+## Scatterplot
+\small
+
+:::: {.columns}
+::: {.column width="50%"}
+**R**
+
+```{r}
+#| label: plot1-code
+#| eval: false
+plot(murders$population / 10^6,
+     murders$total)
+```
+
+**Python**
+
+```{python}
+#| label: plot1-py
+#| eval: false
+import matplotlib.pyplot as plt
+m = murders["population"] / 10**6
+plt.scatter(m, murders["total"])
+plt.show()
+```
+:::
+::: {.column width="46%"}
+
+```{r}
+#| label: plot1
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4
+#| out-width: 100%
+par(mar = c(4.2, 4.2, 1, 1))
+plot(murders$population / 10^6, murders$total, pch = 19, col = "#CC0033", xlab = "Population (millions)", ylab = "Murders")
+```
+
+:::
+::::
+
+\normalsize
+Bigger states have more murders. That is why we use rates.
+
+## Histogram
+\small
+
+:::: {.columns}
+::: {.column width="50%"}
+**R**
+
+```{r}
+#| label: plot2-code
+#| eval: false
+hist(murders$rate)
+```
+
+**Python**
+
+```{python}
+#| label: plot2-py
+#| eval: false
+plt.hist(murders["rate"])
+plt.show()
+```
+:::
+::: {.column width="46%"}
+
+```{r}
+#| label: plot2
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4
+#| out-width: 100%
+par(mar = c(4.2, 4.2, 1, 1))
+hist(murders$rate, col = "#CC0033", border = "white", main = "", xlab = "Murders per 100,000")
+```
+
+:::
+::::
+
+\normalsize
+Most states are low, and one value is above 15. Which one is it?
+
+## Boxplot
+\small
+
+:::: {.columns}
+::: {.column width="50%"}
+**R**
+
+```{r}
+#| label: plot3-code
+#| eval: false
+boxplot(rate ~ region,
+        data = murders)
+```
+
+**Python**
+
+```{python}
+#| label: plot3-py
+#| eval: false
+murders.boxplot(column="rate",
+                by="region")
+plt.show()
+```
+:::
+::: {.column width="46%"}
+
+```{r}
+#| label: plot3
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4
+#| out-width: 100%
+par(mar = c(4.2, 4.2, 1, 1))
+boxplot(rate ~ region, data = murders, col = "#CC0033", xlab = "", ylab = "Murders per 100,000", cex.axis = 0.8)
+```
+
+:::
+::::
+
+\normalsize
+Read `rate ~ region` as "rate **by** region". The thick line in each box is the median.
+
+## Back to our question
+\large
+What have we learned from the state data?
+
+* Most states are below 4 murders per 100,000, but the range is wide: from 0.3 to 7.7
+* Washington, DC is far above every state. It is a city, so is that a fair comparison?
+* The South has the highest rates of the four regions
+
+One number for the whole US hides all of this.
+
+**These data cannot tell us why.** What else would you want to know?
+
+# Wrapping up
+
+## R and Python side by side
+\small
+
+| | R | Python |
+|:--------------------|:------------------------|:------------------------------|
+| Assign | `x <- 5` | `x = 5` |
+| Power | `x^2` | `x**2` |
+| Load a package | `library(cdslabs)` | `import pandas as pd` |
+| Several values | `c(1, 2, 3)` | `[1, 2, 3]` |
+| First value | `x[1]` | `x[0]` |
+| Type | `class(x)` | `type(x)` |
+| Column | `df$name` | `df["name"]` |
+| Count categories | `table(df$name)` | `df["name"].value_counts()` |
+| Help | `?mean` | `help(sum)` |
+
+## Your turn
+\large
+In a new script, in R:
+
+1. Make a vector of the average January highs in San Juan (81) and Toronto (30), and name each value
+2. Convert them to Celsius in one line
+3. Find how many people live in the largest state in `murders`. Which state is it?
+4. Make a histogram of `population`. What do you notice?
+
+Finished early? Do the same in Python.
+
+## Before next time
+\large
+* Start **Homework 1**, due Friday, January 15. You already have what you need for most of it
+* Make sure `library(cdslabs)` works. Homework 1 uses it
+* Next class, Monday, January 11: making decisions, writing your own functions, and repeating work without repeating yourself
+
+## Summary
+\large
+* **Objects** store values, and **functions** do things with them
+* Vectors, lists, and data frames hold many values at once
+* R counts from 1, and Python counts from 0
+* Keep your work in a commented script that runs from the top
+* Look at your data before you analyze it
+
+## References
+The murders data are from FBI reports. Type `?murders` for the full source.
+
+Adapted from Irizarry, R. A. (2020), *Introduction to Data Science*, Chapman and Hall/CRC. <https://rafalab.github.io/dsbook/>
+
+More on style:
+
+* R: the tidyverse style guide, <https://style.tidyverse.org/>
+* Python: PEP 8, <https://peps.python.org/pep-0008/>
+
+## Python version
+\large
+Every Python example from today is in a notebook you can run in Positron:
+
+`python/week1/coding_basics.ipynb`
+
+## Session info
+\tiny
+
+```{r}
+#| label: session-info
+#| echo: false
+sessionInfo()
+```

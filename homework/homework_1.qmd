@@ -41,7 +41,12 @@ Work in this `.qmd` file in Positron, and use R. Add your name to the header. Th
 
 ## Question 2. R Basics (80 pts)
 
-These exercises will give you some introductory experience with R. You will need to install the `dslabs` package first, in the Console: `install.packages("dslabs")`.
+These exercises will give you some introductory experience with R. You will need our course data package, `cdslabs`. If you did not install it in class, run these two lines in the Console:
+
+```r
+install.packages("remotes")
+remotes::install_github("wevanjohnson/cdslabs")
+```
 
 ### Task 2.1 (4 pts)
 
@@ -104,7 +109,7 @@ Load the US murders dataset.
 
 ```{r}
 #| eval: false
-library(dslabs)
+library(cdslabs)
 data(murders)
 ```
 
