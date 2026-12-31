@@ -40,6 +40,7 @@ By the end of this lecture you should be able to:
 * Explain how false positives and selective reporting feed the "crisis"
 * Describe open science practices for data, code, and publishing
 * Name tools that make an analysis reproducible in R and Python
+* Debate who should set, and police, the standards for good science
 
 ## Why this lecture?
 \Large
@@ -523,23 +524,207 @@ Learn more: [Nextflow documentation](https://www.nextflow.io/docs/latest/index.h
 ![](openFigs/openreporting.png){height="64%"}
 
 
+# Why Is This Suddenly Political?
+
+## Scientists said it first
+\large
+* **2005:** John Ioannidis publishes "Why Most Published Research Findings Are False"
+* **2015:** in *Science*, the Open Science Collaboration repeats 100 psychology studies. 97% of the originals were significant; only **36%** of the replications were
+* **2015:** also in *Science*, researchers publish the TOP guidelines for sharing data, code, and methods
+* **2016:** in a *Nature* survey of 1,576 researchers, more than 70% had tried and failed to reproduce someone else's experiment
+
+\vspace{0.1in}
+The problem isn't new, and scientists found it themselves. **What's new is who is enforcing the fix.**
+
+## Everybody loves reproducible science... right?
+\large
+**May 23, 2025:** Executive Order 14303, "Restoring Gold Standard Science." Federal science must be:
+
+:::::: {.columns}
+::: {.column width="48%"}
+1. Reproducible
+2. Transparent
+3. Open about error and uncertainty
+4. Collaborative and interdisciplinary
+5. Skeptical of its own findings
+:::
+::: {.column width="48%"}
+6. Built on falsifiable hypotheses
+7. Reviewed by unbiased peers
+8. Accepting of negative results
+9. Free of conflicts of interest
+:::
+::::::
+
+\vspace{0.1in}
+**Vote:** which of these do you disagree with?
+
+## So why the uproar? Who gets to decide
+\normalsize
+Each agency puts a **senior appointee** in charge of alleged violations, who can have scientific information corrected and refer people for discipline (Section 7).
+
+:::::: {.columns}
+::: {.column width="48%"}
+**Supporters say**
+
+* Trust in science has fallen, and science earned some of that
+* These are norms scientists already claim to follow
+* Taxpayers pay, so elected leaders should set the rules
+:::
+::: {.column width="48%"}
+**Critics say**
+
+* Politicians should not referee evidence
+* Few single studies meet all nine, so good evidence can be thrown out
+* "Fool's Gold Standard Science" (open letter, 10,000+ signers)
+:::
+::::::
+
+\small
+The Center for Open Science has promoted these practices for years, and it **opposes** the order.
+
+## Both sides bring receipts
+\large
+* **The White House points to:** retractions over falsified data, CDC guidance on reopening schools, and worst-case climate scenarios presented as likely
+* **Critics point to:** the administration's own "Make America Healthy Again" report, released the day before the order. Reporters found that **7 of its 522 references did not exist**
+    + The White House blamed "formatting issues" and posted a corrected version
+
+\vspace{0.1in}
+**Discuss:** would *your* last paper or report survive this kind of check?
+
+## Now there is money on the table
+\large
+* **Replication:** NIH announced R3PEATS in September 2026, about **$174 million over five years** for team projects, training, and a U.S. Reproducibility Network
+* **Access:** NIH-funded papers accepted since July 1, 2025 must be free to read in PubMed Central right away, with no embargo
+* **Publishing fees:** NIH has proposed limiting what grants can pay journals
+
+\vspace{0.1in}
+**Discuss:** would you spend a year of your PhD repeating someone else's study?
+
+# AI Goes Hunting for Fraud
+
+## December 2026: the AI fraud hunt
+\large
+* Two outside groups used code and AI to screen **millions of papers** for "measurements" that match a computer's random number generator
+* First count: **740 papers** flagged, under 0.01% of those screened. By December 27, it was 843
+* The NIH director called it an "avalanche of new evidence" and promised to refer fraud allegations to federal investigators
+* One flagged author called the method "irresponsible clickbait science"
+
+\normalsize
+**Vote now:** how many of these flags will turn out to be fraud? Most, about half, or hardly any?
+
+\small
+Neither screen had been peer reviewed. Most flagged papers do not list NIH funding.
+
+## You be the detective
+\small
+A paper reports oxygen uptake for eight athletes. Were these numbers measured?
+
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r detective-r}
+vo2 <- c(3.923, 3.439, 3.671, 3.738,
+         3.681, 3.553, 3.958, 3.556)
+match_seed <- function(s) {
+  set.seed(s)
+  cor(rnorm(8), vo2)
+}
+r <- sapply(1:10000, match_seed)
+which(r > 0.9999)
+```
+:::
+::: {.column width="48%"}
+**Python** (its own version of the data)
+
+```{python detective-py, eval=FALSE}
+import numpy as np
+vo2 = [3.704, 3.545, 3.742, 3.961,
+       3.521, 3.521, 3.975, 3.772]
+def match_seed(s):
+    np.random.seed(s)
+    x = np.random.randn(8)
+    return np.corrcoef(x, vo2)[0, 1]
+[s for s in range(10000)
+ if match_seed(s) > 0.9999]
+```
+:::
+::::::
+
+\normalsize
+Ten thousand seeds tried, one match: **42**, everyone's favorite. We made these data up, but one of the flagged papers was caught this way, with this seed.
+
+## Caught! But caught doing what?
+\large
+A match this exact is not a coincidence. It still does not tell you **why**:
+
+* Fabricated data
+* Placeholder numbers that nobody replaced
+* A simulation the authors forgot to label
+* Random "jitter" added by plotting software (the screeners tried to remove these)
+
+\vspace{0.1in}
+Federal **research misconduct** means intentional, knowing, or reckless. Honest error does not count.
+
+**Vote again:** the match is real. Is it misconduct? Did you change your mind?
+
+## Most AI detectors are fuzzier than that
+\normalsize
+A made-up example, not the real screens: a detector catches 90% of fake papers and wrongly flags 5% of honest ones. Suppose 1% of 100,000 papers are fake.
+
+| | Flagged | Not flagged |
+|---|---|---|
+| **Fake** (1,000) | 900 | 100 |
+| **Honest** (99,000) | 4,950 | 94,050 |
+
+\large
+* Only **15%** of flagged papers are actually fake (900 of 5,850)
+* It's the same trap as 20 studies of nothing: test enough things and you *will* find something
+
+## Debate: pick a side, then switch
+\large
+1. The government should set the standard for good science. It pays the bill.
+2. Every NIH-funded paper should be screened by AI, and the flags made public.
+3. A study that cannot be reproduced should not be used to make policy.
+4. Scientists brought this on themselves.
+
+\vspace{0.1in}
+**Ground rules:** argue the *other* side first. Bring evidence, not party labels. Say what would change your mind.
+
 ## Summary
 \large
 * Reproducible = same data, same answer; replicable = new data, same conclusion
 * Testing many things and reporting one creates false discoveries
 * Unreliable results have real costs, including for patients
 * Share data, code, and methods, and record your software versions
+* Agreeing on good practices is easy; agreeing on who enforces them is not
+* A flag is a question, not a verdict. Share code, label simulated data, keep raw data
 * Next lecture: Data Science Ethics
 
 ## References
 \footnotesize
+- Baker M. 1,500 scientists lift the lid on reproducibility. *Nature*, 2016
 - Baggerly KA, Coombes KR. Deriving chemosensitivity from cell lines. *Annals of Applied Statistics*, 2009
 - Bild AH, et al. A field guide to genomics research. *PLOS Biology*, 2014
 - Camerer CF, et al. Evaluating the replicability of social science experiments in *Nature* and *Science* between 2010 and 2015. *Nature Human Behaviour*, 2018
+- Ioannidis JPA. Why most published research findings are false. *PLOS Medicine*, 2005
 - Markowetz F. Five selfish reasons to work reproducibly. *Genome Biology*, 2015
+- Nosek BA, et al. Promoting an open research culture. *Science*, 2015
 - Open Science Collaboration. Estimating the reproducibility of psychological science. *Science*, 2015
 - Patil P, Peng RD, Leek JT. What should researchers expect when they replicate studies? *Perspectives on Psychological Science*, 2016
 - Prinz F, Schlange T, Asadullah K. Believe it or not: how much can we rely on published data on potential drug targets? *Nature Reviews Drug Discovery*, 2011
+
+## References: science policy and the news
+\footnotesize
+Checked December 31, 2026. This story is moving fast!
+
+- [Executive Order 14303, Restoring Gold Standard Science](https://www.govinfo.gov/content/pkg/FR-2025-05-29/html/2025-09802.htm), May 23, 2025
+- For and against the order: [American Institute of Physics summary](https://www.aip.org/fyi/ruse-or-reform-scientists-debate-trumps-gold-standard-science-order), [Center for Open Science statement](https://www.cos.io/about/news/cos-statement-on-restoring-gold-standard-science-executive-order), [Stand Up for Science open letter](https://www.standupforscience.net/open-letter-in-support-of-science)
+- [The MAHA report's missing studies](https://www.notus.org/health-science/make-america-healthy-again-report-citation-errors), NOTUS, May 2025
+- [NIH's R3PEATS program](https://www.insidehighered.com/news/government/science-research-policy/2026/09/28/nih-launches-174m-replicability-reproducibility), Inside Higher Ed, September 28, 2026
+- [NIH public access policy guide](https://osc.universityofcalifornia.edu/scholarly-publishing/policies-legislation/nih-public-access-2025/) and [NIH request for comment on publishing fees](https://grants.nih.gov/grants/guide/notice-files/NOT-OD-25-138.html)
+- The AI screens: [Blacklight](https://blacklight.science/posts/papers-report-rng-data/), [Metascience Observatory](https://metascienceobservatory.org/scaling-forensic-metascience/findings/rng-analytics), [the pushback](https://casrai.org/news/ai-sleuths-fraud-lists-draw-pushback-blacklight-metascience-observatory-2026), [NIH's response](https://www.lawcommentary.com/articles/nih-research-fraud-ai-flags-scientific-papers)
 
 ## Python version
 \Large
