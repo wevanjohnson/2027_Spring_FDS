@@ -138,7 +138,15 @@ Only trust folders you made, or that come from someone you know.
 :::
 ::: {.column width="38%"}
 \center
-![](positronFigs/sessions.png){width="95%"}
+\small
+Language picker (top right)
+
+![](positronFigs/picker.png){width="95%"}
+
+\vspace{0.1in}
+Consoles
+
+![](positronFigs/sessions.png){width="72%"}
 :::
 ::::::
 
@@ -146,7 +154,9 @@ Only trust folders you made, or that come from someone you know.
 
 ## Try the console first
 \large
-What is a 15% tip on a $19.71 meal? Type this in the console and press Enter:
+What is a 15% tip on a $19.71 meal?
+
+Type this in the console and press Enter:
 
 ```{r tip}
 0.15 * 19.71
