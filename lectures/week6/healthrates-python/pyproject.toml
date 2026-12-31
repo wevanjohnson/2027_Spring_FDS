@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "healthrates"
-version = "0.1.0"
+version = "0.2.0"
 description = "Rates for public health data"
 readme = "README.md"
 license = "MIT"
@@ -15,3 +15,4 @@ dependencies = ["matplotlib", "pandas"]
 
 [project.optional-dependencies]
 dev = ["pytest", "build"]
+app = ["shiny"]

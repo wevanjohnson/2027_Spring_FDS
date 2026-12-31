@@ -1,6 +1,6 @@
 Package: healthrates
 Title: Rates for Public Health Data
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: 
     person("Your", "Name", , "you@rutgers.edu", role = c("aut", "cre"))
 Description: Calculates rates per 100,000 people, for a whole country or for
@@ -12,5 +12,7 @@ RoxygenNote: 7.3.1
 Imports: 
     ggplot2
 Suggests: 
+    cdslabs,
+    shiny,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3

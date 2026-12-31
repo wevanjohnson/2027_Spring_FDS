@@ -1,0 +1,961 @@
+---
+title: "Building Shiny Apps in R and Python"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: "W. Evan Johnson, Ph.D."
+date: "February 10, 2027"
+date-format: "MMMM D, YYYY"
+format:
+  beamer:
+    aspectratio: 169
+    slide-level: 2
+    pdf-engine: pdflatex
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{xcolor}
+        \setbeamercolor{frametitle}{fg=black}
+        \usepackage{graphicx}
+        \usebackgroundtemplate{\includegraphics[width=\paperwidth]{shinyFigs/RH_template_Page_2.png}}
+        \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+        \setbeamerfont{frametitle}{size=\huge}
+        \usepackage{tikz}
+        \usetikzlibrary{arrows.meta}
+        \definecolor{inp}{RGB}{0,125,75}
+        \definecolor{outp}{RGB}{20,95,170}
+        \tikzset{bx/.style={draw=black!60,rounded corners=2pt,fill=black!4,align=center,font=\small,minimum height=0.8cm,inner sep=5pt},
+          ibx/.style={bx,draw=inp,fill=inp!12}, obx/.style={bx,draw=outp,fill=outp!12},
+          on/.style={draw=red!75!black,fill=red!8,line width=1.6pt},
+          ar/.style={-{Latex[length=2.5mm]},line width=1.6pt,black!55}, hot/.style={ar,red!75!black,line width=2.2pt}}
+        \AtBeginDocument{\author{W. Evan Johnson, Ph.D.\\
+          Professor, Division of Infectious Disease\\
+          Director, Center for Data Science\\
+          Associate Director, Center for Biomedical Informatics and Health AI\\
+          Rutgers University -- New Jersey Medical School}}
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+## Learning objectives
+\large
+By the end of this lecture you should be able to:
+
+* Explain what the UI and the server do in a Shiny app
+* Connect an input to an output, and run the app
+* Predict what runs again when someone changes an input
+* Keep the analysis in functions, and the app small
+* Put an app in your package, and share it online
+* Decide when it is **not** OK to share an app or its data
+
+## Why this lecture?
+\large
+- Many people who need your results will never open R or Python
+- A static figure answers one question. An app lets people ask their own
+- One app can replace hundreds of pages of PDF figures
+- **Homework 5** asks you to put an app in your own package
+
+\vspace{0.1in}
+**Remember:** you only need one language. The ideas are the same in both.
+
+# What Is Shiny?
+
+## Shiny makes a web app from your code
+\large
+Shiny is a package, for R and for Python. You write R or Python, and it makes the web page. You don't need HTML, CSS, or JavaScript.
+
+People use it to:
+
+* Explore a dataset without writing code
+* Share a method, so others can try it on their own data
+* Build a dashboard that updates
+* Teach an idea, such as sample size
+
+\vspace{0.05in}
+\normalsize
+**See some:** <https://shiny.posit.co/r/gallery/> and <https://shiny.posit.co/py/gallery/>
+
+## An app has two parts
+\normalsize
+\begin{center}
+\begin{tikzpicture}
+\node[bx,minimum width=4.6cm,minimum height=3.1cm] (b) at (0,0) {};
+\node[font=\footnotesize] at (0,1.25) {The web page: the \textbf{UI}};
+\node at (0,-0.2) {\includegraphics[width=3.7cm]{shinyFigs/health_r.png}};
+\node[bx,minimum width=4.2cm,minimum height=3.1cm] (s) at (9,0) {A computer running\\R or Python:\\the \textbf{server}};
+\draw[ar,inp] (2.4,0.7) -- node[above,font=\small,text=black] {someone picks ``India''} (6.8,0.7);
+\draw[ar,outp] (6.8,-0.7) -- node[below,font=\small,text=black] {here is the new plot} (2.4,-0.7);
+\end{tikzpicture}
+\end{center}
+
+* **UI** (user interface): what people see and click
+* **Server:** your code. It makes the results
+* While you build, both are on **your** computer. To share, the server must run somewhere else
+
+## Build your app around inputs and outputs
+\begin{center}
+\begin{tikzpicture}
+\node[anchor=south west,inner sep=0,draw=black!30] (p) at (0,0) {\includegraphics[height=5.1cm]{shinyFigs/health_r.png}};
+\begin{scope}[x={(p.south east)},y={(p.north west)}]
+\fill[inp,opacity=0.16] (0.01,0.24) rectangle (0.225,0.86); \draw[inp,line width=1.4pt] (0.01,0.24) rectangle (0.225,0.86);
+\fill[outp,opacity=0.10] (0.25,0.02) rectangle (0.985,0.89); \draw[outp,line width=1.4pt] (0.25,0.02) rectangle (0.985,0.89);
+\node[inp,anchor=east,font=\bfseries] at (-0.03,0.55) {Inputs};
+\node[outp,anchor=west,font=\bfseries] at (1.02,0.55) {Outputs};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\vspace{-0.05in}
+\normalsize
+By the end of today, we will have built this app.
+
+# Your First App
+
+## The smallest app
+\small
+Every app has the same three pieces: a UI, a server, and one line that joins them.
+
+:::::: {.columns}
+::: {.column width="48%"}
+**R:** save as `app.R`
+```r
+library(shiny)
+
+ui <- fluidPage(
+  "Hello!"
+)
+
+server <- function(input, output,
+                   session) {
+}
+
+shinyApp(ui, server)
+```
+:::
+::: {.column width="48%"}
+**Python:** save as `app.py`
+```python
+from shiny import App, ui
+
+app_ui = ui.page_fluid(
+    "Hello!"
+)
+
+def server(input, output, session):
+    pass
+
+app = App(app_ui, server)
+```
+:::
+::::::
+
+\normalsize
+Each app gets its own folder.
+
+## Run it, and stop it
+\normalsize
+**In Positron:** open the file, and click the play button, **Run Shiny App**. If you don't see it, install the **Shiny** extension.
+
+\small
+:::::: {.columns}
+::: {.column width="48%"}
+**R**, in the console
+```r
+shiny::runApp("myapp")
+```
+Stop: press **Esc** or **Ctrl+C**
+:::
+::: {.column width="48%"}
+**Python**, in the terminal
+```bash
+cd myapp
+shiny run --reload app.py
+```
+Stop: press **Ctrl+C**
+:::
+::::::
+
+\vspace{0.1in}
+\normalsize
+
+* Your browser opens an address such as `http://127.0.0.1:8000`. That is your own computer. No one else can open it
+* While an app runs, the console is busy. **Stop the app** to use it again
+* `--reload` updates the page each time you save
+
+## Add an input
+\begin{center}
+\begin{tikzpicture}
+\node[font=\ttfamily\small] at (0,0) {sliderInput(\textcolor{inp}{"num"}, \textcolor{outp}{"How many numbers?"}, \textcolor{red!75!black}{min = 10, max = 1000, value = 100})};
+\node[ibx,text width=3.3cm] (a) at (-4.7,-1.7) {\textbf{ID:} the name\\that your code uses};
+\node[obx,text width=3.3cm] (b) at (-0.9,-1.7) {\textbf{Label:} what\\people see};
+\node[bx,draw=red!75!black,fill=red!6,text width=3.9cm] (c) at (3.7,-1.7) {\textbf{Settings} for this\\kind of input};
+\draw[ar,inp] (a.north) -- (-3.85,-0.3); \draw[ar,outp] (b.north) -- (-1.1,-0.3); \draw[ar,red!75!black] (c.north) -- (3.7,-0.3);
+\end{tikzpicture}
+\end{center}
+
+\normalsize
+
+* **Python** is the same, with a different name: `ui.input_slider("num", "How many numbers?", min=10, max=1000, value=100)`
+* Every ID must be **different**. Use letters, numbers, and `_`
+* `value` is where it starts. Pick a start that shows something useful
+
+## Choose the right input
+\begin{center}
+\includegraphics[height=1.75in]{shinyFigs/inputs.png}
+\end{center}
+\normalsize
+**Python names:** `ui.input_numeric()`, `ui.input_radio_buttons()`, and so on.
+
+**Quick check:** which one would you use for age? For the type of sample?
+
+## Outputs come in pairs
+\normalsize
+One function in the UI saves a **place**. Another in the server **fills** it.
+
+\footnotesize
+
+| | R, UI | R, server | Python, UI | Python, server |
+|:-------|:---------------|:---------------|:-----------------------|:--------------------|
+| Plot | `plotOutput()` | `renderPlot()` | `ui.output_plot()` | `@render.plot` |
+| Table | `tableOutput()` | `renderTable()` | `ui.output_table()` | `@render.table` |
+| Text | `textOutput()` | `renderText()` | `ui.output_text()` | `@render.text` |
+| Search | `DTOutput()` | `renderDT()` | `ui.output_data_frame()` | `@render.data_frame` |
+
+\vspace{0.1in}
+\normalsize
+
+* The last row makes a table that people can sort and search. In R, it needs the package `DT`
+* The kinds must match: a `plotOutput` needs a `renderPlot`
+
+## The server has three rules
+\small
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+
+1. Read an input with `input$`
+2. Build it with a `render` function
+3. Save it to `output$`, with the same ID as in the UI
+
+```r
+output$hist <- renderPlot({
+  hist(rnorm(input$num))
+})
+```
+:::
+::: {.column width="50%"}
+**Python**
+
+1. Read an input with `input.`, **and `()`**
+2. Build it with `@render`
+3. Name the function with the same ID as in the UI
+
+```python
+@render.plot
+def hist():
+    fig, ax = plt.subplots()
+    ax.hist(np.random.normal(
+        size=input.num()))
+    return fig
+```
+:::
+::::::
+
+## IDs join the two halves
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\fill[black!3,rounded corners=3pt] (-6.6,0.55) rectangle (6.6,2.0); \fill[black!3,rounded corners=3pt] (-6.6,-2.0) rectangle (6.6,-0.55);
+\node[anchor=west,font=\small\bfseries] at (-6.5,1.72) {UI}; \node[anchor=west,font=\small\bfseries] at (-6.5,-1.75) {Server};
+\node[ibx,font=\small\ttfamily] (a) at (-3.7,1.2) {sliderInput("num", ...)};
+\node[obx,font=\small\ttfamily] (d) at (3.7,1.2) {plotOutput("hist")};
+\node[ibx,font=\small\ttfamily] (b) at (-3.7,-1.2) {input\$num};
+\node[bx,font=\small\ttfamily] (r) at (0,-1.2) {renderPlot(\{ ... \})};
+\node[obx,font=\small\ttfamily] (c) at (3.7,-1.2) {output\$hist};
+\draw[ar,inp] (a) -- node[right,text=black] {same ID: \texttt{num}} (b); \draw[ar] (b) -- (r); \draw[ar] (r) -- (c); \draw[ar,outp] (c) -- node[left,text=black] {same ID: \texttt{hist}} (d);
+\end{tikzpicture}
+\end{center}
+\normalsize
+
+* In **Python:** `input.num()`, `@render.plot`, and a function named `hist`
+* If the IDs don't match, you often get **no error**, just an empty space
+
+**Quick check:** what if the server says `output$Hist`?
+
+## Put it together
+\scriptsize
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```r
+library(shiny)
+
+ui <- fluidPage(
+  sliderInput("num", "How many numbers?",
+    min = 10, max = 1000, value = 100),
+  plotOutput("hist")
+)
+
+server <- function(input, output,
+                   session) {
+  output$hist <- renderPlot({
+    hist(rnorm(input$num), main = "",
+         xlab = "Value")
+  })
+}
+
+shinyApp(ui, server)
+```
+:::
+::: {.column width="50%"}
+**Python**, after the `import` lines
+```python
+app_ui = ui.page_fluid(
+    ui.input_slider("num",
+        "How many numbers?",
+        min=10, max=1000, value=100),
+    ui.output_plot("hist"),
+)
+
+def server(input, output, session):
+    @render.plot
+    def hist():
+        fig, ax = plt.subplots()
+        ax.hist(np.random.normal(
+            size=input.num()))
+        return fig
+
+app = App(app_ui, server)
+```
+:::
+::::::
+
+## Here it is
+\small
+:::::: {.columns}
+::: {.column width="48%"}
+\centering
+**R**
+
+\includegraphics[height=1.75in]{shinyFigs/hello_r.png}
+:::
+::: {.column width="48%"}
+\centering
+**Python**
+
+\includegraphics[height=1.75in]{shinyFigs/hello_python.png}
+:::
+::::::
+
+\normalsize
+**Try it:** both are in `lectures/week6/shiny-apps/`. Move the slider. Then add an input for the average.
+
+# Reactivity: What Runs Again?
+
+## Shiny watches your inputs
+\normalsize
+In a script, code runs once, from top to bottom. In Shiny, **you never say when to run**.
+
+* Shiny remembers which outputs used which inputs
+* When an input changes, Shiny runs again **only** the code that used it
+
+\vspace{0.05in}
+\begin{center}
+\begin{tikzpicture}
+\node[ibx,on] (n) at (0,0.6) {\texttt{input\$num}: 100 $\rightarrow$ 500}; \node[ibx] (t) at (0,-0.6) {\texttt{input\$title}};
+\node[obx,on] (h) at (6,0.6) {\texttt{output\$hist} runs again}; \node[obx] (x) at (6,-0.6) {\texttt{output\$heading} does not};
+\draw[hot] (n) -- (h); \draw[ar] (t) -- (x);
+\end{tikzpicture}
+\end{center}
+
+This is called **reactive** programming. A spreadsheet works the same way: change one cell, and only the cells that use it change.
+
+## Don't do the same work twice
+\scriptsize
+A plot and a table that need the same data would each pick it out. Do it **once**, and share it:
+
+:::::: {.columns}
+::: {.column width="48%"}
+**R:** `reactive()`
+```r
+picked <- reactive({
+  pick_data(gapminder,
+            input$countries,
+            input$years)
+})
+
+output$trend <- renderPlot(
+  plot_trend(picked(), input$measure))
+
+output$latest <- renderTable(
+  latest_table(picked(), input$measure))
+```
+:::
+::: {.column width="50%"}
+**Python:** `@reactive.calc`
+```python
+@reactive.calc
+def picked():
+    return pick_data(gapminder,
+        input.countries(), input.years())
+
+@render.plot
+def trend():
+    return plot_trend(picked(),
+                      input.measure())
+
+@render.table
+def latest():
+    return latest_table(picked(),
+                        input.measure())
+```
+:::
+::::::
+
+\normalsize
+Use it with `()`: **`picked()`**, not `picked`. Shiny keeps the answer.
+
+## Which boxes run again?
+\begin{center}
+\begin{tikzpicture}
+\node[ibx,minimum width=2.6cm] (c) at (0,1.5) {countries}; \node[ibx,minimum width=2.6cm] (y) at (0,0.4) {years}; \node[ibx,minimum width=2.6cm,on] (m) at (0,-1.4) {measure};
+\node[bx,minimum width=2.2cm] (p) at (4.6,0.95) {\texttt{picked()}};
+\node[obx,minimum width=2.8cm] (s) at (9.4,1.7) {download}; \node[obx,on,minimum width=2.8cm] (t) at (9.4,0.65) {plot}; \node[obx,on,minimum width=2.8cm] (l) at (9.4,-0.4) {table}; \node[obx,on,minimum width=2.8cm] (h) at (9.4,-1.45) {title};
+\draw[ar] (c.east) -- (p.west); \draw[ar] (y.east) -- (p.west); \draw[ar] (p.east) -- (s.west); \draw[ar] (p.east) -- (t.west); \draw[ar] (p.east) -- (l.west);
+\draw[hot] (m.east) -- (t.west); \draw[hot] (m.east) -- (l.west); \draw[hot] (m.east) -- (h.west);
+\end{tikzpicture}
+\end{center}
+\normalsize
+Here someone changed the **measure**. The red boxes run again. `picked()` does not, because the data are the same.
+
+**Quick check:** what runs again when someone changes the **years**?
+
+## Wait for a button
+\small
+If the work is slow, don't run it at every click. Wait until people press a button:
+
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```r
+# UI
+actionButton("go", "Run")
+
+# Server
+result <- reactive({
+  slow_analysis(input$n)
+}) |> bindEvent(input$go)
+```
+:::
+::: {.column width="50%"}
+**Python**
+```python
+# UI
+ui.input_action_button("go", "Run")
+
+# Server
+@reactive.calc
+@reactive.event(input.go)
+def result():
+    return slow_analysis(input.n())
+```
+:::
+::::::
+
+\normalsize
+
+* Changing `n` now does nothing, until someone presses **Run**
+* In Python, `input.go` has no `()` here: you only name the button
+
+## Expect empty and strange inputs
+\small
+People will clear a box, or pick something with no data. Plan for it:
+
+:::::: {.columns}
+::: {.column width="48%"}
+**R:** give a message
+```r
+picked <- reactive({
+  validate(need(input$countries,
+    "Choose at least one country."))
+  pick_data(gapminder,
+    input$countries, input$years)
+})
+```
+:::
+::: {.column width="50%"}
+**Python:** `req` waits, and shows nothing
+```python
+@reactive.calc
+def picked():
+    req(input.countries())
+    return pick_data(gapminder,
+        input.countries(),
+        input.years())
+```
+:::
+::::::
+
+\begin{center}
+\includegraphics[height=0.95in]{shinyFigs/health_empty.png}
+\end{center}
+
+# Build a Real App
+
+## Plan before you write code
+\large
+**Health around the world:** compare countries over time, with `gapminder` from `cdslabs`.
+
+\normalsize
+
+1. **Who is it for, and what do they ask?** Is this country catching up with that one?
+2. **Outputs:** a line plot, a table of the latest values, and a download
+3. **Inputs:** countries, a measure, and a range of years
+4. **Sketch it on paper.** Inputs on the left, results on the right
+5. **Write the functions first.** Then the UI. Then the server
+
+\vspace{0.1in}
+Build one input and one output, and run it. Then add the next. **Never write a whole app before you run it.**
+
+## First, functions with no Shiny in them
+\footnotesize
+:::::: {.columns}
+::: {.column width="48%"}
+**R:** `R/functions.R`, in the app folder
+```r
+pick_data <- function(data, countries,
+                      years) {
+  data[data$country %in% countries &
+         data$year >= years[1] &
+         data$year <= years[2], ]
+}
+```
+Shiny loads the files in `R/` for you.
+:::
+::: {.column width="50%"}
+**Python:** `functions.py`, next to `app.py`
+```python
+def pick_data(data, countries, years):
+    return data[
+        data["country"].isin(countries)
+        & data["year"].between(
+            years[0], years[1])]
+```
+In `app.py`:
+```python
+from functions import pick_data
+```
+:::
+::::::
+
+\normalsize
+
+* Test them **without** opening the app, just as you did on Monday
+* `plot_trend()` and `latest_table()` are in the same file
+* When something breaks, you know where to look: the function, or the app
+
+## The UI
+\scriptsize
+:::::: {.columns}
+::: {.column width="48%"}
+**R**, with `library(bslib)`
+```r
+ui <- page_sidebar(
+  title = "Health around the world",
+  sidebar = sidebar(
+    selectInput("countries", "Countries",
+      countries, multiple = TRUE,
+      selected = c("India",
+        "South Africa", "United States")),
+    selectInput("measure", "Measure",
+                measures),
+    sliderInput("years", "Years",
+      1960, 2016, c(1960, 2016), sep = "")
+  ),
+  card(plotOutput("trend")),
+  card(tableOutput("latest"))
+)
+```
+:::
+::: {.column width="50%"}
+**Python**
+```python
+app_ui = ui.page_sidebar(
+    ui.sidebar(
+        ui.input_selectize("countries",
+            "Countries", countries,
+            multiple=True, selected=[
+              "India", "South Africa",
+              "United States"]),
+        ui.input_select("measure",
+            "Measure", measures),
+        ui.input_slider("years", "Years",
+            1960, 2016, (1960, 2016),
+            sep=""),
+    ),
+    ui.card(ui.output_plot("trend")),
+    ui.card(ui.output_table("latest")),
+    title="Health around the world",
+)
+```
+:::
+::::::
+
+## The server is short
+\scriptsize
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```r
+server <- function(input, output,
+                   session) {
+  picked <- reactive({
+    validate(need(input$countries,
+      "Choose at least one country."))
+    pick_data(gapminder,
+      input$countries, input$years)
+  })
+  output$trend <- renderPlot(
+    plot_trend(picked(),
+               input$measure))
+  output$latest <- renderTable(
+    latest_table(picked(),
+                 input$measure))
+}
+```
+:::
+::: {.column width="50%"}
+**Python**
+```python
+def server(input, output, session):
+    @reactive.calc
+    def picked():
+        req(input.countries())
+        return pick_data(gapminder,
+            input.countries(),
+            input.years())
+
+    @render.plot
+    def trend():
+        return plot_trend(picked(),
+            input.measure())
+
+    @render.table
+    def latest():
+        return latest_table(picked(),
+            input.measure())
+```
+:::
+::::::
+
+\normalsize
+It only connects inputs to your functions.
+
+## The app
+\begin{center}
+\includegraphics[height=1.95in]{shinyFigs/health_r.png}
+\end{center}
+\normalsize
+**Try it:** what happened in South Africa after 1990? Who else?
+
+## Let people take the results with them
+\small
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```r
+# UI
+downloadButton("save", "Download")
+
+# Server
+output$save <- downloadHandler(
+  filename = "health.csv",
+  content = function(file) {
+    write.csv(picked(), file,
+              row.names = FALSE)
+  })
+```
+:::
+::: {.column width="50%"}
+**Python**
+```python
+# UI
+ui.download_button("save", "Download")
+
+# Server
+@render.download_button(
+    filename="health.csv")
+def save():
+    yield picked().to_csv(index=False)
+```
+:::
+::::::
+
+\vspace{0.05in}
+\normalsize
+
+* A plot that no one can explain later is a problem. Save the **settings** too
+* Say where the data are from, and the date, on the page
+* Older versions of Shiny for Python use `@render.download`
+
+# Put Your App in a Package
+
+## An app is a good front door for a package
+\normalsize
+Monday's `healthrates` package now has an app. The app just calls the package:
+
+\scriptsize
+:::::: {.columns}
+::: {.column width="48%"}
+**R:** `inst/app/app.R`
+```r
+library(healthrates)
+
+output$rate <- renderText({
+  paste(round(region_rate(murders,
+          input$region), 1),
+        "per 100,000 people")
+})
+```
+And one function in `R/run_app.R`:
+```r
+run_app <- function() {
+  shiny::runApp(system.file("app",
+    package = "healthrates"))
+}
+```
+:::
+::: {.column width="50%"}
+**Python:** `src/healthrates/app.py`
+```python
+from healthrates import region_rate
+
+@render.text
+def rate():
+    r = region_rate(murders,
+                    input.region())
+    return f"{r:.1f} per 100,000 people"
+```
+Then, in the terminal:
+```bash
+shiny run healthrates.app
+```
+:::
+::::::
+
+\normalsize
+**Homework 5:** R apps go in `inst/`, Python apps in `app/`.
+
+## When something goes wrong
+\footnotesize
+
+| What you see | What it usually means |
+|:---------------------------------------------------|:-------------------------------------------|
+| An empty space, and no error | The IDs in the UI and the server don't match |
+| R: `type 'closure' is not subsettable` | You wrote `picked`. Write `picked()` |
+| Python: `'Calc_' object is not subscriptable` | The same: write `picked()` |
+| R: `Operation not allowed without ...` | `input$` is outside of `reactive` or `render` |
+| Python: `No current reactive context` | The same, with `input.num()` |
+| Python: `unsupported operand ... 'Value'` | You wrote `input.num`. Write `input.num()` |
+| An error at the start of the UI | A comma is missing, or there is one too many |
+
+\normalsize
+
+* Print it to the console: `print(input$num)` or `print(input.num())`
+* Does the function work **without** Shiny? Test that first
+
+# Share It
+
+## Where can your app live?
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\node[bx,text width=3.6cm,minimum height=2.3cm] at (0,0) {\textbf{Your computer}\\[2pt] People run it from\\GitHub, or from your\\package. They need\\R or Python};
+\node[bx,text width=3.6cm,minimum height=2.3cm] at (4.7,0) {\textbf{A server}\\[2pt] Posit Connect Cloud,\\or one your university\\runs. People only\\need a link};
+\node[bx,text width=3.6cm,minimum height=2.3cm] at (9.4,0) {\textbf{Their browser}\\[2pt] Shinylive: R or Python\\runs inside the web\\page. No server, and\\only a link};
+\end{tikzpicture}
+\end{center}
+\small
+
+* **Try ours from GitHub, in R:**
+
+```r
+shiny::runGitHub("2027_Spring_FDS", "wevanjohnson",
+                 subdir = "lectures/week6/shiny-apps/health-r")
+```
+
+* **Shinylive** is free on GitHub Pages, but some packages don't work, and people can see **all** of your code and data
+
+## Put it online with Posit Connect Cloud
+\normalsize
+There is a free plan. Your app comes from a **public** GitHub repository.
+
+1. List the packages that your app needs, in the app folder
+    + R: `rsconnect::writeManifest()` makes `manifest.json`
+    + Python: write a `requirements.txt`
+2. Commit and push to GitHub
+3. Sign in at <https://connect.posit.cloud>, click **Publish**, and choose your repository
+4. Send people the link
+
+\vspace{0.1in}
+**Old tutorials say `shinyapps.io`.** Posit is moving everyone from there to Connect Cloud in 2027, so start with Connect Cloud.
+
+## Before you share an app
+\large
+
+* **No patient data.** If the app can read a file, assume that people can get it. Removing names is not enough
+* **No passwords or keys** in the code
+* **Small groups can identify people.** One 90-year-old in one town is one person. Hide small counts
+* **Your data agreement** may not allow it. Ask first
+* **Check it like a paper.** People will trust what your app shows
+* **Can everyone use it?** Try it on a phone, with the keyboard only, and in colors that work for color-blind readers
+
+## Building apps with AI
+\large
+AI can write a whole app in seconds. That is useful, and risky:
+
+\normalsize
+
+* **A nice page can show wrong numbers.** Check one result by hand, outside the app
+* **Ask for functions first,** then an app that calls them. You can test functions
+* **Old code is common:** AI may mix old and new Shiny, or R and Python names
+* **Python has two styles.** We use **Core**, with a UI and a server. If AI gives you **Express**, there is no `app_ui`. Ask for Core
+
+\vspace{0.05in}
+**Do you understand it?** For each output, say which inputs it uses, and what runs again when one changes. If you can't, you are not done.
+
+# Before You Go
+
+## Your turn
+\large
+Add a checkbox to the health app that shows a point for each year:
+
+\normalsize
+
+1. Give `plot_trend` a new argument, `points`, that starts as `FALSE`
+2. Test it **without** the app
+3. Add the checkbox to the UI: `checkboxInput()` or `ui.input_checkbox()`
+4. Use it in the server
+5. Run the app, and check it both ways
+
+\vspace{0.1in}
+**Then talk it over:** when someone clicks the checkbox, does `picked()` run again? Does the table?
+
+## One answer
+\scriptsize
+:::::: {.columns}
+::: {.column width="48%"}
+**R**
+```r
+# In R/functions.R
+plot_trend <- function(data, measure,
+                       points = FALSE) {
+  # ... the same as before, but save it:
+  # p <- ggplot(...) + ...
+  if (points) p <- p + geom_point()
+  p
+}
+
+# UI
+checkboxInput("points", "Show points")
+
+# Server
+output$trend <- renderPlot(
+  plot_trend(picked(), input$measure,
+             input$points))
+```
+:::
+::: {.column width="50%"}
+**Python**
+```python
+# In functions.py
+def plot_trend(data, measure,
+               points=False):
+    marker = "." if points else None
+    # ... the same, but in the loop:
+    # ax.plot(..., marker=marker)
+
+# UI
+ui.input_checkbox("points",
+                  "Show points")
+
+# Server
+@render.plot
+def trend():
+    return plot_trend(picked(),
+        input.measure(), input.points())
+```
+:::
+::::::
+
+\normalsize
+Only the plot runs again. `picked()` and the table don't use `points`.
+
+## R and Python side by side
+\footnotesize
+
+| Step | R | Python |
+|:------------------|:-------------------------------|:-------------------------------|
+| File | `app.R` | `app.py` |
+| Page | `fluidPage()` | `ui.page_fluid()` |
+| Input | `sliderInput("num", ...)` | `ui.input_slider("num", ...)` |
+| Read it | `input$num` | `input.num()` |
+| Place for a plot | `plotOutput("hist")` | `ui.output_plot("hist")` |
+| Fill it | `output$hist <- renderPlot()` | `@render.plot`, then `def hist():` |
+| Share a result | `reactive()` | `@reactive.calc` |
+| Wait for a button | `bindEvent(input$go)` | `@reactive.event(input.go)` |
+| Check an input | `validate(need())`, `req()` | `req()` |
+| Run | `shiny::runApp()` | `shiny run --reload app.py` |
+
+## Summary
+\large
+
+* An app has a UI, which people see, and a server, which does the work
+* IDs join them. When something is empty, check the IDs
+* Shiny runs again only what used the input that changed
+* Put the work in functions that you can test. Keep the app small
+* An app is a good front door for your package
+* Before you share: no patient data, no passwords, and check the numbers
+
+## Before next time
+\large
+
+* **Homework 5, Question 2.1:** walk through the K means app, step by step. Then you have everything you need for 2.2. Due Monday, March 1
+* **Homework 4** is due Monday, February 22
+* Next class, Monday, February 15: how to make good plots
+* **Bring a plot** from a paper or the news: one that you love, or one that you hate
+
+```{r}
+#| label: software
+#| include: false
+# Software versions, listed on the Acknowledgements slide
+v <- function(p) paste(p, packageVersion(p))
+software <- c(R.version$version.string, v("shiny"), v("bslib"), v("ggplot2"))
+py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
+f <- tempfile(fileext = ".py")
+writeLines(c(
+  "import sys, platform",
+  "from importlib import metadata",
+  "print('Python', platform.python_version())",
+  "for p in sys.argv[1:]:",
+  "    try: print(p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: pass"), f)
+if (nzchar(py)) software <- c(software, system2(py, c(f, "shiny", "matplotlib", "pandas"), stdout = TRUE))
+software <- paste(software, collapse = ", ")
+```
+
+## Acknowledgements
+\tiny
+**References.** Wickham, *Mastering Shiny* (2021), <https://mastering-shiny.org>; Posit's Shiny lessons for R, <https://shiny.posit.co/r/getstarted/>, and Python, <https://shiny.posit.co/py/>. Earlier versions of this lecture were adapted from *Mastering Shiny* and Posit's tutorials. Sharing: <https://docs.posit.co/connect-cloud/> and <https://shiny.posit.co/py/get-started/shinylive.html>. All diagrams were redrawn, and all screenshots are of our own apps.
+
+\vspace{0.04in}
+**Data and other sources.** `gapminder` and `murders`: `dslabs` (Irizarry and Gill), <https://CRAN.R-project.org/package=dslabs>, from `cdslabs`, <https://github.com/wevanjohnson/cdslabs>. Gapminder data: <https://www.gapminder.org>.
+
+\vspace{0.04in}
+**The finished apps.** `lectures/week6/shiny-apps/`, and inside `healthrates-r/` and `healthrates-python/`. Each one is in both languages.
+
+\vspace{0.04in}
+**AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!
+
+\vspace{0.04in}
+**Software.** `r software`.
+
+\par

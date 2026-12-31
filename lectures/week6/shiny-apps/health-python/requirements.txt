@@ -1,0 +1,4 @@
+shiny>=1.11
+matplotlib
+pandas
+cdslabs @ https://github.com/wevanjohnson/cdslabs/archive/main.zip#subdirectory=python
