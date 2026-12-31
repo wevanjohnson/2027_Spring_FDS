@@ -38,7 +38,7 @@ None. An introductory course in statistics, biostatistics, or epidemiology (or e
 | Role | Name | Email |
 |---|---|---|
 | Course Director | W. Evan Johnson, Ph.D. | w.evan.johnson@rutgers.edu |
-| Teaching Assistant | Eric Teng | ekt26@njms.rutgers.edu |
+| Teaching Assistant | Eric Tang | ekt26@njms.rutgers.edu |
 | Teaching Assistant | Yaoan Leng | yl2800@gsbs.rutgers.edu |
 
 ### Message from the course director
@@ -59,7 +59,7 @@ Time: 12:00 pm – 1:50 pm (Eastern)
 
 ### Course delivery
 
-In-person lectures, live-streamed on Zoom for students unable to attend on campus. Lectures are recorded.
+Lectures are on Zoom, with the option to attend in person in Room B520. Lectures are recorded.
 
 ### Location & building access
 
@@ -93,7 +93,7 @@ Overall, the course is intended to enhance students’ understanding of and brea
 
 ### Course Topics/Schedule
 
-The tentative schedule is below and may be modified as needed. Homework is due by Wednesday of the week after the material is covered; exact due dates are posted on Canvas. There will also be proctored spot checks or exams. They will follow standard NJMS procedures and use NJMS resources, and details will be provided later. Thank you for your patience: this is new this year, so we are still working it out.
+The tentative schedule is below and may be modified as needed. Homework due dates are posted on Canvas. There will also be proctored spot checks or exams. They will follow standard NJMS procedures and use NJMS resources, and details will be provided later. Thank you for your patience: this is new this year, so we are still working it out.
 
 | Session | Date(s) | Topic(s) | Required Readings/ Materials | Assignments, Quizzes, and/or Exams |
 |----|----|----|----|----|
@@ -160,7 +160,7 @@ To support your success in this course, please focus on the following:
 
 ### Submission Policy
 
-Homework is submitted on Canvas. Assignments are usually posted at the beginning of each week and are due by Wednesday of the week after the material is covered. Please plan to be flexible, as due dates may shift with the material covered in class.
+Homework is submitted on Canvas. Assignments are usually posted at the beginning of each week; due dates are posted on Canvas. Please plan to be flexible, as due dates may shift with the material covered in class.
 
 ### Code of Professional Conduct
 
