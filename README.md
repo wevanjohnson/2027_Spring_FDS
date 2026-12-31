@@ -59,7 +59,7 @@ Time: 12:00 pm – 1:50 pm (Eastern)
 
 ### Course delivery
 
-In-person lectures, live-streamed on Zoom for students unable to attend on campus. Lectures are recorded.
+Lectures are on Zoom, with the option to attend in person in Room B520. Lectures are recorded.
 
 ### Location & building access
 
