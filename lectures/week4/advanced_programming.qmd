@@ -90,7 +90,8 @@ region_rate(murders, "South")
 #| eval: false
 import pandas as pd
 import numpy as np
-murders = pd.read_csv("../data/murders.csv")
+import cdslabs
+murders = cdslabs.load("murders")
 
 def region_rate(data, name):
     d = data[data["region"] == name]
@@ -1276,6 +1277,24 @@ Open the folder `lectures/week4/my-functions/`. Pick R or Python.
 * Save your checks as tests, above all for code that AI wrote
 * Make it right, then clear, then fast
 * Next lecture, Monday, February 1: Quarto and data structures
+
+## Before next time
+\large
+
+* Finish **Homework 3**, due Friday, February 5. You have everything you need
+* Next class, Monday, February 1: Quarto and data structures
+* Get the newest course data, and the packages for Monday:
+
+\normalsize
+```r
+remotes::install_github("wevanjohnson/cdslabs")
+install.packages(c("tibble", "BiocManager"))
+BiocManager::install("SummarizedExperiment")
+```
+
+```bash
+pip install scipy
+```
 
 ```{r}
 #| label: software

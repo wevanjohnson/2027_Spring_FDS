@@ -1,7 +1,7 @@
 # GSND 5345Q: Fundamentals of Data Science
 ## Spring 2027 (January 4 - February 24)
 
-Syllabus as a Word document: [FDS_2027_Spring_Syllabus.docx](FDS_2027_Spring_Syllabus.docx). Course folders: homework in [R](homework/R/) or [Python](homework/Python/) (choose one), and [Python lecture notebooks](python/).
+Syllabus as a Word document: [FDS_2027_Spring_Syllabus.docx](FDS_2027_Spring_Syllabus.docx). Course folders: [lecture slides](lectures/), homework in [R](homework/R/) or [Python](homework/Python/) (choose one), and [Python lecture notebooks](python/).
 
 Please keep a copy of this syllabus in your personal files; it may be helpful when you apply for future degrees, certifications, or transfer of credit. If you need any assistance with this, feel free to reach out.
 

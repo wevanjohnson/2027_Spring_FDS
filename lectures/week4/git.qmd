@@ -678,6 +678,21 @@ Parts 2 and 4 are in **Homework 5**. Start them now, while the TAs can help!
 * Never commit private data or passwords
 * Next lecture: Advanced R and Python programming
 
+## Before next time
+\large
+* Keep working on **Homework 3**, due Friday, February 5
+* While it is fresh, try **Homework 5, Question 1**: GitHub. It is due Monday, March 1, and uses today's lecture
+* Next class, Wednesday, January 27: advanced R and Python programming. Install the testing tools:
+
+\normalsize
+```r
+install.packages("testthat")
+```
+
+```bash
+pip install pytest
+```
+
 ```{r}
 #| label: software
 #| include: false

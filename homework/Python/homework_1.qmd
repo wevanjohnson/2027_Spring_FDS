@@ -106,12 +106,18 @@ d. `math.exp(math.log(x, 2))`
 
 ### Task 2.6 (4 pts)
 
-Load the US murders dataset.
+Load the US murders dataset. You will need our course data package, `cdslabs`. If you did not install it in class, run this line in the Terminal, with your virtual environment active:
+
+```bash
+pip install "https://github.com/wevanjohnson/cdslabs/archive/main.zip#subdirectory=python"
+```
+
+Then, in Python:
 
 ```{python}
 #| eval: false
-import pandas as pd
-murders = pd.read_csv("https://raw.githubusercontent.com/wevanjohnson/2027_Spring_FDS/main/python/data/murders.csv")
+import cdslabs
+murders = cdslabs.load("murders")
 ```
 
 Use `murders.info()` and `murders.head()` to examine the structure of the `murders` object. Which of the following best describes the variables represented in this data frame?

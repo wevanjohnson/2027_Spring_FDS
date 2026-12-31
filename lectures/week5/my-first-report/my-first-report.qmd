@@ -15,7 +15,7 @@ execute:
 
 ```{r}
 #| label: load-data
-growth <- read.csv("toothgrowth.csv")
+growth <- ToothGrowth
 ```
 
 We measured tooth length in `{r} nrow(growth)` guinea pigs.

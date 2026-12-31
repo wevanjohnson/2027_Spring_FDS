@@ -409,9 +409,9 @@ The files are in the course folder at `lectures/week3/slurm-examples`.
 * `sbatch` to submit, `squeue` to watch, `sacct` to review
 * Next lecture: Git and GitHub
 
-## Before next lecture: Git and GitHub
+## Before next time
 \large
-For Monday, January 25:
+For Monday, January 25, Git and GitHub:
 
 1. Make a free account at [https://github.com](https://github.com). Choose a short, professional name. Future employers may see it
 2. Check for Git: in your terminal, type `git --version`

@@ -36,7 +36,15 @@ execute:
 #| include: false
 # Practice on a copy, so the course folder never changes
 work <- file.path(tempdir(), "tb-project")
-file.copy("tb-project", tempdir(), recursive = TRUE)
+for (d in c("data", "scripts", "results")) dir.create(file.path(work, d), recursive = TRUE, showWarnings = FALSE)
+writeLines("TB study practice folder", file.path(work, "README.md"))
+writeLines("Output files go here", file.path(work, "results", "README.md"))
+writeLines(c("patient,age,status", "P01,34,TB", "P02,51,LTBI", "P03,45,TB", "P04,29,Control", "P05,62,TB", "P06,38,LTBI"),
+           file.path(work, "data", "patients.csv"))
+writeLines(c('x <- read.csv("data/patients.csv")', 'cat("Mean age:", round(mean(x$age), 1), "\\n")'),
+           file.path(work, "scripts", "mean_age.R"))
+writeLines(c("import pandas as pd", 'x = pd.read_csv("data/patients.csv")', 'print("Mean age:", round(x["age"].mean(), 1))'),
+           file.path(work, "scripts", "mean_age.py"))
 genomes <- system.file("extdata", "viral.fasta.gz", package = "cdslabs")
 writeLines(readLines(genomes), file.path(work, "data", "viral.fasta"))
 knitr::opts_knit$set(root.dir = work)
@@ -162,7 +170,7 @@ Here `ls` is the command, `-l` is an option (long format), and `data` is the fol
 
 ## Follow along
 \small
-We will use a small practice project, in the course folder at `lectures/week2/tb-project`:
+We will make this small practice project on your own computer:
 
 ```
 tb-project/
@@ -175,7 +183,50 @@ tb-project/
   results/
 ```
 
-Open this folder in Positron, then open a terminal. A folder is also called a **directory**, and a folder inside it is a **subdirectory**.
+A folder is also called a **directory**, and a folder inside it is a **subdirectory**.
+
+## Make the practice folder
+\small
+Open a terminal, and paste in both blocks. By the end of today, you will know what each command does.
+
+\scriptsize
+
+:::: {.columns}
+::: {.column width="47%"}
+```bash
+mkdir -p ~/tb-project/data ~/tb-project/scripts
+mkdir ~/tb-project/results
+cd ~/tb-project
+echo "TB study practice folder" > README.md
+
+cat > data/patients.csv << 'EOF'
+patient,age,status
+P01,34,TB
+P02,51,LTBI
+P03,45,TB
+P04,29,Control
+P05,62,TB
+P06,38,LTBI
+EOF
+```
+:::
+::: {.column width="51%"}
+```bash
+echo "Output files go here" > results/README.md
+
+cat > scripts/mean_age.R << 'EOF'
+x <- read.csv("data/patients.csv")
+cat("Mean age:", round(mean(x$age), 1), "\n")
+EOF
+
+cat > scripts/mean_age.py << 'EOF'
+import pandas as pd
+x = pd.read_csv("data/patients.csv")
+print("Mean age:", round(x["age"].mean(), 1))
+EOF
+```
+:::
+::::
 
 ## Where am I? pwd and ls
 \normalsize
@@ -582,7 +633,7 @@ In `tb-project`, using only the terminal:
 4. How many patients in `patients.csv` have TB, not LTBI?
 5. Ask an AI tool to explain your answer to number 4. Do you agree with it?
 
-## Next lecture: high performance computing
+## Before next time
 \normalsize
 On Wednesday, January 20, experts from OARC will teach you to use **Amarel**, the Rutgers computing cluster. Dr. Johnson will not be there. (No class Monday, January 18.)
 
@@ -636,7 +687,7 @@ software <- paste(software, collapse = ", ")
 **Tools and data.** Install WSL, <https://learn.microsoft.com/en-us/windows/wsl/install>; Claude Code quickstart, <https://code.claude.com/docs/en/quickstart>; Codex CLI, <https://learn.chatgpt.com/docs/codex/cli>; Posit Assistant, <https://positron.posit.co/assistant.html>. Virus genomes: NCBI RefSeq. `patients.csv` is made up for practice.
 
 \vspace{0.04in}
-**Python version.** Unix is the same for R and Python. The practice folder, `lectures/week2/tb-project/`, has the same script in both.
+**Python version.** Unix is the same for R and Python. The practice folder has the same script in both.
 
 \vspace{0.04in}
 **AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!

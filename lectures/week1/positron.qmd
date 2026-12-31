@@ -406,7 +406,7 @@ Then, in Python: `import cdslabs` and `cdslabs.load("murders")`
 | Consoles won't start (Windows) | Install the Visual C++ Redistributable |
 
 \vspace{0.1in}
-Still stuck? Copy the exact error message and ask a neighbor, a TA, or me.
+Still stuck? Copy the exact error message and ask a classmate, a TA, or me.
 
 ## Your turn
 \Large
@@ -418,7 +418,7 @@ Still stuck? Copy the exact error message and ask a neighbor, a TA, or me.
 
 # Before Next Time
 
-## Homework: finish your setup
+## Before next time
 \large
 * **By Wednesday, January 6:** R, Python, and Positron are working, and you have run both scripts
 * **By Wednesday, January 13** (the Unix lecture): you have a **Terminal**

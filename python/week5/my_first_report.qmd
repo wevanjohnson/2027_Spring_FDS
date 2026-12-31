@@ -16,10 +16,10 @@ jupyter: python3
 
 ```{python}
 #| label: load-data
-import pandas as pd
+import cdslabs
 import matplotlib.pyplot as plt
 
-growth = pd.read_csv("../data/toothgrowth.csv")
+growth = cdslabs.load("toothgrowth")
 ```
 
 We measured tooth length in `{python} len(growth)` guinea pigs.

@@ -55,16 +55,14 @@ These exercises will give you some introductory experience with `pandas`. Tasks 
 
 ```{python}
 #| eval: false
-import pandas as pd
-
-url = "https://raw.githubusercontent.com/wevanjohnson/2027_Spring_FDS/main/python/data/"
-co2 = pd.read_csv(url + "co2.csv")
+import cdslabs
+co2 = cdslabs.load("co2")
 co2.head()
 ```
 
 ### Task 2.1 (2 pts)
 
-Examine the dataset `co2` (`co2.csv`), monthly carbon dioxide levels. Which of the following is true:
+Examine the dataset `co2`, monthly carbon dioxide levels. Which of the following is true:
 
 a. `co2` is tidy data: it has one year for each row.
 b. `co2` is not tidy: we need at least one column with text.
@@ -75,7 +73,7 @@ d. `co2` is not tidy: to be tidy we would have to wrangle it to have three colum
 
 ### Task 2.2 (2 pts)
 
-Examine the dataset `chickweight` (`chickweight.csv`). Which of the following is true:
+Examine the dataset `chickweight`. Which of the following is true:
 
 a. `chickweight` is not tidy: each chick has more than one row.
 b. `chickweight` is tidy: each observation (a weight) is represented by one row. The chick from which this measurement came is one of the variables.
@@ -86,7 +84,7 @@ d. `chickweight` is tidy: it is stored in a data frame.
 
 ### Task 2.3 (2 pts)
 
-Examine the dataset `bod` (`bod.csv`). Which of the following is true:
+Examine the dataset `bod`. Which of the following is true:
 
 a. `bod` is not tidy: it only has six rows.
 b. `bod` is not tidy: the first column is just an index.
@@ -99,11 +97,11 @@ d. `bod` is tidy: all small datasets are tidy by definition.
 
 Which of the following datasets are tidy (you can pick more than one):
 
-a. `eustockmarkets.csv` (closing prices of four European stock indices)
-b. `dnase.csv` (a lab assay)
-c. `formaldehyde.csv` (a chemistry experiment)
-d. `orange.csv` (growth of orange trees)
-e. `ucbadmissions.csv` (counts of applicants to graduate school at Berkeley)
+a. `eustockmarkets` (closing prices of four European stock indices)
+b. `dnase` (a lab assay)
+c. `formaldehyde` (a chemistry experiment)
+d. `orange` (growth of orange trees)
+e. `ucbadmissions` (counts of applicants to graduate school at Berkeley)
 
 *Your answer here.*
 
@@ -114,7 +112,7 @@ Load `pandas` and the murders dataset.
 ```{python}
 #| eval: false
 import pandas as pd
-murders = pd.read_csv(url + "murders.csv")
+murders = cdslabs.load("murders")
 ```
 
 You can add columns using the `assign` method. Inside it, name the new column, and use `lambda d:` to refer to the data frame:
@@ -274,11 +272,11 @@ my_states = (murders
 # TODO: write your code here
 ```
 
-For Tasks 2.14-2.20, we will be using the data from the survey collected by the United States National Center for Health Statistics (NCHS). This center has conducted a series of health and nutrition surveys since the 1960's. Starting in 1999, about 5,000 individuals of all ages have been interviewed every year and they complete the health examination component of the survey. Part of the data is made available via the **NHANES** package in R. We saved the columns you need as a CSV file:
+For Tasks 2.14-2.20, we will be using the data from the survey collected by the United States National Center for Health Statistics (NCHS). This center has conducted a series of health and nutrition surveys since the 1960's. Starting in 1999, about 5,000 individuals of all ages have been interviewed every year and they complete the health examination component of the survey. Part of the data is made available via the **NHANES** package in R. The columns you need are in `cdslabs`:
 
 ```{python}
 #| eval: false
-nhanes = pd.read_csv(url + "nhanes.csv")
+nhanes = cdslabs.load("nhanes")
 nhanes.info()
 ```
 
@@ -287,8 +285,7 @@ The NHANES data has many missing values. In Python, `pandas` skips missing value
 ```{python}
 #| eval: false
 import numpy as np
-na_example = pd.read_csv(url + "na_example.csv")
-values = na_example.iloc[:, 0]
+values = cdslabs.load("na_example")
 
 values.mean()                 # pandas skips missing values
 np.mean(values.to_numpy())    # numpy returns nan

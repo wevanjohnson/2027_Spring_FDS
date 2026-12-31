@@ -124,7 +124,8 @@ class(murders$region)
 ```{python}
 #| label: py-2
 #| eval: false
-murders = pd.read_csv("../data/murders.csv")
+import cdslabs
+murders = cdslabs.load("murders")
 murders.shape   #> (51, 5)
 list(murders.columns)
 #> ['state', 'abb', 'region',
@@ -188,8 +189,9 @@ mean(visits$weight, na.rm = TRUE)
 ```{python}
 #| label: py-3
 #| eval: false
-visits = pd.read_csv(
-    "../data/clinic_visits.csv")
+f = cdslabs.file_path(
+    "clinic_visits.csv")
+visits = pd.read_csv(f)
 print(visits)
 #>    id sex       visit  weight    result
 #> 0   1   F  2027-01-04    61.2  positive
@@ -228,8 +230,7 @@ round(mean(visits$weight, na.rm = TRUE), 1)
 ```{python}
 #| label: py-4
 #| eval: false
-visits = pd.read_csv(
-    "../data/clinic_visits.csv",
+visits = pd.read_csv(f,
     dtype={"id": str},
     na_values=["-99", "not done"])
 print(visits)
@@ -651,8 +652,8 @@ round(fit$p.value, 2)
 #| label: py-13
 #| eval: false
 from scipy import stats
-samples = pd.read_csv(
-    "../data/tb_microbiome_samples.csv")
+samples = cdslabs.load(
+    "tb_microbiome_samples")
 people = samples[["patient", "disease",
     "age"]].drop_duplicates()
 tb = people["disease"] == "TB"
@@ -665,7 +666,7 @@ round(float(fit.pvalue), 2)   #> 0.79
 
 \normalsize
 
-Take the number out by name, and your report updates itself. Why `unique`? Each person gave 2 or 3 samples.
+Take the number out by name. Why `unique`? People gave 2 or 3 samples.
 
 # Matrices
 
@@ -736,9 +737,8 @@ range(total)
 ```{python}
 #| label: py-15
 #| eval: false
-counts = pd.read_csv(
-    "../data/tb_microbiome_counts.csv",
-    index_col=0)
+counts = cdslabs.load(
+    "tb_microbiome_counts")
 counts.shape   #> (247, 30)
 
 total = counts.sum()
@@ -1147,7 +1147,7 @@ pip install pandas openpyxl
 #| include: false
 # Software versions, listed on the Acknowledgements slide
 s <- sessionInfo()
-pk <- s$otherPkgs[c("cdslabs", "tibble", "SummarizedExperiment")]
+pk <- Filter(Negate(is.null), s$otherPkgs[c("cdslabs", "tibble", "SummarizedExperiment")])
 software <- c(s$R.version$version.string, vapply(pk, function(p) paste(p$Package, p$Version), ""))
 py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
 f <- tempfile(fileext = ".py")

@@ -152,11 +152,8 @@ The `airquality` dataset has daily air measurements from New York in 1973, with 
 
 ```{python}
 #| eval: false
-import pandas as pd
-
-airquality = pd.read_csv(
-    "https://raw.githubusercontent.com/wevanjohnson/2027_Spring_FDS/main/python/data/"
-    "airquality.csv")
+import cdslabs
+airquality = cdslabs.load("airquality")
 ```
 
 Write a function `summarize_column` that takes a column and returns its mean, its standard deviation, and its number of missing values, ignoring missing values in the first two. Use the `apply` method to run it on every column of `airquality`. Which column has the most missing values? Hint: have your function return a `pd.Series`.

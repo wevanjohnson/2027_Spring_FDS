@@ -28,10 +28,14 @@ pip install -r python/requirements.txt
 macOS doesn't include a bare `pip` command, and Homebrew Python blocks system-wide installs; the venv handles both. If `python3` isn't found, install it with `xcode-select --install` or `brew install python`.
 
 ## Data
-`data/` holds CSV exports of the datasets used in lecture, so R and Python use identical data. In R, the same datasets are in our package, [cdslabs](https://github.com/wevanjohnson/cdslabs), where each help page gives the source. You can also install `cdslabs` for Python and load data by name; see its [Python page](https://github.com/wevanjohnson/cdslabs/tree/main/python).
+The datasets are in our own package, [cdslabs](https://github.com/wevanjohnson/cdslabs), which works in both R and Python, so both languages use identical data. The requirements file installs it. Load data by name:
 
-Homework 3 and 4 also use datasets that come with R: `airquality`, `co2` (one row per year), `chickweight`, `bod`, `eustockmarkets`, `dnase`, `formaldehyde`, `orange`, and `ucbadmissions` (one column per department). Each has a help page in R with its source, for example `?airquality`. `nhanes.csv` has six columns from the [NHANES](https://CRAN.R-project.org/package=NHANES) R package; the survey data are from the US National Center for Health Statistics.
+```python
+import cdslabs
+murders = cdslabs.load("murders")
+cdslabs.datasets()          # list everything
+```
 
-`tb_microbiome_counts.csv` and `tb_microbiome_samples.csv` are the airway microbiome data from `cdslabs` (Botero et al. 2014, *Microbiome* 2:29). `clinic_visits.csv` is a small made-up file with common data entry problems, also in `cdslabs`. `gapminder.csv` and `fertility-two-countries-example.csv` are from [Gapminder](https://www.gapminder.org), as prepared for `dslabs`.
+The [cdslabs page](https://github.com/wevanjohnson/cdslabs/tree/main/python) gives the sources.
 
 Note: Python and R use different random number generators, so some numbers will differ slightly from the R slides.

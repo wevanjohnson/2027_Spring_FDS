@@ -11,3 +11,4 @@ plotnine
 jupyterlab
 ipykernel
 shiny
+cdslabs @ https://github.com/wevanjohnson/cdslabs/archive/main.zip#subdirectory=python

@@ -1,3 +1,2 @@
-import pandas as pd
-x = pd.read_csv("patients.csv")
-print("Mean age:", round(x["age"].mean(), 1))
+age = [34, 51, 45, 29, 62, 38]
+print("Mean age:", round(sum(age) / len(age), 1))

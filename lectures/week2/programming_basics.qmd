@@ -79,8 +79,8 @@ round(murders$rate[1:3], 2)
 #| eval: false
 import pandas as pd
 import numpy as np
-murders = pd.read_csv(
-    "../data/murders.csv")
+import cdslabs
+murders = cdslabs.load("murders")
 murders["rate"] = (murders["total"] /
     murders["population"] * 100000)
 print(list(murders["rate"][:3].round(2)))
@@ -91,7 +91,7 @@ print(list(murders["rate"][:3].round(2)))
 
 \normalsize
 
-**Quick check, with a neighbor:** which row is the state with the *lowest* rate? What function finds it?
+**Quick check:** which row is the state with the *lowest* rate? What function finds it?
 
 # Asking yes-or-no questions
 
@@ -469,8 +469,7 @@ sum(is.na(no_nas))
 ```{python}
 #| label: py-11
 #| eval: false
-x = pd.read_csv(
-    "../data/na_example.csv")["x"]
+x = cdslabs.load("na_example")
 int(x.isna().sum())        #> 145
 no_nas = x.fillna(0)
 int(no_nas.isna().sum())   #> 0

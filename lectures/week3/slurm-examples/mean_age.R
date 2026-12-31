@@ -1,2 +1,2 @@
-x <- read.csv("patients.csv")
-cat("Mean age:", round(mean(x$age), 1), "\n")
+age <- c(34, 51, 45, 29, 62, 38)
+cat("Mean age:", round(mean(age), 1), "\n")

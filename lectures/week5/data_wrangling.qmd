@@ -103,9 +103,10 @@ wide[, 1:5]
 #| eval: false
 import pandas as pd
 import numpy as np
+import cdslabs
 
-wide = pd.read_csv("../data/"
-  "fertility-two-countries-example.csv")
+wide = pd.read_csv(cdslabs.file_path(
+  "fertility-two-countries-example.csv"))
 print(wide.iloc[:, :5])
 #>        country  1960  1961  1962  1963
 #> 0      Germany  2.41  2.44  2.47  2.49
@@ -142,8 +143,8 @@ gap |>
 ```{python}
 #| label: py-2
 #| eval: false
-gap = pd.read_csv(
-  "../data/gapminder.csv")
+gap = cdslabs.load("gapminder")
+
 print(gap
   .query("country == 'Germany' and "
          "year <= 1963")
@@ -1132,10 +1133,9 @@ dim(long_tb)
 ```{python}
 #| label: py-22
 #| eval: false
-counts = pd.read_csv(
-  "../data/tb_microbiome_counts.csv")
-counts.columns = ["microbe",
-                  *counts.columns[1:]]
+counts = (cdslabs
+  .load("tb_microbiome_counts")
+  .reset_index(names="microbe"))
 
 long_tb = counts.melt(
     id_vars="microbe", var_name="run",
@@ -1178,8 +1178,8 @@ sum(is.na(tb$disease))
 ```{python}
 #| label: py-23
 #| eval: false
-samples = pd.read_csv(
-  "../data/tb_microbiome_samples.csv")
+samples = cdslabs.load(
+  "tb_microbiome_samples")
 
 tb = long_tb.merge(samples, on="run",
     how="left", validate="m:1")

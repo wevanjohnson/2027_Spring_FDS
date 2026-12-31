@@ -730,6 +730,13 @@ A made-up example, not the real screens: a detector catches 90% of fake papers a
 * A flag is a question, not a verdict. Share code, label simulated data, keep raw data
 * Next lecture: Data Science Ethics
 
+## Before next time
+\large
+* **Homework 4** is due tonight, Monday, February 22
+* **Homework 5** (GitHub, packages, and Shiny) is due Monday, March 1
+* Next class, Wednesday, February 24, is our **last class**: data science ethics
+* Look over **Homework 6** before Wednesday. It is about ethics, and it is due Friday, March 5
+
 ```{r}
 #| label: software
 #| include: false

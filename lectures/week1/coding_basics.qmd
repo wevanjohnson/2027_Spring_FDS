@@ -721,9 +721,8 @@ head(murders, 3)
 ```{python}
 #| label: py-16
 #| eval: false
-import pandas as pd
-murders = pd.read_csv(
-    "../data/murders.csv")
+import cdslabs
+murders = cdslabs.load("murders")
 murders.head(3)
 ```
 :::
@@ -741,7 +740,7 @@ remotes::install_github("wevanjohnson/cdslabs")
 ```
 
 \small
-Python reads the same data from the course folder, `python/data`.
+`cdslabs` has the same datasets for Python. You installed it on January 4.
 
 ## Look before you analyze
 \footnotesize

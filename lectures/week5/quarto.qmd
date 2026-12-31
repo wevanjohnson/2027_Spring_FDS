@@ -657,22 +657,6 @@ Before you submit, render it one last time and look at the result.
 5. *R for Data Science*, Quarto chapter: <https://r4ds.hadley.nz/quarto>
 6. [LaTeX command guide](https://www.bu.edu/math/files/2013/08/LongTeX1.pdf) for equations (PDF, Boston University)
 
-## Install these before next time
-**R**
-
-```{r}
-#| eval: false
-install.packages("tidyverse")
-install.packages(c("devtools", "styler", "testthat"))
-install.packages("shiny")
-```
-
-**Python**, in the Positron Terminal with your virtual environment active:
-
-```bash
-pip install pandas matplotlib seaborn shiny
-```
-
 ```{r}
 #| label: software
 #| include: false
