@@ -7,7 +7,7 @@ author: |
   | Director, Center for Data Science
   | Associate Director, Center for Biomedical Informatics and Health AI
   | Rutgers University -- New Jersey Medical School
-date: "January 6, 2027"
+date: "February 22, 2027"
 header-includes:
   - \usepackage{amsmath}
   - \usepackage{xcolor}
@@ -333,7 +333,7 @@ Many hydroxychloroquine trials were launched, and many stopped early. Large rand
 - **Docker / Apptainer (Singularity):** package the whole software environment, so code runs the same anywhere
 
 \large
-We will use the first four in this course!
+We used the first four in this course!
 
 ## Record your software versions
 \small
@@ -523,42 +523,13 @@ Learn more: [Nextflow documentation](https://www.nextflow.io/docs/latest/index.h
 ![](openFigs/openreporting.png){height="64%"}
 
 
-# Get Ready for Next Week
-
-## Before Monday: install your tools
-\large
-1. **R:** [https://cran.r-project.org](https://cran.r-project.org)
-2. **Python 3:** [https://www.python.org/downloads](https://www.python.org/downloads)
-3. **Positron:** [https://positron.posit.co](https://positron.posit.co)
-4. A free **GitHub** account: [https://github.com](https://github.com)
-
-You will also need a **Terminal** for the Unix lecture on Wednesday, January 13:
-
-- **Mac:** it's already there. Open the **Terminal** app, or the Terminal tab in Positron
-- **Windows:** see the next slide
-
-## Windows users: install WSL
-\normalsize
-**WSL** (Windows Subsystem for Linux) gives you a full Unix shell on Windows, so you can run the same commands we use in class.
-
-- Open **PowerShell as Administrator** and run:
-
-```powershell
-wsl --install
-```
-
-- This installs Ubuntu by default. **Restart** your computer when it finishes
-- On first launch, create a UNIX username and password
-- To open it later: choose *Ubuntu* from the Start Menu, or type `wsl` in PowerShell
-- Requires Windows 10 (version 2004 or later) or Windows 11
-
 ## Summary
 \large
 * Reproducible = same data, same answer; replicable = new data, same conclusion
 * Testing many things and reporting one creates false discoveries
 * Unreliable results have real costs, including for patients
 * Share data, code, and methods, and record your software versions
-* Next lecture: Introduction to Positron, R, and Python
+* Next lecture: Data Science Ethics
 
 ## References
 \footnotesize
@@ -574,7 +545,7 @@ wsl --install
 \Large
 All code from this lecture, in Python:
 
-`python/week1/open_science.ipynb`
+`python/week8/open_science.ipynb`
 
 ## Session Info
 \tiny
