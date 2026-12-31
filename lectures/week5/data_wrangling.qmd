@@ -1,0 +1,1566 @@
+---
+title: "Data Wrangling in R and Python"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: "W. Evan Johnson, Ph.D."
+date: "February 3, 2027"
+date-format: "MMMM D, YYYY"
+format:
+  beamer:
+    aspectratio: 169
+    slide-level: 2
+    pdf-engine: pdflatex
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{xcolor}
+        \setbeamercolor{frametitle}{fg=black}
+        \usepackage{graphicx}
+        \usebackgroundtemplate{\includegraphics[width=\paperwidth]{wranglingFigs/RH_template_Page_2.png}}
+        \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+        \setbeamerfont{frametitle}{size=\huge}
+        \usepackage{tikz}
+        \usetikzlibrary{arrows.meta}
+        \AtBeginDocument{\author{W. Evan Johnson, Ph.D.\\
+          Professor, Division of Infectious Disease\\
+          Director, Center for Data Science\\
+          Associate Director, Center for Biomedical Informatics and Health AI\\
+          Rutgers University -- New Jersey Medical School}}
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+options(width = 44, pillar.advice = FALSE, pillar.min_title_chars = 5)
+```
+
+## Learning objectives
+\large
+By the end of this lecture you should be able to:
+
+* Say whether a table is tidy, and make it tidy if it is not
+* Pick rows and columns, add columns, and sort, in R or in pandas
+* Connect the steps with a pipe (R) or a chain of methods (pandas)
+* Summarize data by group, and handle missing values on purpose
+* Reshape a table between wide and long
+* Join two tables, and check that the join did what you wanted
+
+## Why this lecture?
+\large
+- Most of an analysis is **wrangling**: getting from the file you were given to the table you need
+- Six verbs, reshaping, and joining cover most of it
+- Code is better than clicking in a spreadsheet: you can read it, fix it, and run it again next month
+- Plots and models both start from a tidy table
+
+\vspace{0.1in}
+We teach the **tidyverse** (R) and **pandas** (Python) side by side. Learn one, and you will be able to read the other.
+
+# Tidy Data
+
+## What is tidy data?
+\large
+In a **tidy** table:
+
+1. Each **row** is one observation
+2. Each **column** is one variable
+3. Each **cell** is one value
+
+\vspace{0.1in}
+Ask: *"What is one row?"* If you can answer in a few words, such as "one country in one year", you are off to a good start.
+
+\vspace{0.1in}
+\normalsize
+Tidy is about the question you are asking. The same data can need a different shape for a different question.
+
+## Is this tidy? Children per woman
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-1
+library(tidyverse)
+library(cdslabs)
+f <- system.file("extdata",
+  "fertility-two-countries-example.csv",
+  package = "cdslabs")
+wide <- read_csv(f)
+wide[, 1:5]
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-1
+#| eval: false
+import pandas as pd
+import numpy as np
+
+wide = pd.read_csv("../data/"
+  "fertility-two-countries-example.csv")
+print(wide.iloc[:, :5])
+#>        country  1960  1961  1962  1963
+#> 0      Germany  2.41  2.44  2.47  2.49
+#> 1  South Korea  6.16  5.99  5.79  5.57
+```
+:::
+::::
+
+\normalsize
+
+\normalsize
+**No.** The year is a variable, but it is hiding in the column names.
+
+## The same data, tidy
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-2
+gap <- as_tibble(gapminder)
+
+gap |>
+  filter(country == "Germany",
+         year <= 1963) |>
+  select(country, year, fertility)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-2
+#| eval: false
+gap = pd.read_csv(
+  "../data/gapminder.csv")
+print(gap
+  .query("country == 'Germany' and "
+         "year <= 1963")
+  [["country", "year", "fertility"]]
+  .to_string(index=False))
+#> country  year  fertility
+#> Germany  1960       2.41
+#> Germany  1961       2.44
+#> Germany  1962       2.47
+#> Germany  1963       2.49
+```
+:::
+::::
+
+\normalsize
+
+\normalsize
+Now one row is **one country in one year**. Plots need this shape.
+
+# One Verb at a Time
+
+## The six verbs
+\normalsize
+| I want to... | tidyverse | pandas |
+|:----------------------------|:---------------------|:--------------------------|
+| Keep some **rows** | `filter()` | `.query()` or `d[...]` |
+| Keep some **columns** | `select()` | `d[["a", "b"]]` |
+| **Add** or change a column | `mutate()` | `.assign()` |
+| **Sort** the rows | `arrange()` | `.sort_values()` |
+| Work **by group** | `group_by()` | `.groupby()` |
+| Boil down to a **summary** | `summarize()` | `.agg()` |
+
+\vspace{0.1in}
+
+* Every verb takes a table and gives back a **new table**. Your original does not change
+* To keep the result, give it a name with `<-` or `=`
+
+## Meet the data
+\large
+`gapminder`: health and income for 185 countries, each year from 1960 to 2016.
+
+| Column | What it means |
+|:-------------------|:------------------------------------------------|
+| `infant_mortality` | Deaths before age 1, for every 1,000 births |
+| `life_expectancy` | In years |
+| `fertility` | Average number of children per woman |
+| `population` | Number of people |
+| `gdp` | Total income of the country, in dollars. Missing after 2011 |
+| `continent`, `region` | Where it is |
+
+## A first look
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-3
+dim(gap)
+gap |>
+  select(country, year,
+         infant_mortality, fertility) |>
+  head(3)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-3
+#| eval: false
+gap.shape
+#> (10545, 9)
+list(gap.columns)
+#> ['country', 'year', 'infant_mortality',
+#>  'life_expectancy', 'fertility',
+#>  'population', 'gdp', 'continent',
+#>  'region']
+```
+:::
+::::
+
+\normalsize
+
+\normalsize
+**Always do this first.** What are the columns? What is one row?
+
+## filter: keep some rows
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-4
+gap |>
+  filter(year == 2010,
+         fertility > 6.3) |>
+  select(country, fertility)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-4
+#| eval: false
+print(gap
+  .query("year == 2010 and "
+         "fertility > 6.3")
+  [["country", "fertility"]])
+#>      country  fertility
+#> 9282    Chad       6.60
+#> 9356    Mali       6.84
+#> 9373   Niger       7.58
+```
+:::
+::::
+
+\normalsize
+
+
+## More ways to filter
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-5
+gap |>
+  filter(country %in% c("Peru", "Chile"),
+         year == 2015) |>
+  select(country, life_expectancy)
+
+gap |>
+  filter(is.na(gdp)) |>
+  nrow()
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-5
+#| eval: false
+print(gap[
+    gap["country"].isin(["Peru", "Chile"])
+    & (gap["year"] == 2015)]
+    [["country", "life_expectancy"]])
+#>       country  life_expectancy
+#> 10208   Chile             79.4
+#> 10306    Peru             79.5
+len(gap[gap["gdp"].isna()])
+#> 2972
+```
+:::
+::::
+
+\normalsize
+
+
+## Filter tips
+\large
+
+* A comma in `filter` means **and**. You can also write `&`. For **or**, use `|`
+* To compare, use two equal signs: `year == 2010`. For "not equal," use `!=`
+* `%in%` and `.isin()` check against a list. Do **not** use `== c("Peru", "Chile")` in R. It can skip rows that you wanted
+* Find missing values with `is.na()` or `.isna()`, never with `== NA`
+* `filter` drops the rows where the answer is `NA`
+* In pandas `.query()`, the question is text. Put `@` before one of your own objects: `"year == @y"`
+
+## select: keep some columns
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-6
+gap |>
+  select(country, year,
+         starts_with("inf")) |>
+  head(2)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-6
+#| eval: false
+print(gap[["country", "year",
+           "infant_mortality"]].head(2))
+#>    country  year  infant_mortality
+#> 0  Albania  1960             115.4
+#> 1  Algeria  1960             148.2
+```
+:::
+::::
+
+\normalsize
+
+\large
+
+* List the columns you want, in the order you want them
+* `starts_with()`, `ends_with()`, and `contains()` help with wide tables
+
+## select: drop and rename
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-7
+gap |>
+  select(-region, -gdp,
+         pop = population) |>
+  names()
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-7
+#| eval: false
+list(gap.drop(columns=["region", "gdp"])
+   .rename(columns={"population": "pop"}))
+#> ['country', 'year', 'infant_mortality',
+#>  'life_expectancy', 'fertility', 'pop',
+#>  'continent']
+```
+:::
+::::
+
+\normalsize
+
+\normalsize
+
+* A minus sign drops a column in R. In pandas, use `.drop(columns=)`
+* Renaming: **new = old** in R, but **old: new** in pandas
+* To rename and keep everything else in R, use `rename(pop = population)`
+
+## mutate: add a column
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-8
+gap10 <- gap |>
+  filter(year == 2010) |>
+  mutate(gdp_day =
+           gdp / population / 365)
+
+gap10 |>
+  select(country, gdp_day) |>
+  head(3)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-8
+#| eval: false
+gap10 = (gap
+  .query("year == 2010")
+  .assign(gdp_day=lambda d:
+      d["gdp"] / d["population"] / 365))
+
+print(gap10[["country", "gdp_day"]]
+      .head(3).round(1))
+#>       country  gdp_day
+#> 9250  Albania      5.8
+#> 9251  Algeria      6.0
+#> 9252   Angola      3.4
+```
+:::
+::::
+
+\normalsize
+
+\normalsize
+This is income per person, per day, in dollars.
+
+## Make categories with mutate
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-9
+gap10 <- gap10 |>
+  mutate(income = case_when(
+    is.na(gdp_day) ~ "unknown",
+    gdp_day < 2    ~ "low",
+    gdp_day < 32   ~ "middle",
+    TRUE           ~ "high"))
+
+count(gap10, income)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-9
+#| eval: false
+gap10["income"] = np.select(
+    [gap10["gdp_day"].isna(),
+     gap10["gdp_day"] < 2,
+     gap10["gdp_day"] < 32],
+    ["unknown", "low", "middle"],
+    default="high")
+
+gap10["income"].value_counts().to_dict()
+#> {'middle': 95, 'low': 46, 'high': 35,
+#>  'unknown': 9}
+```
+:::
+::::
+
+\normalsize
+
+
+## Mutate tips
+\large
+
+* In R, use the column names directly, with no `$` and no quotes
+* In pandas, `lambda d:` means "take the table as it is **at this step**"
+* `case_when` uses the first rule that is true, so the order matters
+* **Handle missing values first.** Without the first rule, unknown incomes would be called "high"
+* Only two choices? Use `if_else()` in R, or `np.where()` in Python
+* For a rank where the largest is 1, use `rank(-x)` in R, or `x.rank(ascending=False)` in pandas
+
+## The pipe: read it as "then"
+\large
+Without a pipe, you read from the inside out:
+
+\normalsize
+```{.r}
+head(select(filter(gap, year == 2010), country, gdp), 3)
+```
+
+\large
+With a pipe, you read from top to bottom: take `gap`, **then** filter, **then** select, **then** show 3 rows.
+
+\normalsize
+
+* `x |> f(y)` is the same as `f(x, y)`. The left side becomes the **first argument**
+* `%>%` is the older tidyverse pipe. For almost everything, they do the same job. You will see it in the homework
+* In pandas, each `.method()` returns a new table, so you can chain them. Put the whole chain in **parentheses**, one step per line
+* In Positron: **Cmd+Shift+M** (Mac) or **Ctrl+Shift+M** types a pipe
+
+## arrange: sort the rows
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-10
+gap10 |>
+  arrange(desc(life_expectancy)) |>
+  select(country, life_expectancy) |>
+  head(3)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-10
+#| eval: false
+cols = ["country", "life_expectancy"]
+print(gap10
+  .sort_values("life_expectancy",
+               ascending=False)
+  [cols].head(3))
+#>                country  life_expectancy
+#> 9323  Hong Kong, China            82.84
+#> 9325           Iceland            82.80
+#> 9334             Japan            82.70
+```
+:::
+::::
+
+\normalsize
+
+\normalsize
+
+* Break ties with a second column: `arrange(continent, desc(gdp))`
+* Top rows in one step: `slice_max(x, n = 3)` or `.nlargest(3, "x")`
+* Bottom rows: `slice_min()` or `.nsmallest()`
+
+## pull: take one column out
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-11
+gap10 |>
+  filter(continent == "Oceania") |>
+  pull(life_expectancy) |>
+  mean() |>
+  round(1)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-11
+#| eval: false
+round(float(gap10
+  .query("continent == 'Oceania'")
+  ["life_expectancy"]
+  .mean()), 1)
+#> 69.9
+```
+:::
+::::
+
+\normalsize
+
+\large
+
+* `select` gives you a **table** with one column
+* `pull` gives you the **vector** inside it, which is what `mean` needs
+
+\normalsize
+You can also do this with a dot, which stands for the whole table. It needs the `%>%` pipe:
+
+```{.r}
+gap10 %>% .$life_expectancy %>% mean()
+```
+
+# Summaries
+
+## summarize: many rows to one
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-12
+gap10 |>
+  summarize(
+    countries = n(),
+    avg = mean(infant_mortality),
+    avg_ok = mean(infant_mortality,
+                  na.rm = TRUE))
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-12
+#| eval: false
+im = gap10["infant_mortality"]
+len(im)
+#> 185
+round(float(im.mean(skipna=False)), 1)
+#> nan
+round(float(im.mean()), 1)
+#> 27.8
+int(im.isna().sum())
+#> 7
+```
+:::
+::::
+
+\normalsize
+
+\normalsize
+
+* One missing value makes the whole average `NA` in R. That is a **warning**
+* pandas skips missing values without telling you
+* Either way, **count them, report them**, and ask why
+
+## group_by: one answer for each group
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-13
+gap10 |>
+  group_by(continent) |>
+  summarize(
+    n = n(),
+    infant = median(infant_mortality,
+                    na.rm = TRUE))
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-13
+#| eval: false
+print(gap10
+  .groupby("continent")
+  .agg(n=("country", "size"),
+       infant=("infant_mortality",
+               "median")))
+#>             n  infant
+#> continent            
+#> Africa     51    55.8
+#> Americas   36    15.9
+#> Asia       47    16.4
+#> Europe     39     4.1
+#> Oceania    12    22.1
+```
+:::
+::::
+
+\normalsize
+
+\normalsize
+This is **split, apply, combine**, in one short chain.
+
+## Group by two things
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-14
+change <- gap |>
+  filter(year %in% c(1960, 2010),
+   continent %in% c("Asia", "Europe")) |>
+  group_by(continent, year) |>
+  summarize(life = mean(life_expectancy),
+            .groups = "drop")
+change
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-14
+#| eval: false
+change = (gap
+  .query("year in [1960, 2010] and "
+      "continent in ['Asia', 'Europe']")
+  .groupby(["continent", "year"],
+           as_index=False)
+  .agg(life=("life_expectancy", "mean")))
+print(change.round(1))
+#>   continent  year  life
+#> 0      Asia  1960  53.1
+#> 1      Asia  2010  73.7
+#> 2    Europe  1960  68.7
+#> 3    Europe  2010  77.7
+```
+:::
+::::
+
+\normalsize
+
+
+## Grouping tips
+\large
+
+* **Always include `n`.** A median from 3 countries is not as solid as one from 50
+* With two grouping columns, you get one row for each combination
+* `.groups = "drop"` (R) and `as_index=False` (pandas) give you back a plain table. Without them, the grouping can stay on and surprise you later
+* In pandas `.agg()`, read each line as: new column = (old column, what to do)
+* **Careful:** our averages count every country the same, large or small
+
+## Group, but keep every row
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-15
+gap10 |>
+  group_by(continent) |>
+  mutate(share = population /
+           sum(population)) |>
+  ungroup() |>
+  slice_max(share, n = 2) |>
+  select(country, continent, share)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-15
+#| eval: false
+print(gap10
+  .assign(share=lambda d:
+    d["population"] /
+    d.groupby("continent")["population"]
+     .transform("sum"))
+  .nlargest(2, "share")
+  [["country", "continent", "share"]]
+  .round(2))
+#>         country continent  share
+#> 9257  Australia   Oceania   0.62
+#> 9284      China      Asia   0.33
+```
+:::
+::::
+
+\normalsize
+
+\normalsize
+What share of its continent does each country have? `summarize` gives
+one row per group. `mutate` keeps **every** row.
+
+# Change the Shape
+
+## Wide to long
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-16
+long <- wide |>
+  pivot_longer(
+    cols = -country,
+    names_to = "year",
+    values_to = "fertility") |>
+  mutate(year = as.integer(year))
+
+head(long, 3)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-16
+#| eval: false
+long = (wide
+  .melt(id_vars="country",
+        var_name="year",
+        value_name="fertility")
+  .astype({"year": int})
+  .sort_values(["country", "year"],
+               ignore_index=True))
+print(long.head(3))
+#>    country  year  fertility
+#> 0  Germany  1960       2.41
+#> 1  Germany  1961       2.44
+#> 2  Germany  1962       2.47
+```
+:::
+::::
+
+\normalsize
+
+
+## Wide to long: what happened?
+\begin{center}
+\begin{tikzpicture}[c/.style={draw=black!50,minimum width=1.7cm,minimum height=0.55cm,font=\small,inner sep=1pt},h/.style={c,fill=black!12,font=\small\bfseries}]
+\node[h] at (0,0) {country}; \node[h,fill=orange!30] at (1.7,0) {1960}; \node[h,fill=orange!30] at (3.4,0) {1961};
+\node[c] at (0,-0.55) {Germany}; \node[c,fill=blue!15] at (1.7,-0.55) {2.41}; \node[c,fill=blue!15] at (3.4,-0.55) {2.44};
+\draw[-{Latex[length=3mm]},line width=1.5pt] (4.7,-0.4) -- (5.9,-0.4);
+\node[h] at (7.2,0) {country}; \node[h] at (8.9,0) {year}; \node[h] at (10.6,0) {fertility};
+\node[c] at (7.2,-0.55) {Germany}; \node[c,fill=orange!30] at (8.9,-0.55) {1960}; \node[c,fill=blue!15] at (10.6,-0.55) {2.41};
+\node[c] at (7.2,-1.1) {Germany}; \node[c,fill=orange!30] at (8.9,-1.1) {1961}; \node[c,fill=blue!15] at (10.6,-1.1) {2.44};
+\end{tikzpicture}
+\end{center}
+
+\large
+
+* The old column **names** become values in `year`
+* The old **cells** go into `fertility`
+* Names are always text, so turn the year back into a number
+* Check the size: 2 countries x 56 years = 112 rows
+
+## Long to wide
+\normalsize
+Wide tables are good for people, and for comparing two columns:
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-17
+change |>
+  pivot_wider(
+    names_from = year,
+    values_from = life) |>
+  mutate(gain = `2010` - `1960`)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-17
+#| eval: false
+w = (change
+  .pivot(index="continent",
+         columns="year",
+         values="life")
+  .assign(gain=lambda d:
+          d[2010] - d[1960]))
+print(w.round(1))
+#> year       1960  2010  gain
+#> continent                  
+#> Asia       53.1  73.7  20.6
+#> Europe     68.7  77.7   9.1
+```
+:::
+::::
+
+\normalsize
+
+\large
+
+* **Long** for analysis and plots. **Wide** for a table in your paper
+* A column name that starts with a number needs backticks in R
+
+# Join Two Tables
+
+## Facts often live in two places
+\normalsize
+Lab results in one file, patients in another. A **join** lines them up by a **key**, a column that both share.
+
+\begin{center}
+\begin{tikzpicture}[c/.style={draw=black!50,minimum width=1.35cm,minimum height=0.48cm,font=\small,inner sep=1pt},h/.style={c,fill=black!12,font=\small\bfseries}]
+\node[h] at (0,0) {id}; \node[h] at (1.35,0) {crp};
+\node[c,fill=red!20] at (0,-0.48) {P1}; \node[c] at (1.35,-0.48) {5.1};
+\node[c,fill=blue!15] at (0,-0.96) {P2}; \node[c] at (1.35,-0.96) {7.4};
+\node[c,fill=orange!30] at (0,-1.44) {P3}; \node[c] at (1.35,-1.44) {2.0};
+\node[h] at (4,0) {id}; \node[h] at (5.35,0) {age};
+\node[c,fill=red!20] at (4,-0.48) {P1}; \node[c] at (5.35,-0.48) {34};
+\node[c,fill=blue!15] at (4,-0.96) {P2}; \node[c] at (5.35,-0.96) {61};
+\node[c,fill=green!15] at (4,-1.44) {P4}; \node[c] at (5.35,-1.44) {48};
+\draw[-{Latex[length=3mm]},line width=1.5pt] (6.5,-0.7) -- (7.6,-0.7);
+\node[h] at (8.7,0) {id}; \node[h] at (10.05,0) {crp}; \node[h] at (11.4,0) {age};
+\node[c,fill=red!20] at (8.7,-0.48) {P1}; \node[c] at (10.05,-0.48) {5.1}; \node[c] at (11.4,-0.48) {34};
+\node[c,fill=blue!15] at (8.7,-0.96) {P2}; \node[c] at (10.05,-0.96) {7.4}; \node[c] at (11.4,-0.96) {61};
+\node[c,fill=orange!30] at (8.7,-1.44) {P3}; \node[c] at (10.05,-1.44) {2.0}; \node[c] at (11.4,-1.44) {\texttt{NA}};
+\node[font=\small] at (0.7,0.5) {labs}; \node[font=\small] at (4.7,0.5) {patients}; \node[font=\small] at (10,0.5) {left join};
+\end{tikzpicture}
+\end{center}
+
+| Join | Keeps |
+|:------------------|:---------------------------------------------------|
+| `left_join` | Every row of the **first** table. This is the one you will use most |
+| `inner_join` | Only the rows found in **both** |
+| `full_join` | Everything from both |
+| `anti_join` | Rows with **no match**. Good for checking |
+
+## A left join
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-18
+labs <- tibble(
+  id = c("P1", "P2", "P3"),
+  crp = c(5.1, 7.4, 2.0))
+patients <- tibble(
+  id = c("P1", "P2", "P4"),
+  age = c(34, 61, 48))
+
+left_join(labs, patients, by = "id")
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-18
+#| eval: false
+labs = pd.DataFrame({
+    "id": ["P1", "P2", "P3"],
+    "crp": [5.1, 7.4, 2.0]})
+patients = pd.DataFrame({
+    "id": ["P1", "P2", "P4"],
+    "age": [34, 61, 48]})
+print(labs.merge(patients, on="id",
+                 how="left"))
+#>    id  crp   age
+#> 0  P1  5.1  34.0
+#> 1  P2  7.4  61.0
+#> 2  P3  2.0   NaN
+```
+:::
+::::
+
+\normalsize
+
+\normalsize
+P3 has no age, and P4 is not in the answer.
+
+## What did not match?
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-19
+anti_join(labs, patients, by = "id")
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-19
+#| eval: false
+found = labs["id"].isin(patients["id"])
+print(labs[~found])
+#>    id  crp
+#> 2  P3  2.0
+```
+:::
+::::
+
+\normalsize
+
+\large
+
+* Run this **before** you trust a join. Is it a missing patient, or a typing mistake, such as `p3` or `"P3 "`?
+* In pandas, `.merge()` does an **inner** join unless you say `how="left"`. Rows with no match are dropped without a word
+
+## When a join makes extra rows
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-20
+visits <- tibble(
+  id = c("P1", "P1", "P2"),
+  weight = c(61, 60, 82))
+
+nrow(left_join(labs, visits, by = "id"))
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-20
+#| eval: false
+visits = pd.DataFrame({
+    "id": ["P1", "P1", "P2"],
+    "weight": [61, 60, 82]})
+
+len(labs.merge(visits, on="id",
+               how="left"))
+#> 4
+```
+:::
+::::
+
+\normalsize
+
+\large
+
+* We started with 3 lab results, and now there are 4 rows
+* P1 has two visits, so P1's lab value counts **twice** in any average
+* There was no error and no warning
+
+**After every join:** count the rows, and count the missing values.
+
+## Say what you expect
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-21
+#| error: true
+left_join(labs, visits, by = "id",
+          relationship = "one-to-one")
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-21
+#| eval: false
+try:
+    labs.merge(visits, on="id",
+        how="left", validate="1:1")
+except pd.errors.MergeError:
+    print("Keys are not unique")
+#> Keys are not unique
+```
+:::
+::::
+
+\normalsize
+
+\large
+If each patient should appear only once, say so. Then the computer stops you, before the mistake reaches your results.
+
+\normalsize
+The other choices are `"many-to-one"` in R, or `"m:1"` in pandas: many samples, and one row for each patient.
+
+# Put It All Together
+
+## A real question
+\large
+*Streptococcus* is one of the most common kinds of bacteria in the mouth, throat, and nose.
+
+**How much of each airway sample is *Streptococcus*, and is it different in people with TB?**
+
+\vspace{0.1in}
+\normalsize
+We have two tables from the TB airway study:
+
+* **Counts:** 247 microbes (rows) by 30 samples (columns). Not tidy!
+* **Samples:** who gave each one, whether they have TB, and where it was taken
+
+\vspace{0.05in}
+**The plan:** make the counts long, join the samples, find *Streptococcus*, work out the percent in each sample, and then compare the groups.
+
+**Write the plan in words first.** Then each step becomes one verb.
+
+## Step 1: make the counts long
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-22
+long_tb <- tb_microbiome_counts |>
+  as_tibble(rownames = "microbe") |>
+  pivot_longer(-microbe,
+    names_to = "run",
+    values_to = "count")
+
+dim(long_tb)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-22
+#| eval: false
+counts = pd.read_csv(
+  "../data/tb_microbiome_counts.csv")
+counts.columns = ["microbe",
+                  *counts.columns[1:]]
+
+long_tb = counts.melt(
+    id_vars="microbe", var_name="run",
+    value_name="count")
+long_tb.shape
+#> (7410, 3)
+```
+:::
+::::
+
+\normalsize
+
+\large
+
+* Each row is now one microbe in one sample
+* 247 microbes x 30 samples = 7,410 rows. Just right!
+* **Row names** are easy to lose. Make them a real column first
+
+## Step 2: join the samples
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-23
+tb <- long_tb |>
+  left_join(tb_microbiome_samples,
+    by = "run",
+    relationship = "many-to-one")
+
+dim(tb)
+sum(is.na(tb$disease))
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-23
+#| eval: false
+samples = pd.read_csv(
+  "../data/tb_microbiome_samples.csv")
+
+tb = long_tb.merge(samples, on="run",
+    how="left", validate="m:1")
+tb.shape
+#> (7410, 8)
+int(tb["disease"].isna().sum())
+#> 0
+```
+:::
+::::
+
+\normalsize
+
+\large
+
+* Still 7,410 rows, so the join did not add any
+* No missing values in `disease`, so every sample was found
+
+## Step 3: find *Streptococcus*
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-24
+tb <- tb |>
+  mutate(strep = if_else(
+    str_detect(microbe, "^Streptococcus"),
+    count, 0))
+
+sum(tb$strep > 0)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-24
+#| eval: false
+is_strep = (tb["microbe"].str
+    .startswith("Streptococcus"))
+tb["strep"] = np.where(
+    is_strep, tb["count"], 0)
+
+int((tb["strep"] > 0).sum())
+#> 174
+```
+:::
+::::
+
+\normalsize
+
+\large
+
+* `str_detect` looks for text. The `^` means "starts with"
+* The new column has the count if it is *Streptococcus*, and 0 if it is not
+* **Check what you matched** with `unique()`. Just `"^Strepto"` would also count *Streptobacillus* and *Streptomyces*, which are different bacteria
+
+## Step 4: the percent in each sample
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-25
+strep <- tb |>
+  group_by(run, disease, tissue) |>
+  summarize(
+    pct = 100 * sum(strep) / sum(count),
+    .groups = "drop")
+
+strep |> select(-run) |> head(3)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-25
+#| eval: false
+strep = (tb
+  .groupby(["run", "disease", "tissue"],
+           as_index=False)
+  [["strep", "count"]].sum()
+  .assign(pct=lambda d:
+      100 * d["strep"] / d["count"]))
+
+print(strep[["disease", "tissue",
+             "pct"]].head(3).round(1))
+#>   disease      tissue   pct
+#> 0      TB      Sputum  60.1
+#> 1      TB       Nasal   6.0
+#> 2      TB  Oropharynx  81.3
+```
+:::
+::::
+
+\normalsize
+
+\normalsize
+Samples have different totals, so compare **percents**, not counts.
+
+## Step 5: compare the groups
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-26
+strep |>
+  group_by(tissue, disease) |>
+  summarize(n = n(),
+            median = median(pct),
+            .groups = "drop")
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-26
+#| eval: false
+print(strep
+  .groupby(["tissue", "disease"])["pct"]
+  .agg(["size", "median"]).round(1))
+#>                     size  median
+#> tissue     disease              
+#> Nasal      Control     6     2.3
+#>            TB          6     6.9
+#> Oropharynx Control     6    18.9
+#>            TB          6    72.9
+#> Sputum     TB          6    63.1
+```
+:::
+::::
+
+\normalsize
+
+
+## What can we say?
+\large
+
+* In the throat (oropharynx), the middle value is 19% without TB, and 73% with TB
+* Places in the airway are different too, so compare the same place
+* No one without TB gave **sputum**, so we cannot compare it at all
+
+\vspace{0.1in}
+**Be careful.** There are only 6 people in each group, and other things, such as antibiotics, also change these microbes. This is a reason to look further, not a final answer.
+
+\vspace{0.1in}
+\normalsize
+*Put it in the chat: what else would you want to know about these patients?*
+
+## See it
+:::: {.columns}
+::: {.column width="46%"}
+\footnotesize
+**R**
+
+```{r}
+#| label: plot-code
+#| eval: false
+ggplot(strep, aes(tissue, pct,
+                  color = disease)) +
+  geom_point(position =
+    position_dodge(width = 0.4)) +
+  labs(x = NULL,
+       y = "Streptococcus (%)")
+```
+
+**Python**
+
+```{python}
+#| label: py-plot
+#| eval: false
+import matplotlib.pyplot as plt
+import seaborn as sns
+sns.stripplot(data=strep, x="tissue",
+    y="pct", hue="disease", dodge=True)
+plt.ylabel("Streptococcus (%)")
+plt.show()
+```
+:::
+::: {.column width="52%"}
+
+```{r}
+#| label: plot
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.9
+#| out-width: 100%
+ggplot(strep, aes(tissue, pct, color = disease, shape = disease)) +
+  geom_point(position = position_dodge(width = 0.4), size = 3) +
+  scale_color_manual(values = c(Control = "#1F4E79", TB = "#CC0033")) +
+  labs(x = NULL, y = "Streptococcus (%)", color = NULL, shape = NULL) +
+  theme_classic(base_size = 14) + theme(legend.position = "top")
+```
+
+\normalsize
+Tidy data plots easily.
+:::
+::::
+
+# Before You Go
+
+## Make a small table from a function
+\normalsize
+Run a function for each value, and stack the results. You need this in Homework 4.
+
+\footnotesize
+
+:::: {.columns}
+::: {.column width="48%"}
+**R**
+
+```{r}
+#| label: r-27
+squares <- function(n) {
+  tibble(n = n, square = n^2)
+}
+map_df(1:3, squares)
+```
+:::
+::: {.column width="48%"}
+**Python**
+
+```{python}
+#| label: py-27
+#| eval: false
+def squares(n):
+    return {"n": n, "square": n**2}
+
+print(pd.DataFrame(
+    [squares(n) for n in range(1, 4)]))
+#>    n  square
+#> 0  1       1
+#> 1  2       4
+#> 2  3       9
+```
+:::
+::::
+
+\normalsize
+
+\normalsize
+This is mapping (January 27). Newer R: `map()`, then `list_rbind()`
+
+## When it does not work
+\small
+| What you see | What to try |
+|:--------------------------------------|:---------------------------------------------------|
+| `object 'year' not found` | Load the tidyverse. R has its own `filter` |
+| `could not find function "%>%"` | `library(tidyverse)` at the top |
+| Everything is `NA` | Find out why, and then use `na.rm = TRUE` |
+| R waits, and shows a `+` | A `)` is missing, or a pipe is last. Press Esc |
+| `KeyError` in pandas | The column name is wrong. Look at `d.columns` |
+| `'method' object is not...` | You forgot the parentheses: `.mean()` |
+| Too many rows after a join | The key is repeated. Use `count(d, id)` |
+
+\normalsize
+**Build a pipe one line at a time**, and look at the table each time.
+
+## Your turn
+\large
+Use `gapminder`, in R or Python.
+
+1. Which 5 countries had the highest fertility in 2015?
+2. For each continent, how many countries had a life expectancy above 75 in 2015?
+3. Which country gained the most years of life expectancy from 1960 to 2015? *Hint: make it wide*
+4. **TB data:** repeat the last example for *Staphylococcus*. Where is it most common?
+
+\normalsize
+For each one, write the plan in words before you type.
+
+## R and Python side by side
+\small
+| Task | tidyverse | pandas |
+|---|---|---|
+| Rows | `filter(year == 2010)` | `.query("year == 2010")` |
+| Columns | `select(a, b)` | `[["a", "b"]]` |
+| Add | `mutate(c = a / b)` | `.assign(c=lambda d: d["a"] / d["b"])` |
+| Sort | `arrange(a)` | `.sort_values("a")` |
+| By group | `group_by(g) |> summarize(m = mean(a))` | `.groupby("g").agg(m=("a", "mean"))` |
+| Count | `count(g)` | `.value_counts("g")` |
+| Long | `pivot_longer()` | `.melt()` |
+| Wide | `pivot_wider()` | `.pivot()` |
+| Join | `left_join(d2)` | `.merge(d2, how="left")` |
+
+## Summary
+\large
+
+* Tidy: one row for each observation, and one column for each variable
+* Six verbs do most of the work, and a pipe connects them
+* Say the plan in words first. Each step becomes a verb
+* Count your missing values, and report them
+* Reshape so that each variable has its own column
+* After every join, check the number of rows
+* Next lecture, Monday, February 8: R and Python packages
+
+## Before next time
+\large
+
+* Work on **Homework 4, Question 2**. Everything in it is in today's lecture
+* For Monday, install the tools for making packages:
+
+\normalsize
+```r
+install.packages(c("devtools", "usethis", "roxygen2", "testthat"))
+```
+
+```bash
+pip install build pytest
+```
+
+\large
+
+* Bring a function or two that you would like to reuse. It will become your package
+
+## References
+\footnotesize
+**Books**
+
+* Wickham H, Çetinkaya-Rundel M, Grolemund G (2023). *R for Data Science*, 2nd edition. O'Reilly. <https://r4ds.hadley.nz>
+* Irizarry RA (2020). *Introduction to Data Science*. Chapman and Hall/CRC. <https://rafalab.github.io/dsbook/> (parts of this lecture are adapted from it)
+* McKinney W (2022). *Python for Data Analysis*, 3rd edition. O'Reilly. <https://wesmckinney.com/book/>
+
+**Papers**
+
+* Wickham H (2014). Tidy data. *Journal of Statistical Software* 59(10):1-23
+* Wickham H, et al. (2019). Welcome to the tidyverse. *Journal of Open Source Software* 4(43):1686
+
+**Cheat sheets:** dplyr and tidyr, <https://posit.co/resources/cheatsheets/>. pandas, <https://pandas.pydata.org/Pandas_Cheat_Sheet.pdf>
+
+## References, continued
+\footnotesize
+**Data**
+
+* `gapminder` and the fertility example: Gapminder, <https://www.gapminder.org>, prepared for `dslabs` by Irizarry RA and Gill A. <https://CRAN.R-project.org/package=dslabs>
+* Airway microbiome in TB: Botero LE, et al. (2014). Respiratory tract clinical sample selection for microbiota analysis in patients with pulmonary tuberculosis. *Microbiome* 2:29
+* Johnson WE. `cdslabs`: datasets for data science courses. <https://github.com/wevanjohnson/cdslabs>
+* The small lab and patient tables are made up for this lecture
+
+## AI use statement
+\Large
+Claude (Anthropic) was used to help format, create, and refine these slides.
+
+\large
+The course team is responsible for the content. If you find a mistake, please tell us!
+
+## Python version
+\large
+Every Python example from today is in a notebook you can run in Positron:
+
+`python/week5/data_wrangling.ipynb`
+
+## Session info
+\small
+```{r}
+#| label: session
+#| echo: false
+# R version, system, and the packages this lecture loads
+s <- sessionInfo()
+cat(s$R.version$version.string, "\n", s$running, "\n", sep = "")
+for (p in s$otherPkgs[c("cdslabs", "tidyverse", "dplyr", "tidyr", "ggplot2")])
+  cat(" ", p$Package, p$Version, "\n")
+
+# Python version and packages (uses the Python that Quarto is set to use)
+py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
+f <- tempfile(fileext = ".py")
+writeLines(c(
+  "import sys, platform",
+  "from importlib import metadata",
+  "print('\\nPython', platform.python_version())",
+  "for p in sys.argv[1:]:",
+  "    try: print(' ', p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: print(' ', p, 'not installed')"), f)
+if (nzchar(py)) cat(system2(py, c(f, "pandas", "numpy", "matplotlib", "seaborn"), stdout = TRUE), sep = "\n")
+```
