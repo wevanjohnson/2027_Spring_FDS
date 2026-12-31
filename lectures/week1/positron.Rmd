@@ -119,34 +119,43 @@ Keep each project in its own folder.
 Only trust folders you made, or that come from someone you know.
 
 ## A tour of Positron
-\center
-![](positronFigs/tour.png){height="60%"}
+\vspace{-0.15in}
+:::::: {.columns}
+::: {.column width="66%"}
+![](positronFigs/tour.png){width="100%"}
+:::
+::: {.column width="30%"}
+\normalsize
 
-\footnotesize
-**1:** Your files, **2:** Editor (write code), **3:** Console (code runs here)
-
-**4:** Variables, **5:** Plots, **6:** Language picker
+1. Your files
+2. Editor: write code
+3. Console: code runs here
+4. Variables
+5. Plots
+6. Language picker
+:::
+::::::
 
 ## Two languages, one window
 :::::: {.columns}
-::: {.column width="58%"}
+::: {.column width="50%"}
 \large
 * The button at the **top right** shows the language in use. Click it to start R or Python
 * Each language gets its own **console**, and both can stay open
 * Click a console to switch. The variables pane switches too
 * R and Python do **not** share variables
 :::
-::: {.column width="38%"}
+::: {.column width="46%"}
 \center
 \small
 Language picker (top right)
 
-![](positronFigs/picker.png){width="95%"}
+![](positronFigs/picker.png){width="100%"}
 
 \vspace{0.1in}
 Consoles
 
-![](positronFigs/sessions.png){width="72%"}
+![](positronFigs/consoles.png){width="100%"}
 :::
 ::::::
 
@@ -207,13 +216,65 @@ plt.show()
 \normalsize
 The Python script needs two packages, `pandas` and `matplotlib`. We install them in a few slides.
 
-## Running the R script
-\center
-![](positronFigs/run_r.png){height="68%"}
+## Run the R script
+\vspace{-0.1in}
+:::::: {.columns}
+::: {.column width="49%"}
+**Your script**
 
-## Running the Python script
-\center
-![](positronFigs/run_python.png){height="68%"}
+![](positronFigs/r_code.png){width="100%"}
+:::
+::: {.column width="47%"}
+**What the console shows**
+
+![](positronFigs/r_console.png){width="100%"}
+:::
+::::::
+
+## What R made
+\vspace{-0.1in}
+:::::: {.columns}
+::: {.column width="49%"}
+**Variables**
+
+![](positronFigs/r_variables.png){width="100%"}
+:::
+::: {.column width="47%"}
+**Plot**
+
+![](positronFigs/r_plot.png){width="100%"}
+:::
+::::::
+
+## Run the Python script
+\vspace{-0.1in}
+:::::: {.columns}
+::: {.column width="49%"}
+**Your script**
+
+![](positronFigs/py_code.png){width="100%"}
+:::
+::: {.column width="47%"}
+**What the console shows**
+
+![](positronFigs/py_console.png){width="100%"}
+:::
+::::::
+
+## What Python made
+\vspace{-0.1in}
+:::::: {.columns}
+::: {.column width="49%"}
+**Variables**
+
+![](positronFigs/py_variables.png){width="100%"}
+:::
+::: {.column width="47%"}
+**Plot**
+
+![](positronFigs/py_plot.png){width="100%"}
+:::
+::::::
 
 ## Shortcuts worth learning
 \large
@@ -230,11 +291,18 @@ The Python script needs two packages, `pandas` and `matplotlib`. We install them
 They work the same way in R and Python scripts, apart from the last two.
 
 ## Look at your data
-\center
-![](positronFigs/data_viewer.png){height="52%"}
+\vspace{-0.15in}
+:::::: {.columns}
+::: {.column width="68%"}
+![](positronFigs/data_viewer.png){width="100%"}
+:::
+::: {.column width="28%"}
+\normalsize
+In the Variables pane, click the small **grid** next to `growth`.
 
-\large
-In the Variables pane, click the small **grid** next to `growth`. You can sort, filter, and spot missing values without writing code.
+Sort, filter, and spot missing values without writing any code.
+:::
+::::::
 
 # Step 5: Install Packages
 
@@ -269,14 +337,14 @@ pip install pandas matplotlib
 
 ## See what you have installed
 :::::: {.columns}
-::: {.column width="55%"}
+::: {.column width="50%"}
 \large
 * The **Packages** pane (the box icon on the left) lists what is installed for the language in use
 * An error like `there is no package called 'tidyverse'` or `No module named 'pandas'` means: install it, or check that you picked the right language and environment
 :::
-::: {.column width="40%"}
+::: {.column width="46%"}
 \center
-![](positronFigs/packages.png){height="54%"}
+![](positronFigs/packages.png){width="100%"}
 :::
 ::::::
 
