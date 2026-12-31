@@ -65,7 +65,9 @@ In-person lectures, live-streamed on Zoom for students unable to attend on campu
 
 Room number and building: Room B520, Medical Science Building (MSB), 185 South Orange Avenue, Newark, NJ
 
-The Zoom link for all sessions is posted on Canvas.
+Zoom link for all sessions: <https://rutgers.zoom.us/j/91747429359?pwd=tUz6yiw2Fi4QMVl3Vh887Ifb4Tca07.1>
+
+Meeting ID: 917 4742 9359. Passcode: 332599. The link is also on Canvas.
 
 ## COURSE DESCRIPTION
 
@@ -89,7 +91,7 @@ Overall, the course is intended to enhance students’ understanding of and brea
 
 ### Course Topics/Schedule
 
-The tentative schedule is below and may be modified as needed. Homework is due by Wednesday of the week after the material is covered; exact due dates are posted on Canvas. There are no exams.
+The tentative schedule is below and may be modified as needed. Homework is due by Wednesday of the week after the material is covered; exact due dates are posted on Canvas. There will also be proctored spot checks or exams. They will follow standard NJMS procedures and use NJMS resources, and details will be provided later. Thank you for your patience: this is new this year, so we are still working it out.
 
 | Session | Date(s) | Topic(s) | Required Readings/ Materials | Assignments, Quizzes, and/or Exams |
 |----|----|----|----|----|
@@ -98,7 +100,7 @@ The tentative schedule is below and may be modified as needed. Homework is due b
 | 3 | Mon 1/11/27 | Introduction to coding in R and Python (continued) | Lecture notes, R and Python code (GitHub) |  |
 | 4 | Wed 1/13/27 | The terminal and Unix | Lecture notes, R and Python code (GitHub) |  |
 | — | Mon 1/18/27 | Martin Luther King Jr. Day (no class) |  |  |
-| 5 | Wed 1/20/27 | High performance computing (taught by OARC) | Lecture notes, R and Python code (GitHub) |  |
+| 5 | Wed 1/20/27 | High performance computing (taught by OARC; Dr. Johnson will not be present, and may provide additional materials) | Lecture notes, R and Python code (GitHub) |  |
 | 6 | Mon 1/25/27 | Git and GitHub | Lecture notes, R and Python code (GitHub) |  |
 | 7 | Wed 1/27/27 | Advanced R and Python programming | Lecture notes, R and Python code (GitHub) |  |
 | 8 | Mon 2/1/27 | Literate programming (Quarto, Jupyter); data structures in R and Python | Lecture notes, R and Python code (GitHub) |  |
@@ -188,7 +190,7 @@ Specific examples of appropriate behavior in examinations are given below:
 
 ### Final Course Grade
 
-This is a hands-on, project-based course with no final exam. Grades are based on six homework assignments/mini projects, each worth 100 points. We teach R and Python side by side, but you only need to learn one. Choose R or Python for your homework and focus there; you can come back to the other language later.
+This is a hands-on, project-based course with no final exam. Grades are based on six homework assignments/mini projects, each worth 100 points. We teach R and Python side by side, but you only need to learn one. Choose R or Python for your homework and focus there; you can come back to the other language later. The course will also include proctored spot checks or exams. Their number, dates, and weight will be announced, and the weights below will be updated to include them.
 
 | Assessment type | Weight (%) |
 |----|----|
@@ -243,7 +245,7 @@ Students are advised to provide timely notification to instructors about necessa
 
 ### Missing exams (requiring makeup exam)
 
-This course has no exams. Late or missed assignments should be discussed with Dr. Johnson in advance.
+If you need to miss a spot check or exam, contact Dr. Johnson before it is given. Late or missed assignments should also be discussed with Dr. Johnson in advance.
 
 ### Ineligible Reasons for Exam Rescheduling
 

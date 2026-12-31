@@ -25,7 +25,7 @@ You may use AI tools (e.g., ChatGPT, Claude, Copilot, Gemini) on this assignment
 
 **Try each problem on your own first.** You will learn to code in this course, and the in-person assessments are done without AI.
 
-**This is the Python version.** If you chose R, use the one in `homework/R/` instead. You only need to do one. The two versions differ only in how you get the files.
+**This is the Python version.** If you chose R, use the one in `homework/R/` instead. You only need to do one. The two versions differ only in the code in Task 1.1.
 
 ## Question 1. Advanced Unix Tools (100 pts)
 
@@ -35,20 +35,31 @@ Run the commands in your terminal, then paste the commands and the important par
 
 ### Task 1.1: Download files (10 pts)
 
-Learn more about tools for downloading files from external servers (e.g., `scp`, `ftp`, `sftp`, `rsync`), and for downloading data from webpages (e.g., `curl`, `wget`, `mget`). Then make a folder called `homework2`, and put these four files in it:
+Learn more about tools for downloading files from external servers (e.g., `scp`, `ftp`, `sftp`, `rsync`), and for downloading data from webpages (e.g., `curl`, `wget`, `mget`). Then make a folder called `homework2`, and put these four files in it. All of the data come from `cdslabs`, our course package.
 
-| File | What it is | Where to get it |
+| File | What it is | How to get it |
 |---|---|---|
-| `viral.fasta` | Virus genomes | Download `viral.fasta.gz` from the `inst/extdata` folder of our [cdslabs](https://github.com/wevanjohnson/cdslabs/tree/main/inst/extdata) GitHub page, then unzip it with `gunzip` |
-| `nanostring_annotation.txt` | Health conditions of the TB study participants | Download from the [`homework/data`](https://github.com/wevanjohnson/2027_Spring_FDS/tree/main/homework/data) folder on the course GitHub page |
-| `TB_microbiome_data.txt` | Microbe counts in people with and without TB | Download from the same `homework/data` folder |
-| `TB_nanostring.txt` | Gene expression in people with TB disease or latent TB | Download from the same `homework/data` folder |
+| `viral.fasta` | Virus genomes | Download `viral.fasta.gz` in the terminal, then unzip it with `gunzip` |
+| `nanostring_annotation.txt` | Health conditions of TB study participants | Download it in the terminal |
+| `TB_microbiome_data.txt` | Microbe counts in people with and without TB | Write it from the `cdslabs` package |
+| `TB_nanostring.txt` | Gene expression in people with TB disease or latent TB | Write it from the `cdslabs` package |
 
-Use the terminal for all of the downloads. These are the same data as in our R package, `cdslabs`, saved as files so you do not need R.
+**The two downloads** are in the [`inst/extdata`](https://github.com/wevanjohnson/cdslabs/tree/main/inst/extdata) folder of the `cdslabs` GitHub page. (**Hint:** Open the file on GitHub, then control/right click on the "Raw" button or the "View raw" link and copy the link. If you use the URL in the address bar, it downloads the .html for the website. If you use `curl`, add `-L` so it follows the link to the file.)
 
-Give the code you used to get the files, and use `ls -lh` to show that all four are there. (**Hint:** On GitHub, open the file, then control/right click on the "Raw" button or the "View raw" link and copy the link (see image). If you use the URL in the address bar, it downloads the .html for the website. If you use `curl`, add `-L` so it follows the link to the file. The picture is from a different homework and class, but the action is the same.)
+**For the other two files,** install `cdslabs` if you have not already (see the Positron lecture). Then run this code in Python from the folder that contains `homework2`:
 
-![](https://raw.githubusercontent.com/wevanjohnson/2027_Spring_FDS/main/homework/homework2_tarball.png){width="70%" fig-align="center" fig-alt="A file page on GitHub, with the right-click menu open on the View raw link and Copy Link selected"}
+```{python}
+#| eval: false
+import cdslabs
+
+microbes = cdslabs.load("tb_microbiome_counts")
+microbes.to_csv("homework2/TB_microbiome_data.txt", sep="\t")
+
+genes = cdslabs.load("tb_nanostring").drop(columns="TB_Status").T
+genes.to_csv("homework2/TB_nanostring.txt", sep="\t")
+```
+
+Give the code you used to get the files, and use `ls -lh` to show that all four are there.
 
 ```bash
 # TODO: write your code here
@@ -90,7 +101,7 @@ The `grep` function is an extremely powerful tool for searching (potentially lar
 a.  How many FC receptor genes are present in the `TB_nanostring.txt` file? (Hint: search for `FC` in the file.)
 b.  How many samples (rows) in `nanostring_annotation.txt` do not have a co-morbid condition or other risk factor? (I.e., inverse search: how many rows *do not* have a "Yes"?)
 c.  How many coronavirus genomes are present in the `viral.fasta` file? How many of these are SARS-CoV-2?
-d.  How many times does the letter 'A' (capital or lowercase) appear in the four data files, all together? (I.e., ignore case. Hint: `grep -c` counts lines, not letters, so look up `grep -o`.)
+d.  How many times does the letter 'A' (capital or lowercase) appear in `viral.fasta` and `TB_microbiome_data.txt`, all together? (I.e., ignore case. Hint: `grep -c` counts lines, not letters, so look up `grep -o`.)
 e.  What *Staphylococcus* species are present in the `TB_microbiome_data.txt` file? (Hint: each separate microbe has its own row in the file.) Print out the counts for *Mycobacterium tuberculosis*. How many *Streptococcus* species are present?
 
 ```bash

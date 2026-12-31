@@ -1,0 +1,662 @@
+---
+title: "The Terminal and Unix"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: "W. Evan Johnson, Ph.D."
+date: "January 13, 2027"
+date-format: "MMMM D, YYYY"
+format:
+  beamer:
+    aspectratio: 169
+    slide-level: 2
+    pdf-engine: pdflatex
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{xcolor}
+        \setbeamercolor{frametitle}{fg=black}
+        \usepackage{graphicx}
+        \usebackgroundtemplate{\includegraphics[width=\paperwidth]{unixFigs/RH_template_Page_2.png}}
+        \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+        \setbeamerfont{frametitle}{size=\huge}
+        \usepackage{tikz}
+        \AtBeginDocument{\author{W. Evan Johnson, Ph.D.\\
+          Professor, Division of Infectious Disease\\
+          Director, Center for Data Science\\
+          Associate Director, Center for Biomedical Informatics and Health AI\\
+          Rutgers University -- New Jersey Medical School}}
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+# Practice on a copy, so the course folder never changes
+work <- file.path(tempdir(), "tb-project")
+file.copy("tb-project", tempdir(), recursive = TRUE)
+genomes <- system.file("extdata", "viral.fasta.gz", package = "cdslabs")
+writeLines(readLines(genomes), file.path(work, "data", "viral.fasta"))
+knitr::opts_knit$set(root.dir = work)
+knitr::opts_chunk$set(comment = "#>")
+```
+
+## Learning objectives
+\large
+By the end of this lecture you should be able to:
+
+* Open a terminal on a Mac or on Windows
+* Move around your files and folders, and always know where you are
+* Create, copy, move, and safely delete files
+* Look inside large data files without opening them
+* Search files, and connect commands with pipes
+* Save your commands in a script, and run R and Python from the terminal
+* Connect to AI tools such as Claude and ChatGPT, and use them safely
+
+## Why this lecture?
+\large
+- Many data files are too big for Excel. The terminal opens them in a second
+- Most genomics software, and the Amarel cluster, only work from a terminal
+- Typed commands can be saved, shared, and repeated. Clicks cannot
+- Git and the newest AI coding tools also run in the terminal
+
+\vspace{0.1in}
+**You do not need to memorize commands.** Learn what is possible, then look up the details.
+
+## What is Unix?
+\normalsize
+:::::: {.columns}
+::: {.column width="48%"}
+* An operating system from Bell Labs in New Jersey, started in 1969 by Ken Thompson and Dennis Ritchie
+* Its ideas live on in **macOS**, **Linux**, Android, and nearly every supercomputer
+* Windows is the exception, so Windows users add Linux with **WSL**
+
+The **terminal** is the window. The **shell** (`bash` or `zsh`) is the program that reads what you type.
+:::
+::: {.column width="48%"}
+\center
+![](unixFigs/thompson_richie.png){width="100%"}
+
+\scriptsize Ken Thompson and Dennis Ritchie
+:::
+::::::
+
+# Open a Terminal
+
+## Mac: it is already there
+\large
+* **In Positron (best for this class):** click the **Terminal** tab, next to Console. If you do not see it, choose *Terminal*, then *New Terminal*, from the menu
+* **On its own:** open the **Terminal** app
+
+\vspace{0.1in}
+Opened from Positron, the terminal starts in your project folder. That saves a lot of typing.
+
+## Windows: install WSL once
+\normalsize
+**WSL** (Windows Subsystem for Linux) gives you real Linux, so every command in this course works.
+
+1. Right-click **PowerShell**, and choose **Run as administrator**
+2. Run this, then **restart** your computer:
+
+```powershell
+wsl --install
+```
+
+3. Open **Ubuntu** from the Start Menu. Make a username and password. *The password stays invisible as you type. That is normal!*
+
+If you only see help text, WSL is partly installed. Run `wsl --install -d Ubuntu`.
+
+## Windows: using WSL with Positron
+\normalsize
+* In a Positron terminal, type `wsl` and press Enter. You are now in Linux; type `exit` to leave
+* Your Windows files are under `/mnt/c`:
+
+```{bash}
+#| label: u1
+#| eval: false
+cd /mnt/c/Users/YOUR-WINDOWS-NAME/Documents
+```
+
+* R and Python inside WSL are separate from the ones you installed for Positron. For this lecture, you only need the Unix commands
+
+\vspace{0.05in}
+**What about Git Bash?** It has the basic commands, but not everything we use (`man`, for example). WSL is the better choice for this class.
+
+## What you will see
+\center
+![](unixFigs/terminal.png){width="58%"}
+
+\normalsize
+The **prompt** ends in `$` or `%`. Type after it, then press Enter.
+
+## Your first commands
+\normalsize
+```{bash}
+#| label: u2
+echo "hello world"
+```
+
+Commands have a pattern: **command**, then **options**, then **what to work on**.
+
+```{bash}
+#| label: u3
+ls -l data
+```
+
+Here `ls` is the command, `-l` is an option (long format), and `data` is the folder.
+
+## Keys that save you
+\large
+| Key | What it does |
+|---|---|
+| **Tab** | Finishes a file name for you. Use it all the time! |
+| **Up arrow** | Brings back your last command |
+| **Ctrl + C** | Stops a command that is stuck or running too long |
+| **Ctrl + A**, **Ctrl + E** | Jump to the start or end of the line |
+| **Ctrl + R** | Searches your old commands |
+| `q` | Quits a help page or file viewer |
+
+# Files and Folders
+
+## Follow along
+\small
+We will use a small practice project, in the course folder at `lectures/week2/tb-project`:
+
+```
+tb-project/
+  README.md
+  data/
+    patients.csv
+  scripts/
+    mean_age.R
+    mean_age.py
+  results/
+```
+
+Open this folder in Positron, then open a terminal. A folder is also called a **directory**, and a folder inside it is a **subdirectory**.
+
+## Where am I? pwd and ls
+\normalsize
+`pwd` means *print working directory*: the folder you are in now.
+
+```{bash}
+#| label: u4
+#| eval: false
+pwd
+```
+```
+#> /Users/student/tb-project
+```
+
+```{bash}
+#| label: u5
+ls
+```
+
+## See more with ls
+\normalsize
+```{bash}
+#| label: u6
+ls -lh scripts
+```
+
+Useful options: `-l` for details, `-h` for readable sizes, `-a` for hidden files, `-t` for newest first.
+
+## Your home folder
+\large
+| Computer | Your home folder |
+|---|---|
+| Mac | `/Users/yourname` |
+| Linux, or inside WSL | `/home/yourname` |
+| Amarel | `/home/NetID` |
+| Windows | `C:\Users\yourname` (in WSL: `/mnt/c/Users/yourname`) |
+
+\vspace{0.1in}
+The shortcut `~` always means your home folder.
+
+## Move around: cd
+\normalsize
+```{bash}
+#| label: u7
+#| eval: false
+cd data          # go into data
+cd ..            # go up one folder
+cd ../scripts    # up one, then into scripts
+cd ~             # go home
+cd -             # go back to where you just were
+```
+
+**Two ways to write a path**
+
+* **Full path:** starts at the top: `/Users/student/tb-project/data`
+* **Relative path:** starts where you are now: `data/patients.csv`
+
+Use relative paths in your code, so it works on any computer.
+
+## Names that will not hurt you later
+\large
+* **No spaces.** `my data.csv` looks like two files to the shell. If you must, use quotes: `"my data.csv"`
+* Use lowercase, with `_` or `-` between words
+* Dates as `2027-01-13`, so they sort in order
+* Say what is inside: `tb_counts_clean.csv`, not `final2.csv`
+* Capital letters matter: on Linux, `Data` and `data` are different folders
+
+## Make folders and files
+\normalsize
+```{bash}
+#| label: u8
+mkdir -p results/figures      # -p makes every folder needed
+touch results/notes.txt       # make an empty file
+echo "Checked by EJ" > results/notes.txt
+cat results/notes.txt
+```
+
+A good project always has the same parts: **data**, **scripts**, **results**, and a **README**.
+
+## Copy and move
+\normalsize
+```{bash}
+#| label: u9
+cp data/patients.csv results/patients_copy.csv
+mv results/patients_copy.csv results/patients_old.csv   # rename
+cp -r scripts results/scripts_backup      # -r copies a folder
+ls results
+```
+
+**Careful:** `cp` and `mv` replace an existing file **without asking**. Add `-i` to be asked first.
+
+## Delete, carefully
+\normalsize
+```{bash}
+#| label: u10
+rm results/patients_old.csv
+rm -r results/scripts_backup      # -r removes a folder
+ls results
+```
+
+**There is no trash can. Deleted means gone.**
+
+* Run `ls` with the same pattern first, to see what would be deleted
+* Never run an `rm -rf` command that you do not understand
+* Protect raw data: `chmod a-w data/patients.csv`
+
+# Look Inside Data
+
+## Peek at a file
+\normalsize
+```{bash}
+#| label: u11
+head -3 data/patients.csv     # first 3 lines
+tail -2 data/patients.csv     # last 2 lines
+wc -l data/patients.csv       # how many lines?
+```
+
+For a long file, use `less data/patients.csv`. Press **space** for the next page, `/` to search, and `q` to quit.
+
+## Get a real data file
+\normalsize
+`curl` downloads a file. This one holds virus genomes, from our `cdslabs` package:
+
+\footnotesize
+```{bash}
+#| label: u12
+#| eval: false
+cd data
+curl -LO https://github.com/wevanjohnson/cdslabs/raw/main/inst/extdata/viral.fasta.gz
+gunzip viral.fasta.gz
+cd ..
+```
+
+\normalsize
+A `.gz` file is compressed. Genomics data almost always come this way.
+
+## Look at the genomes
+\normalsize
+```{bash}
+#| label: u13
+ls -lh data
+head -2 data/viral.fasta | cut -c 1-60
+```
+
+
+## Search with grep
+\normalsize
+`grep` prints the lines that match. In a FASTA file, each sequence name starts with `>`.
+
+```{bash}
+#| label: u14
+grep -c ">" data/viral.fasta          # -c counts matching lines
+grep -c -i "ebola" data/viral.fasta   # -i ignores capital letters
+```
+
+Without `-c`, `grep` prints the matching lines.
+
+**Keep the quotes!** Without them, `>` means "write to a file", and `grep > data/viral.fasta` would **erase your data**.
+
+## Wildcards: many files at once
+\normalsize
+`*` matches anything.
+
+```{bash}
+#| label: u15
+ls scripts/*.R
+ls */*.md
+wc -l scripts/*
+```
+
+Try a wildcard with `ls` before you use it with `rm`.
+
+# Connect Commands
+
+## Pipes: send results to the next command
+\normalsize
+The pipe, `|`, hands the output of one command to the next. It is the same idea as `|>` in R and method chains in pandas.
+
+**How many patients are in each group?**
+
+```{bash}
+#| label: u16
+tail -n +2 data/patients.csv | cut -d "," -f 3 | sort | uniq -c
+```
+
+* `tail -n +2` skips the header, and `cut` takes column 3
+* `sort` puts matching values together, and `uniq -c` counts them
+
+Build a pipe one step at a time, and look at the output after each step.
+
+## Save the output
+\large
+| Symbol | What it does |
+|---|---|
+| `>` | Writes to a file, and **replaces** what was there |
+| `>>` | Adds to the end of a file |
+| `|` | Sends the output to another command |
+
+\normalsize
+```{bash}
+#| label: u17
+grep ">" data/viral.fasta > results/virus_names.txt
+wc -l results/virus_names.txt
+```
+
+## Match it up: Unix, R, and Python
+\normalsize
+| Task | Unix | R | Python |
+|---|---|---|---|
+| Where am I? | `pwd` | `getwd()` | `os.getcwd()` |
+| List files | `ls` | `list.files()` | `os.listdir()` |
+| First rows | `head` | `head(x)` | `x.head()` |
+| Count by group | `sort | uniq -c` | `table(x)` | `x.value_counts()` |
+| Find text | `grep` | `grepl()` | `x.str.contains()` |
+| Next step | `|` | `|>` | `.method()` |
+
+# Scripts
+
+## Run R and Python from the terminal
+\normalsize
+```{bash}
+#| label: u18
+Rscript scripts/mean_age.R
+```
+```{bash}
+#| label: u19
+python3 scripts/mean_age.py
+```
+
+This is how your code will run on the cluster next week: no windows, no clicking.
+
+\vspace{0.05in}
+"Command not found"? Ask where a program is with `which python3`. If nothing prints, it is not installed, or the shell does not know where to look (its **PATH**).
+
+## Save your commands in a script
+\normalsize
+Put commands in a file ending in `.sh`, for example `scripts/count.sh`:
+
+```bash
+#!/bin/bash
+# Count the lines in every file in the data folder
+for file in data/*
+do
+  echo "$file has $(wc -l < "$file") lines"
+done
+```
+
+```{r}
+#| label: make-script
+#| include: false
+writeLines(c("#!/bin/bash", "# Count the lines in every file in the data folder", "for file in data/*", "do",
+  "  echo \"$file has $(wc -l < \"$file\") lines\"", "done"), file.path(work, "scripts", "count.sh"))
+```
+
+```{bash}
+#| label: u20
+bash scripts/count.sh
+```
+
+## Permissions
+\normalsize
+```{bash}
+#| label: u21
+ls -l scripts/count.sh
+chmod u+x scripts/count.sh      # let me (the user) run it
+ls -l scripts/count.sh
+./scripts/count.sh | head -1
+```
+
+Read the letters in threes, for **you**, your **group**, and **everyone**: `r` read, `w` write, `x` run.
+
+"Permission denied" usually means you need `chmod`, or the file is not yours.
+
+## Get help
+\large
+* `man ls` opens the manual. Press `q` to leave
+* `ls --help` works for most Linux commands
+* [https://explainshell.com](https://explainshell.com) explains any command, piece by piece
+* Ask an AI tool: *"Explain this command, and tell me if it could delete anything"*
+
+# Connect to AI: Claude and ChatGPT
+
+## Three ways to work with AI
+\normalsize
+| Where | Good for | What it can see |
+|---|---|---|
+| **Web or desktop app** | Questions, explaining code and errors | What you paste or attach |
+| **Inside Positron** | Help with the code and data you have open | Your project and session |
+| **In the terminal** (an *agent*) | Multi-step work across many files | Your folder. It can also **run commands** |
+
+\vspace{0.1in}
+Start with the app. Move to the terminal when you can read the commands it wants to run. That is one reason you learned Unix first!
+
+## What can you use for free?
+\footnotesize
+Checked December 31, 2026. Plans change often, so check before you pay. **You do not need to buy anything for this class.**
+
+| Tool | Cost | Notes |
+|------------------|-----------------|---------------------------|
+| Copilot Chat, Google Gemini | Free with your Rutgers login | Listed at [it.rutgers.edu/ai](https://it.rutgers.edu/ai/) |
+| ChatGPT | Free account | Codex, its coding tool: desktop app only |
+| Claude | Free account | Chat. Claude Code needs a paid plan |
+| GitHub Copilot | Free for verified students | [education.github.com/pack](https://education.github.com/pack) |
+| ChatGPT Edu | From $15 a month | From the Rutgers Software Portal |
+| Claude Pro, ChatGPT Plus | About $20 a month | Include the terminal tools |
+
+## Way 1: the app
+\large
+1. Download **Claude** from [https://claude.com/download](https://claude.com/download), or **ChatGPT** from [https://chatgpt.com/download](https://chatgpt.com/download)
+2. Sign in, or make a free account
+3. Try it. Paste a command from today, and ask:
+
+\vspace{0.05in}
+\normalsize
+> Explain each part of this command to a beginner:
+> `tail -n +2 data/patients.csv | cut -d "," -f 3 | sort | uniq -c`
+
+\large
+Then change one thing in the command, and predict what will happen before you run it.
+
+## Way 2: inside Positron
+\normalsize
+Positron's AI helper is called **Posit Assistant**. You connect it to a provider, such as Anthropic (Claude), OpenAI (ChatGPT), or GitHub Copilot.
+
+1. Open the Command Palette: **Cmd + Shift + P** (Mac) or **Ctrl + Shift + P** (Windows)
+2. Run **Posit Assistant: Configure AI Providers**, and click **Connect** next to yours
+3. Run **View: Show Posit Assistant** to open the chat
+
+\vspace{0.05in}
+**Watch the cost.** Some providers use an **API key**, which charges you for each use. That is often separate from a monthly plan, so check first. Treat a key like a password: never put it in your code or on GitHub.
+
+## Way 3: Claude Code, in the terminal
+\normalsize
+Needs a paid Claude plan (Pro or higher) or an API account. On Mac, Linux, or WSL:
+
+```{bash}
+#| label: u22
+#| eval: false
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+Open a **new** terminal, go to your project, and start it. It opens your browser to sign in.
+
+```{bash}
+#| label: u23
+#| eval: false
+cd ~/tb-project
+claude
+```
+
+Try: *"What is in this folder? Do not change anything."* Type `/exit` to leave.
+
+\vspace{0.05in}
+**Read that install line.** You know every piece now: `curl` downloads a script, and the pipe runs it with `bash`. Only do this with a site you trust.
+
+## Way 3: Codex (ChatGPT), in the terminal
+\normalsize
+The terminal version is listed for ChatGPT Plus and Edu. With a free account, use Codex in the desktop app. On Mac, Linux, or WSL:
+
+```{bash}
+#| label: u24
+#| eval: false
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
+```
+
+Then open a new terminal, and choose **Sign in with ChatGPT**:
+
+```{bash}
+#| label: u25
+#| eval: false
+cd ~/tb-project
+codex
+```
+
+Claude Code and Codex work the same way: you ask in plain English, the tool suggests a change or a command, and **you decide** whether to allow it.
+
+## Stay safe with AI in the terminal
+\large
+* **Start it inside one project folder**, never your home folder
+* **Read each command before you say yes.** Look for `rm`, `mv`, `>`, and `sudo`
+* **Never share patient data, private data, or passwords.** An AI tool sends what it reads to a company's servers
+* Keep raw data read-only, and keep a copy somewhere else
+* Use Git, so you can undo changes (Monday, January 25)
+* Check the answer. AI tools can be wrong and sound sure
+
+## AI in this course
+\large
+* You may use AI tools on homework, and you must say how in your **AI Use Statement**
+* Try each problem yourself first
+* Spot checks or exams are done **without AI**, so use it to learn, not to skip the learning
+
+\vspace{0.1in}
+**Good requests:** "Give me a hint, not the answer." "Why did this fail?" "Quiz me on `grep`."
+
+# Before Next Time
+
+## Your turn
+\large
+In `tb-project`, using only the terminal:
+
+1. Download and unzip `viral.fasta.gz` into `data`
+2. How many genomes have "coronavirus" in the name?
+3. Save the names of all the genomes to `results/virus_names.txt`
+4. How many patients in `patients.csv` have TB, not LTBI?
+5. Ask an AI tool to explain your answer to number 4. Do you agree with it?
+
+## Next lecture: high performance computing
+\normalsize
+On Wednesday, January 20, experts from OARC will teach you to use **Amarel**, the Rutgers computing cluster. Dr. Johnson will not be there. (No class Monday, January 18.)
+
+**Do this today**, because approval takes time:
+
+1. Request an account: [Amarel access request](https://it.rutgers.edu/research-computing/amarel-cluster-access-request/)
+2. Off campus, you need the Rutgers VPN with the **Cisco** app: [VPN instructions](https://it.rutgers.edu/virtual-private-network/)
+3. On the VPN, test your login with your NetID and password:
+
+```{bash}
+#| label: u26
+#| eval: false
+ssh NetID@amarel.rutgers.edu
+```
+
+## Summary
+\large
+* `pwd`, `ls`, and `cd` tell you where you are and move you around
+* `cp`, `mv`, and `rm` do not ask first, so look before you act
+* `head`, `wc`, `less`, and `grep` look inside files of any size
+* Pipes connect small commands to answer real questions
+* Scripts save your work so you can run it again
+* AI tools can help in the terminal, but you approve every command
+* Next lecture: high performance computing on Amarel
+
+## References
+\small
+**Books and lessons**
+
+* Irizarry RA (2020). *Introduction to Data Science*, the Unix chapters. <https://rafalab.dfci.harvard.edu/dsbook-part-1/>
+* Software Carpentry. *The Unix Shell*, free lesson. <https://swcarpentry.github.io/shell-novice/>
+* MIT. *The Missing Semester of Your CS Education*. <https://missing.csail.mit.edu/>
+
+**Tools and data**
+
+* Microsoft. *Install WSL*. <https://learn.microsoft.com/en-us/windows/wsl/install>
+* Anthropic. *Claude Code quickstart*. <https://code.claude.com/docs/en/quickstart>
+* OpenAI. *Codex CLI*. <https://learn.chatgpt.com/docs/codex/cli>
+* Posit. *Posit Assistant in Positron*. <https://positron.posit.co/assistant.html>
+* Virus genomes: NCBI RefSeq. `patients.csv` is made up for practice
+
+## AI use statement
+\Large
+Claude (Anthropic) was used to help format, create, and refine these slides.
+
+\large
+The course team is responsible for the content. If you find a mistake, please tell us!
+
+## Python version
+\Large
+Unix is the same whether you choose R or Python.
+
+\large
+The practice folder, `lectures/week2/tb-project/`, has the same script in both languages.
+
+## Session info
+\small
+```{r}
+#| label: session
+#| echo: false
+# R version, system, and the packages this lecture loads
+s <- sessionInfo()
+cat(s$R.version$version.string, "\n", s$running, "\n", sep = "")
+for (p in s$otherPkgs) cat(" ", p$Package, p$Version, "\n")
+
+# Python version and packages (uses the Python that Quarto is set to use)
+py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
+f <- tempfile(fileext = ".py")
+writeLines(c(
+  "import sys, platform",
+  "from importlib import metadata",
+  "print('\\nPython', platform.python_version())",
+  "for p in sys.argv[1:]:",
+  "    try: print(' ', p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: print(' ', p, 'not installed')"), f)
+if (nzchar(py)) cat(system2(py, c(f, "pandas"), stdout = TRUE), sep = "\n")
+```

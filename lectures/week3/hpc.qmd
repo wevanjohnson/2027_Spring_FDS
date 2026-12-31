@@ -1,0 +1,440 @@
+---
+title: "High Performance Computing and Amarel"
+subtitle: "GSND 5345Q, Fundamentals of Data Science. A supplement to the OARC lecture"
+author: "W. Evan Johnson, Ph.D."
+date: "January 20, 2027"
+date-format: "MMMM D, YYYY"
+format:
+  beamer:
+    aspectratio: 169
+    slide-level: 2
+    pdf-engine: pdflatex
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{xcolor}
+        \setbeamercolor{frametitle}{fg=black}
+        \usepackage{graphicx}
+        \usebackgroundtemplate{\includegraphics[width=\paperwidth]{hpcFigs/RH_template_Page_2.png}}
+        \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+        \setbeamerfont{frametitle}{size=\huge}
+        \usepackage{tikz}
+        \AtBeginDocument{\author{W. Evan Johnson, Ph.D.\\
+          Professor, Division of Infectious Disease\\
+          Director, Center for Data Science\\
+          Associate Director, Center for Biomedical Informatics and Health AI\\
+          Rutgers University -- New Jersey Medical School}}
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+## Learning objectives
+\large
+By the end of this lecture you should be able to:
+
+* Explain what a computing cluster is, and when you need one
+* Tell a login node from a compute node, and use each one correctly
+* Connect to Amarel, the Rutgers cluster, by terminal and by web browser
+* Move files to and from Amarel, and choose where to store them
+* Load software, and run R or Python on a compute node
+* Submit, watch, and cancel a job with Slurm
+
+## Why this lecture?
+\large
+- A single RNA-seq study can need more memory and time than your laptop has
+- A cluster runs many jobs at once, and keeps going after you close your laptop
+- Amarel is **free** for all Rutgers students, staff, and faculty
+- Everything you learned in Unix works there, because Amarel runs Linux
+
+# What Is High Performance Computing?
+
+## Many computers working together
+\normalsize
+:::::: {.columns}
+::: {.column width="46%"}
+A **cluster** is a group of computers, called **nodes**, that share storage and a fast network.
+
+* **Core:** one worker inside a computer. A laptop has about 8 to 16
+* **Node:** one computer in the cluster
+* **GPU:** a chip that does many simple calculations at once, great for AI
+* **Scheduler:** decides whose work runs where, and when
+:::
+::: {.column width="52%"}
+\center
+![](hpcFigs/architecture.png){width="100%"}
+:::
+::::::
+
+## A short history
+\normalsize
+:::::: {.columns}
+::: {.column width="56%"}
+* **1945:** ENIAC runs its first big problem, a hydrogen bomb calculation. It was built to compute artillery tables
+* **1960s-70s:** Seymour Cray designs the fastest computers in the world, the CDC 6600 and the Cray-1
+* **1980s-90s:** machines with many processors, such as the Connection Machine, and clusters of ordinary computers
+* **2000s:** multi-core chips and GPUs
+* **2022:** Frontier is the first on the TOP500 list to pass one **exaflop**: $10^{18}$ calculations a second
+:::
+::: {.column width="40%"}
+\center
+![](hpcFigs/eniac.jpg){width="72%"}
+
+\scriptsize ENIAC
+
+![](hpcFigs/cray1.jpg){width="50%"}
+
+Cray-1
+:::
+::::::
+
+## Oxen or chickens?
+\large
+> "If you were plowing a field, which would you rather use: two strong oxen or 1024 chickens?"
+>
+> (attributed to Seymour Cray)
+
+Cray bet on the oxen: a few very fast processors. Today the chickens have won. Every top supercomputer uses thousands of processors at once.
+
+\vspace{0.1in}
+**The catch:** your work only goes faster if it can be split up. Aligning 100 samples splits easily. A single step that depends on the one before it does not.
+
+## Do you need a cluster?
+\normalsize
+| Your problem | Try first |
+|---|---|
+| Small data, slow code | Fix the code. A cluster does not make slow code fast |
+| Data larger than your laptop's memory | One node with more memory |
+| The same analysis on 100 samples | A **job array**: 100 small jobs |
+| Training a large AI model | A GPU node |
+| It takes all night on your laptop | A batch job, so you can close the laptop |
+
+# Amarel
+
+## Meet Amarel
+\normalsize
+:::::: {.columns}
+::: {.column width="50%"}
+* The Rutgers cluster, run by the Office of Advanced Research Computing (**OARC**)
+* Named for **Saul Amarel**, a pioneer in artificial intelligence who founded the Rutgers computer science department
+* Hundreds of nodes, including GPU and large-memory nodes, in Piscataway, Newark, and Camden
+* About half are bought by research groups. Others can use them when they are idle
+:::
+::: {.column width="46%"}
+\center
+![](hpcFigs/oarc.jpg){width="100%"}
+:::
+::::::
+
+## New in 2026: check the date on old instructions
+\large
+Amarel moved to a new operating system, Red Hat 9, in 2026. Many guides online, and some videos, describe the old one.
+
+* Software was reinstalled, so **module names and versions may differ**
+* The user guide moved: [https://go.rutgers.edu/hpc-user-guide](https://go.rutgers.edu/hpc-user-guide)
+* If you used Amarel before, your computer may warn that the **host key changed**. OARC says to expect this. If you are not sure, email them first
+
+## Before you connect
+\large
+1. **Request an account:** [Amarel access request](https://it.rutgers.edu/research-computing/amarel-cluster-access-request/)
+2. **Off campus? Connect to the VPN first**, with the Cisco Secure Client app: [VPN instructions](https://it.rutgers.edu/virtual-private-network/). The VPN in your web browser does not work for OnDemand
+3. Your username is your **NetID**, with your NetID password
+
+\vspace{0.1in}
+Need help? Email **help@oarc.rutgers.edu** from your Rutgers address. Include your job ID and the full error message.
+
+## Login nodes and compute nodes
+\normalsize
+| | Login node | Compute node |
+|---|---|---|
+| **How you get there** | When you connect | Ask Slurm for one |
+| **What the prompt says** | `[NetID@amarel1 ~]$` | `[NetID@halk0053 ~]$` |
+| **Use it to** | Edit files, move data, submit jobs | Run R, Python, and everything else |
+
+\large
+\vspace{0.1in}
+**The one rule to remember:** do not run analyses on a login node. Everyone shares it, and OARC may stop your program.
+
+Not sure where you are? Type `hostname`.
+
+# Connect
+
+## Way 1: from your terminal
+\normalsize
+```bash
+ssh NetID@amarel.rutgers.edu
+```
+
+* Type your password. It stays invisible, and that is normal
+* The first time, you are asked if you trust the computer. Type `yes`
+* Type `exit` to leave
+
+| Campus | Address |
+|---|---|
+| Piscataway | `amarel.rutgers.edu` |
+| Newark | `amareln.rutgers.edu` |
+| Camden | `amarelc.rutgers.edu` |
+
+On Windows, use the same command in WSL or PowerShell.
+
+## Way 2: OnDemand, in your web browser
+\normalsize
+**Open OnDemand** gives you files, a terminal, a Linux desktop, RStudio, and Jupyter, with nothing to install.
+
+1. Connect to the VPN, and open [https://amarel.hpc.rutgers.edu](https://amarel.hpc.rutgers.edu) (Newark: [https://amareln.hpc.rutgers.edu](https://amareln.hpc.rutgers.edu))
+2. **Files**, then *Home Directory*: upload, download, and edit files
+3. **Clusters**: open a terminal
+4. **Interactive Apps**: choose *RStudio Server*, *Jupyter*, or *Amarel Desktop*
+5. Fill in hours, cores, and memory. Start small: 1 core and 2 hours
+6. Click **Launch**, wait for the job to start, and then connect
+
+\vspace{0.05in}
+When you finish, click **Delete** under *My Interactive Sessions*. Closing the tab does not end the job.
+
+# Files and Software
+
+## Where to keep your files
+\normalsize
+| Place | Size | Use it for | Watch out |
+|-------------|----------|----------------|------------------------|
+| `/home/NetID` | 100 GB | Code and important results | Not for big data |
+| `/scratch/NetID` | 1 TB | Data for running jobs | **Files not used for 90 days are deleted.** No backup |
+| `/projects` | Varies | Data shared by a lab | Your lab must have one |
+
+\large
+\vspace{0.05in}
+Copy data to scratch, run your job there, then move the results out.
+
+**Patient data:** ask OARC and your IRB first. Do not put identifiable data on Amarel unless they approve it.
+
+## Move files
+\normalsize
+Run these on **your own computer**, not on Amarel:
+
+```bash
+# send a file to Amarel
+scp patients.csv NetID@amarel.rutgers.edu:/home/NetID/
+
+# bring results back (the dot means "here")
+scp NetID@amarel.rutgers.edu:/home/NetID/results.csv .
+
+# a whole folder: only copies what changed
+rsync -avz my-project NetID@amarel.rutgers.edu:/home/NetID/
+```
+
+For a few small files, the OnDemand **Files** page is easiest.
+
+## Load software with modules
+\normalsize
+Programs are installed, but you must turn them on each time.
+
+```bash
+module avail            # what is ready to load
+module spider R         # search for R, and see how to load it
+module load R           # turn it on (the exact name may differ)
+module list             # what is on now
+module purge            # turn everything off
+```
+
+Write down the version you used, for example `module load NAME/VERSION`. Your results will be easier to repeat.
+
+# Run Your Work with Slurm
+
+## Slurm shares the cluster
+\large
+**Slurm** is the scheduler. You ask for time, cores, and memory, and it finds a node for you.
+
+| Kind of job | Command | Best for |
+|---|---|---|
+| **Interactive** | `srun --pty bash` | Testing and exploring |
+| **Batch** | `sbatch job.sh` | Real work, long runs, many samples |
+
+\vspace{0.05in}
+**If you do not ask, you get little:** 1 core, 4 GB of memory, and only **2 minutes**. Always set a time.
+
+## An interactive session
+\normalsize
+```bash
+srun --partition=main --cpus-per-task=1 --mem=4G \
+     --time=01:00:00 --pty bash
+
+hostname               # check: you should not be on amarel1
+module load R
+R
+exit                   # give the node back when you are done
+```
+
+The `\` at the end of a line means the command continues on the next line.
+
+## A batch job script
+\small
+```bash
+#!/bin/bash
+#SBATCH --job-name=mean_age
+#SBATCH --partition=main
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=4G
+#SBATCH --time=00:10:00
+#SBATCH --output=mean_age_%j.out
+
+module purge
+module load R        # check the exact name with: module spider R
+
+Rscript mean_age.R
+```
+
+The `#SBATCH` lines are your request to Slurm. They go **before** any other commands. For Python, see `job_python.sh`.
+
+## Submit it, and watch it
+\normalsize
+```bash
+sbatch job_r.sh           # submit. Slurm prints a job ID
+squeue --me               # is it waiting (PD) or running (R)?
+cat mean_age_JOBID.out    # read the output
+scancel JOBID             # stop it
+```
+
+**When it is done, see what it really used:**
+
+```bash
+sacct -j JOBID --format=JobID,State,Elapsed,MaxRSS,ReqMem
+```
+
+`MaxRSS` is the most memory it used. Ask for a little more than that next time. Smaller requests start sooner.
+
+## Many samples: job arrays
+\normalsize
+One script, 10 jobs. Each gets its own number in `$SLURM_ARRAY_TASK_ID`.
+
+```bash
+#!/bin/bash
+#SBATCH --job-name=samples
+#SBATCH --partition=main
+#SBATCH --array=1-10
+#SBATCH --mem=4G
+#SBATCH --time=00:30:00
+#SBATCH --output=sample_%A_%a.out
+
+module load R
+Rscript analyze.R sample_${SLURM_ARRAY_TASK_ID}.csv
+```
+
+Test with `--array=1` first. A mistake in 100 jobs is 100 mistakes.
+
+## Partitions and limits
+\normalsize
+A **partition** is a group of nodes with its own rules. Check them with `sinfo -s`.
+
+| Partition | For | Longest job |
+|---|---|---|
+| `main` | Most work | 3 days |
+| `gpu` | GPUs. Add `--gres=gpu:1` | 3 days |
+| `mem` | Very large memory | 3 days |
+
+\vspace{0.05in}
+Jobs in `main` may run on nodes that a lab owns. If the lab needs them, your job can be stopped and started again, so save your progress in long jobs.
+
+## When a job fails
+\normalsize
+| What you see | What it usually means |
+|---|---|
+| `Permission denied` when you log in | Wrong password, or no account yet |
+| Connection timed out | You are off campus without the VPN |
+| `command not found` | You forgot `module load` in the script |
+| `OUT_OF_MEMORY` | Raise `--mem` |
+| `TIMEOUT` | Raise `--time` |
+| Waiting a long time (`PD`) | Ask for fewer cores, less memory, or less time |
+| `No such file or directory` | Check the path. Jobs start in the folder you submitted from |
+
+# Before You Go
+
+## Your turn
+\large
+The files are in the course folder at `lectures/week3/slurm-examples`.
+
+1. Log in to Amarel, and type `hostname`. Which kind of node is it?
+2. Copy the `slurm-examples` folder to your home folder
+3. Find the name of the R or Python module, and fix the script if needed
+4. Submit the job, and find its output. What is the mean age?
+5. Use `sacct` to see how much memory it used
+
+## Be a good neighbor
+\large
+* Run analyses on compute nodes, never on login nodes
+* Ask only for what you need, and end sessions you are not using
+* Test on one small sample before you run them all
+* Do not check `squeue` over and over in a loop. Once a minute is plenty
+* Clean up `/scratch` when a project is done
+* If you publish, thank OARC
+
+## Summary
+\large
+* A cluster is many computers that share storage and a scheduler
+* Log in with `ssh` or OnDemand, and use the VPN off campus
+* Login nodes are for preparing. Compute nodes are for running
+* Keep code in `/home`, and working data in `/scratch`
+* Load software with `module load`
+* `sbatch` to submit, `squeue` to watch, `sacct` to review
+* Next lecture: Git and GitHub
+
+## Before next lecture: Git and GitHub
+\large
+For Monday, January 25:
+
+1. Make a free account at [https://github.com](https://github.com). Choose a short, professional name. Future employers may see it
+2. Check for Git: in your terminal, type `git --version`
+    + **Mac:** if it is missing, your Mac offers to install it. Say yes
+    + **Windows:** install it from [https://git-scm.com](https://git-scm.com), so Positron can use it. Ubuntu in WSL usually has its own copy
+
+## References
+\small
+**Amarel and Slurm**
+
+* OARC. *Amarel User Guide*. <https://go.rutgers.edu/hpc-user-guide>. Checked December 31, 2026
+* Arias PG (2026). *A Quick Intro to the Amarel Cluster*. OARC, Rutgers University
+* SchedMD. *Slurm documentation*. <https://slurm.schedmd.com>
+
+**History**
+
+* Sood A, Forster RA, Archer BJ, Little RC (2021). Neutronics calculation advances at Los Alamos. <https://arxiv.org/abs/2103.06260>
+* TOP500, the list of the fastest supercomputers. <https://top500.org>
+* Photos of ENIAC and the Cray-1: Wikimedia Commons. Cluster photo: OARC
+
+## AI use statement
+\Large
+Claude (Anthropic) was used to help format, create, and refine these slides.
+
+\large
+The course team is responsible for the content. If you find a mistake, please tell us!
+
+## Python version
+\Large
+Slurm works the same way for R and Python.
+
+\large
+`lectures/week3/slurm-examples/` has a job script and an analysis script for each.
+
+## Session info
+\small
+```{r}
+#| label: session
+#| echo: false
+# R version, system, and the packages this lecture loads
+s <- sessionInfo()
+cat(s$R.version$version.string, "\n", s$running, "\n", sep = "")
+for (p in s$otherPkgs) cat(" ", p$Package, p$Version, "\n")
+
+# Python version and packages (uses the Python that Quarto is set to use)
+py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
+f <- tempfile(fileext = ".py")
+writeLines(c(
+  "import sys, platform",
+  "from importlib import metadata",
+  "print('\\nPython', platform.python_version())",
+  "for p in sys.argv[1:]:",
+  "    try: print(' ', p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: print(' ', p, 'not installed')"), f)
+if (nzchar(py)) cat(system2(py, c(f, "pandas"), stdout = TRUE), sep = "\n")
+```
