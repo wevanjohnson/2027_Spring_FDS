@@ -730,62 +730,40 @@ A made-up example, not the real screens: a detector catches 90% of fake papers a
 * A flag is a question, not a verdict. Share code, label simulated data, keep raw data
 * Next lecture: Data Science Ethics
 
-## References
-\footnotesize
-- Baker M. 1,500 scientists lift the lid on reproducibility. *Nature*, 2016
-- Baggerly KA, Coombes KR. Deriving chemosensitivity from cell lines. *Annals of Applied Statistics*, 2009
-- Bild AH, et al. A field guide to genomics research. *PLOS Biology*, 2014
-- Camerer CF, et al. Evaluating the replicability of social science experiments in *Nature* and *Science* between 2010 and 2015. *Nature Human Behaviour*, 2018
-- Ioannidis JPA. Why most published research findings are false. *PLOS Medicine*, 2005
-- Markowetz F. Five selfish reasons to work reproducibly. *Genome Biology*, 2015
-- Nosek BA, et al. Promoting an open research culture. *Science*, 2015
-- Open Science Collaboration. Estimating the reproducibility of psychological science. *Science*, 2015
-- Patil P, Peng RD, Leek JT. What should researchers expect when they replicate studies? *Perspectives on Psychological Science*, 2016
-- Prinz F, Schlange T, Asadullah K. Believe it or not: how much can we rely on published data on potential drug targets? *Nature Reviews Drug Discovery*, 2011
-
-## References: science policy and the news
-\footnotesize
-Checked December 31, 2026. This story is moving fast!
-
-- [Executive Order 14303, Restoring Gold Standard Science](https://www.govinfo.gov/content/pkg/FR-2025-05-29/html/2025-09802.htm), May 23, 2025
-- For and against the order: [American Institute of Physics summary](https://www.aip.org/fyi/ruse-or-reform-scientists-debate-trumps-gold-standard-science-order), [Center for Open Science statement](https://www.cos.io/about/news/cos-statement-on-restoring-gold-standard-science-executive-order), [Stand Up for Science open letter](https://www.standupforscience.net/open-letter-in-support-of-science)
-- [The MAHA report's missing studies](https://www.notus.org/health-science/make-america-healthy-again-report-citation-errors), NOTUS, May 2025
-- [NIH's R3PEATS program](https://www.insidehighered.com/news/government/science-research-policy/2026/09/28/nih-launches-174m-replicability-reproducibility), Inside Higher Ed, September 28, 2026
-- [NIH public access policy guide](https://osc.universityofcalifornia.edu/scholarly-publishing/policies-legislation/nih-public-access-2025/) and [NIH request for comment on publishing fees](https://grants.nih.gov/grants/guide/notice-files/NOT-OD-25-138.html)
-- The AI screens: [Blacklight](https://blacklight.science/posts/papers-report-rng-data/), [Metascience Observatory](https://metascienceobservatory.org/scaling-forensic-metascience/findings/rng-analytics), [the pushback](https://casrai.org/news/ai-sleuths-fraud-lists-draw-pushback-blacklight-metascience-observatory-2026), [NIH's response](https://www.lawcommentary.com/articles/nih-research-fraud-ai-flags-scientific-papers)
-
-## AI use statement
-\Large
-Claude (Anthropic) was used to help format, create, and refine these slides.
-
-\large
-The course team is responsible for the content. If you find a mistake, please tell us!
-
-## Python version
-\Large
-All code from this lecture, in Python:
-
-`python/week8/open_science.ipynb`
-
-## Session info
-\small
 ```{r}
-#| label: session
-#| echo: false
-# R version, system, and the packages this lecture loads
+#| label: software
+#| include: false
+# Software versions, listed on the Acknowledgements slide
 s <- sessionInfo()
-cat(s$R.version$version.string, "\n", s$running, "\n", sep = "")
-for (p in s$otherPkgs) cat(" ", p$Package, p$Version, "\n")
-
-# Python version and packages (uses the Python that Quarto is set to use)
+pk <- s$otherPkgs
+software <- c(s$R.version$version.string, vapply(pk, function(p) paste(p$Package, p$Version), ""))
 py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
 f <- tempfile(fileext = ".py")
 writeLines(c(
   "import sys, platform",
   "from importlib import metadata",
-  "print('\\nPython', platform.python_version())",
+  "print('Python', platform.python_version())",
   "for p in sys.argv[1:]:",
-  "    try: print(' ', p, metadata.version(p))",
-  "    except metadata.PackageNotFoundError: print(' ', p, 'not installed')"), f)
-if (nzchar(py)) cat(system2(py, c(f, "numpy", "scipy"), stdout = TRUE), sep = "\n")
+  "    try: print(p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: pass"), f)
+if (nzchar(py)) software <- c(software, system2(py, c(f, "numpy", "scipy"), stdout = TRUE))
+software <- paste(software, collapse = ", ")
 ```
+
+## Acknowledgements
+\tiny
+**Papers.** Baker, *Nature* (2016); Baggerly and Coombes, *Ann Appl Stat* (2009); Bild et al., *PLOS Biol* (2014); Camerer et al., *Nat Hum Behav* (2018); Ioannidis, *PLOS Med* (2005); Markowetz, *Genome Biol* (2015); Nosek et al., *Science* (2015); Open Science Collaboration, *Science* (2015); Patil, Peng, Leek, *Perspect Psychol Sci* (2016); Prinz, Schlange, Asadullah, *Nat Rev Drug Discov* (2011).
+
+\vspace{0.04in}
+**Policy and news (checked December 31, 2026).** [Executive Order 14303](https://www.govinfo.gov/content/pkg/FR-2025-05-29/html/2025-09802.htm) (May 23, 2025), and views for and against it: [AIP summary](https://www.aip.org/fyi/ruse-or-reform-scientists-debate-trumps-gold-standard-science-order), [Center for Open Science](https://www.cos.io/about/news/cos-statement-on-restoring-gold-standard-science-executive-order), [Stand Up for Science](https://www.standupforscience.net/open-letter-in-support-of-science). [The MAHA report's missing studies](https://www.notus.org/health-science/make-america-healthy-again-report-citation-errors), NOTUS. [NIH's R3PEATS program](https://www.insidehighered.com/news/government/science-research-policy/2026/09/28/nih-launches-174m-replicability-reproducibility), Inside Higher Ed. [NIH public access guide](https://osc.universityofcalifornia.edu/scholarly-publishing/policies-legislation/nih-public-access-2025/) and [request for comment on fees](https://grants.nih.gov/grants/guide/notice-files/NOT-OD-25-138.html). AI screens: [Blacklight](https://blacklight.science/posts/papers-report-rng-data/), [Metascience Observatory](https://metascienceobservatory.org/scaling-forensic-metascience/findings/rng-analytics), [the pushback](https://casrai.org/news/ai-sleuths-fraud-lists-draw-pushback-blacklight-metascience-observatory-2026), [NIH's response](https://www.lawcommentary.com/articles/nih-research-fraud-ai-flags-scientific-papers).
+
+\vspace{0.04in}
+**Python version.** `python/week8/open_science.ipynb` has every Python example from today.
+
+\vspace{0.04in}
+**AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!
+
+\vspace{0.04in}
+**Software.** `r software`.
+
+\par

@@ -449,51 +449,40 @@ wsl --install
 * Install a package once, then load it in each script
 * Next lecture: Introduction to coding in R and Python
 
-## References
-\small
-**Books**
-
-* Wickham H, Çetinkaya-Rundel M, Grolemund G (2023). *R for Data Science*, 2nd edition. O'Reilly. <https://r4ds.hadley.nz>
-* McKinney W (2022). *Python for Data Analysis*, 3rd edition. O'Reilly. <https://wesmckinney.com/book/>
-
-**Data and other sources**
-
-* Positron documentation. <https://positron.posit.co>
-* R Core Team. *R: A Language and Environment for Statistical Computing*. <https://www.R-project.org/>
-* `ToothGrowth` data: Crampton EW (1947). *Journal of Nutrition* 33(5):491-504
-
-## AI use statement
-\Large
-Claude (Anthropic) was used to help format, create, and refine these slides.
-
-\large
-The course team is responsible for the content. If you find a mistake, please tell us!
-
-## Python version
-\Large
-Both scripts and the data are in:
-
-`lectures/week1/my-first-project/`
-
-## Session info
-\small
 ```{r}
-#| label: session
-#| echo: false
-# R version, system, and the packages this lecture loads
+#| label: software
+#| include: false
+# Software versions, listed on the Acknowledgements slide
 s <- sessionInfo()
-cat(s$R.version$version.string, "\n", s$running, "\n", sep = "")
-for (p in s$otherPkgs) cat(" ", p$Package, p$Version, "\n")
-
-# Python version and packages (uses the Python that Quarto is set to use)
+pk <- s$otherPkgs
+software <- c(s$R.version$version.string, vapply(pk, function(p) paste(p$Package, p$Version), ""))
 py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
 f <- tempfile(fileext = ".py")
 writeLines(c(
   "import sys, platform",
   "from importlib import metadata",
-  "print('\\nPython', platform.python_version())",
+  "print('Python', platform.python_version())",
   "for p in sys.argv[1:]:",
-  "    try: print(' ', p, metadata.version(p))",
-  "    except metadata.PackageNotFoundError: print(' ', p, 'not installed')"), f)
-if (nzchar(py)) cat(system2(py, c(f, "pandas", "matplotlib"), stdout = TRUE), sep = "\n")
+  "    try: print(p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: pass"), f)
+if (nzchar(py)) software <- c(software, system2(py, c(f, "pandas", "matplotlib"), stdout = TRUE))
+software <- paste(software, collapse = ", ")
 ```
+
+## Acknowledgements
+\tiny
+**References.** Wickham, Çetinkaya-Rundel, Grolemund, *R for Data Science*, 2nd ed. (2023), <https://r4ds.hadley.nz>; McKinney, *Python for Data Analysis*, 3rd ed. (2022), <https://wesmckinney.com/book/>.
+
+\vspace{0.04in}
+**Data and other sources.** `ToothGrowth`: Crampton (1947), *J Nutrition* 33(5):491-504. Positron documentation, <https://positron.posit.co>. R Core Team, *R: A Language and Environment for Statistical Computing*, <https://www.R-project.org/>.
+
+\vspace{0.04in}
+**Python version.** Both scripts and the data are in `lectures/week1/my-first-project/`.
+
+\vspace{0.04in}
+**AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!
+
+\vspace{0.04in}
+**Software.** `r software`.
+
+\par

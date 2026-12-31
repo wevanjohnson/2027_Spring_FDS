@@ -174,8 +174,10 @@ A small, made-up clinic file. **What is wrong here?**
 
 ```{r}
 #| label: r-3
-visits <- read.csv(
-  "clinic/clinic_visits.csv")
+f <- system.file("extdata",
+  "clinic_visits.csv",
+  package = "cdslabs")
+visits <- read.csv(f)
 visits
 mean(visits$weight, na.rm = TRUE)
 ```
@@ -213,8 +215,7 @@ round(float(visits["weight"].mean()), 1)
 
 ```{r}
 #| label: r-4
-visits <- read.csv(
-  "clinic/clinic_visits.csv",
+visits <- read.csv(f,
   colClasses = c(id = "character"),
   na.strings = c("", "-99", "not done"))
 visits
@@ -1094,7 +1095,7 @@ by_run["tissue"].reindex(want).tolist()
 
 ## Your turn
 \large
-Use `clinic_visits.csv` and the TB airway data. Pick R or Python.
+Use `clinic_visits.csv` and the TB airway data, both in `cdslabs`. Pick R or Python.
 
 1. Read the clinic file so that the IDs, dates, and missing values are all correct
 2. How many days are between the first and the last visit?
@@ -1141,62 +1142,40 @@ install.packages(c("tidyverse", "readxl"))
 pip install pandas openpyxl
 ```
 
-## References
-\footnotesize
-**Books**
-
-* Irizarry RA (2020). *Introduction to Data Science*. Chapman and Hall/CRC. <https://rafalab.github.io/dsbook/> (parts of this lecture are adapted from it)
-* Wickham H (2019). *Advanced R*, 2nd edition. Chapman and Hall/CRC. <https://adv-r.hadley.nz> (the train example)
-* McKinney W (2022). *Python for Data Analysis*, 3rd edition. O'Reilly. <https://wesmckinney.com/book/>
-
-**Papers**
-
-* Ziemann M, Eren Y, El-Osta A (2016). Gene name errors are widespread in the scientific literature. *Genome Biology* 17:177
-* Bruford EA, et al. (2020). Guidelines for human gene nomenclature. *Nature Genetics* 52:754-758
-* Broman KW, Woo KH (2018). Data organization in spreadsheets. *The American Statistician* 72(1):2-10
-
-## References, continued
-\footnotesize
-**Data and software**
-
-* Airway microbiome in TB: Botero LE, et al. (2014). Respiratory tract clinical sample selection for microbiota analysis in patients with pulmonary tuberculosis. *Microbiome* 2:29. NCBI BioProject PRJNA242354
-* Johnson WE. `cdslabs`: datasets for data science courses. <https://github.com/wevanjohnson/cdslabs>
-* Morgan M, Obenchain V, Hester J, Pagès H. `SummarizedExperiment`. Bioconductor. <https://bioconductor.org/packages/SummarizedExperiment>
-* The clinic file is made up for this lecture
-
-## AI use statement
-\Large
-Claude (Anthropic) was used to help format, create, and refine these slides.
-
-\large
-The course team is responsible for the content. If you find a mistake, please tell us!
-
-## Python version
-\large
-Every Python example from today is in a notebook you can run in Positron:
-
-`python/week5/data_structures.ipynb`
-
-## Session info
-\small
 ```{r}
-#| label: session
-#| echo: false
-# R version, system, and the packages this lecture loads
+#| label: software
+#| include: false
+# Software versions, listed on the Acknowledgements slide
 s <- sessionInfo()
-cat(s$R.version$version.string, "\n", s$running, "\n", sep = "")
-for (p in s$otherPkgs[c("cdslabs", "tibble", "SummarizedExperiment")])
-  cat(" ", p$Package, p$Version, "\n")
-
-# Python version and packages (uses the Python that Quarto is set to use)
+pk <- s$otherPkgs[c("cdslabs", "tibble", "SummarizedExperiment")]
+software <- c(s$R.version$version.string, vapply(pk, function(p) paste(p$Package, p$Version), ""))
 py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
 f <- tempfile(fileext = ".py")
 writeLines(c(
   "import sys, platform",
   "from importlib import metadata",
-  "print('\\nPython', platform.python_version())",
+  "print('Python', platform.python_version())",
   "for p in sys.argv[1:]:",
-  "    try: print(' ', p, metadata.version(p))",
-  "    except metadata.PackageNotFoundError: print(' ', p, 'not installed')"), f)
-if (nzchar(py)) cat(system2(py, c(f, "pandas", "numpy", "scipy"), stdout = TRUE), sep = "\n")
+  "    try: print(p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: pass"), f)
+if (nzchar(py)) software <- c(software, system2(py, c(f, "pandas", "numpy", "scipy"), stdout = TRUE))
+software <- paste(software, collapse = ", ")
 ```
+
+## Acknowledgements
+\tiny
+**References.** Parts of this lecture are adapted from Irizarry, *Introduction to Data Science* (2020), <https://rafalab.github.io/dsbook/>. The train example is from Wickham, *Advanced R*, 2nd ed. (2019), <https://adv-r.hadley.nz>. Also McKinney, *Python for Data Analysis*, 3rd ed. (2022), <https://wesmckinney.com/book/>. Ziemann et al. (2016), Gene name errors, *Genome Biology* 17:177; Bruford et al. (2020), Gene nomenclature, *Nature Genetics* 52:754-758; Broman and Woo (2018), Data organization in spreadsheets, *The American Statistician* 72(1):2-10.
+
+\vspace{0.04in}
+**Data and other sources.** TB airway microbiome: Botero et al. (2014), *Microbiome* 2:29 (NCBI PRJNA242354); `cdslabs`, <https://github.com/wevanjohnson/cdslabs>. `SummarizedExperiment` (Morgan et al.), <https://bioconductor.org/packages/SummarizedExperiment>. `clinic_visits.csv` is made up, and is in `cdslabs`.
+
+\vspace{0.04in}
+**Python version.** `python/week5/data_structures.ipynb` has every Python example from today.
+
+\vspace{0.04in}
+**AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!
+
+\vspace{0.04in}
+**Software.** `r software`.
+
+\par

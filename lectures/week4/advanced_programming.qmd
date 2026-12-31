@@ -1277,60 +1277,40 @@ Open the folder `lectures/week4/my-functions/`. Pick R or Python.
 * Make it right, then clear, then fast
 * Next lecture, Monday, February 1: Quarto and data structures
 
-## References
-\footnotesize
-**Books**
-
-* Wickham H (2019). *Advanced R*, 2nd edition. Chapman and Hall/CRC. <https://adv-r.hadley.nz>
-* Wickham H, Bryan J (2023). *R Packages*, 2nd edition. O'Reilly. The testing chapters. <https://r-pkgs.org>
-* Irizarry RA (2020). *Introduction to Data Science*. Chapman and Hall/CRC. <https://rafalab.github.io/dsbook/>
-* McKinney W (2022). *Python for Data Analysis*, 3rd edition. O'Reilly. <https://wesmckinney.com/book/>
-
-**Paper**
-
-* Wilson G, et al. (2017). Good enough practices in scientific computing. *PLOS Computational Biology* 13(6):e1005510
-
-## References, continued
-\small
-**Data and other sources**
-
-* `murders` data: Irizarry RA, Gill A. `dslabs`. <https://CRAN.R-project.org/package=dslabs>, from `cdslabs`: <https://github.com/wevanjohnson/cdslabs>
-* `testthat`: <https://testthat.r-lib.org>. `pytest`: <https://docs.pytest.org>
-
-## AI use statement
-\Large
-Claude (Anthropic) was used to help format, create, and refine these slides.
-
-\large
-The course team is responsible for the content. If you find a mistake, please tell us!
-
-## Python version
-\large
-Every Python example from today is in a notebook you can run in Positron:
-
-`python/week4/advanced_programming.ipynb`
-
-The practice functions and tests, for both languages, are in `lectures/week4/my-functions/`.
-
-## Session info
-\small
 ```{r}
-#| label: session
-#| echo: false
-# R version, system, and the packages this lecture loads
+#| label: software
+#| include: false
+# Software versions, listed on the Acknowledgements slide
 s <- sessionInfo()
-cat(s$R.version$version.string, "\n", s$running, "\n", sep = "")
-for (p in s$otherPkgs) cat(" ", p$Package, p$Version, "\n")
-
-# Python version and packages (uses the Python that Quarto is set to use)
+pk <- s$otherPkgs
+software <- c(s$R.version$version.string, vapply(pk, function(p) paste(p$Package, p$Version), ""))
 py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
 f <- tempfile(fileext = ".py")
 writeLines(c(
   "import sys, platform",
   "from importlib import metadata",
-  "print('\\nPython', platform.python_version())",
+  "print('Python', platform.python_version())",
   "for p in sys.argv[1:]:",
-  "    try: print(' ', p, metadata.version(p))",
-  "    except metadata.PackageNotFoundError: print(' ', p, 'not installed')"), f)
-if (nzchar(py)) cat(system2(py, c(f, "pandas", "numpy"), stdout = TRUE), sep = "\n")
+  "    try: print(p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: pass"), f)
+if (nzchar(py)) software <- c(software, system2(py, c(f, "pandas", "numpy"), stdout = TRUE))
+software <- paste(software, collapse = ", ")
 ```
+
+## Acknowledgements
+\tiny
+**References.** Wickham, *Advanced R*, 2nd ed. (2019), <https://adv-r.hadley.nz>; Wickham and Bryan, *R Packages*, 2nd ed., the testing chapters (2023), <https://r-pkgs.org>; Irizarry, *Introduction to Data Science* (2020), <https://rafalab.github.io/dsbook/>; McKinney, *Python for Data Analysis*, 3rd ed. (2022), <https://wesmckinney.com/book/>. Wilson et al. (2017), Good enough practices in scientific computing, *PLOS Comput Biol* 13(6):e1005510.
+
+\vspace{0.04in}
+**Data and other sources.** `murders`: `dslabs` (Irizarry and Gill), <https://CRAN.R-project.org/package=dslabs>, from `cdslabs`, <https://github.com/wevanjohnson/cdslabs>. `testthat`, <https://testthat.r-lib.org>; `pytest`, <https://docs.pytest.org>.
+
+\vspace{0.04in}
+**Python version.** `python/week4/advanced_programming.ipynb` has every Python example from today. The practice functions and tests, for both languages, are in `lectures/week4/my-functions/`.
+
+\vspace{0.04in}
+**AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!
+
+\vspace{0.04in}
+**Software.** `r software`.
+
+\par

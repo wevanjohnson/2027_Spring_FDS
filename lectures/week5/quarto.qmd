@@ -657,27 +657,6 @@ Before you submit, render it one last time and look at the result.
 5. *R for Data Science*, Quarto chapter: <https://r4ds.hadley.nz/quarto>
 6. [LaTeX command guide](https://www.bu.edu/math/files/2013/08/LongTeX1.pdf) for equations (PDF, Boston University)
 
-## References
-\footnotesize
-**Books**
-
-* Wickham H, Çetinkaya-Rundel M, Grolemund G (2023). *R for Data Science*, 2nd edition. O'Reilly. <https://r4ds.hadley.nz>
-* Irizarry RA (2020). *Introduction to Data Science*. Chapman and Hall/CRC. <https://rafalab.github.io/dsbook/>
-
-**Data and other sources**
-
-* Parts of this lecture are adapted from: Brown R (2026). *Notes 3: Quarto*. Math 3190, Fundamentals of Data Science, Southern Utah University
-* Knuth DE (1984). Literate programming. *The Computer Journal* 27(2):97-111
-* Quarto guide. <https://quarto.org/docs/guide/>
-* `ToothGrowth` data: Crampton EW (1947). *Journal of Nutrition* 33(5):491-504
-
-## AI use statement
-\Large
-Claude (Anthropic) was used to help format, create, and refine these slides.
-
-\large
-The course team is responsible for the content. If you find a mistake, please tell us!
-
 ## Install these before next time
 **R**
 
@@ -694,25 +673,37 @@ install.packages("shiny")
 pip install pandas matplotlib seaborn shiny
 ```
 
-## Session info
-\small
 ```{r}
-#| label: session
-#| echo: false
-# R version, system, and the packages this lecture loads
+#| label: software
+#| include: false
+# Software versions, listed on the Acknowledgements slide
 s <- sessionInfo()
-cat(s$R.version$version.string, "\n", s$running, "\n", sep = "")
-for (p in s$otherPkgs) cat(" ", p$Package, p$Version, "\n")
-
-# Python version and packages (uses the Python that Quarto is set to use)
+pk <- s$otherPkgs
+software <- c(s$R.version$version.string, vapply(pk, function(p) paste(p$Package, p$Version), ""))
 py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
 f <- tempfile(fileext = ".py")
 writeLines(c(
   "import sys, platform",
   "from importlib import metadata",
-  "print('\\nPython', platform.python_version())",
+  "print('Python', platform.python_version())",
   "for p in sys.argv[1:]:",
-  "    try: print(' ', p, metadata.version(p))",
-  "    except metadata.PackageNotFoundError: print(' ', p, 'not installed')"), f)
-if (nzchar(py)) cat(system2(py, c(f, "pandas", "matplotlib"), stdout = TRUE), sep = "\n")
+  "    try: print(p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: pass"), f)
+if (nzchar(py)) software <- c(software, system2(py, c(f, "pandas", "matplotlib"), stdout = TRUE))
+software <- paste(software, collapse = ", ")
 ```
+
+## Acknowledgements
+\tiny
+**References.** Parts of this lecture are adapted from Brown R (2026), *Notes 3: Quarto*, Math 3190, Fundamentals of Data Science, Southern Utah University. Also Wickham, Çetinkaya-Rundel, Grolemund, *R for Data Science*, 2nd ed. (2023), <https://r4ds.hadley.nz>; Irizarry, *Introduction to Data Science* (2020), <https://rafalab.github.io/dsbook/>. Knuth (1984), Literate programming, *The Computer Journal* 27(2):97-111. Quarto guide, <https://quarto.org/docs/guide/>.
+
+\vspace{0.04in}
+**Data and other sources.** `ToothGrowth`: Crampton (1947), *J Nutrition* 33(5):491-504.
+
+\vspace{0.04in}
+**AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!
+
+\vspace{0.04in}
+**Software.** `r software`.
+
+\par

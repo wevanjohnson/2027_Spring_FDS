@@ -1504,63 +1504,40 @@ pip install build pytest
 
 * Bring a function or two that you would like to reuse. It will become your package
 
-## References
-\footnotesize
-**Books**
-
-* Wickham H, Çetinkaya-Rundel M, Grolemund G (2023). *R for Data Science*, 2nd edition. O'Reilly. <https://r4ds.hadley.nz>
-* Irizarry RA (2020). *Introduction to Data Science*. Chapman and Hall/CRC. <https://rafalab.github.io/dsbook/> (parts of this lecture are adapted from it)
-* McKinney W (2022). *Python for Data Analysis*, 3rd edition. O'Reilly. <https://wesmckinney.com/book/>
-
-**Papers**
-
-* Wickham H (2014). Tidy data. *Journal of Statistical Software* 59(10):1-23
-* Wickham H, et al. (2019). Welcome to the tidyverse. *Journal of Open Source Software* 4(43):1686
-
-**Cheat sheets:** dplyr and tidyr, <https://posit.co/resources/cheatsheets/>. pandas, <https://pandas.pydata.org/Pandas_Cheat_Sheet.pdf>
-
-## References, continued
-\footnotesize
-**Data**
-
-* `gapminder` and the fertility example: Gapminder, <https://www.gapminder.org>, prepared for `dslabs` by Irizarry RA and Gill A. <https://CRAN.R-project.org/package=dslabs>
-* Airway microbiome in TB: Botero LE, et al. (2014). Respiratory tract clinical sample selection for microbiota analysis in patients with pulmonary tuberculosis. *Microbiome* 2:29
-* Johnson WE. `cdslabs`: datasets for data science courses. <https://github.com/wevanjohnson/cdslabs>
-* The small lab and patient tables are made up for this lecture
-
-## AI use statement
-\Large
-Claude (Anthropic) was used to help format, create, and refine these slides.
-
-\large
-The course team is responsible for the content. If you find a mistake, please tell us!
-
-## Python version
-\large
-Every Python example from today is in a notebook you can run in Positron:
-
-`python/week5/data_wrangling.ipynb`
-
-## Session info
-\small
 ```{r}
-#| label: session
-#| echo: false
-# R version, system, and the packages this lecture loads
+#| label: software
+#| include: false
+# Software versions, listed on the Acknowledgements slide
 s <- sessionInfo()
-cat(s$R.version$version.string, "\n", s$running, "\n", sep = "")
-for (p in s$otherPkgs[c("cdslabs", "tidyverse", "dplyr", "tidyr", "ggplot2")])
-  cat(" ", p$Package, p$Version, "\n")
-
-# Python version and packages (uses the Python that Quarto is set to use)
+pk <- s$otherPkgs[c("cdslabs", "tidyverse", "dplyr", "tidyr", "ggplot2")]
+software <- c(s$R.version$version.string, vapply(pk, function(p) paste(p$Package, p$Version), ""))
 py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
 f <- tempfile(fileext = ".py")
 writeLines(c(
   "import sys, platform",
   "from importlib import metadata",
-  "print('\\nPython', platform.python_version())",
+  "print('Python', platform.python_version())",
   "for p in sys.argv[1:]:",
-  "    try: print(' ', p, metadata.version(p))",
-  "    except metadata.PackageNotFoundError: print(' ', p, 'not installed')"), f)
-if (nzchar(py)) cat(system2(py, c(f, "pandas", "numpy", "matplotlib", "seaborn"), stdout = TRUE), sep = "\n")
+  "    try: print(p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: pass"), f)
+if (nzchar(py)) software <- c(software, system2(py, c(f, "pandas", "numpy", "matplotlib", "seaborn"), stdout = TRUE))
+software <- paste(software, collapse = ", ")
 ```
+
+## Acknowledgements
+\tiny
+**References.** Parts of this lecture are adapted from Irizarry, *Introduction to Data Science* (2020), <https://rafalab.github.io/dsbook/>. Also Wickham, Çetinkaya-Rundel, Grolemund, *R for Data Science*, 2nd ed. (2023), <https://r4ds.hadley.nz>; McKinney, *Python for Data Analysis*, 3rd ed. (2022), <https://wesmckinney.com/book/>. Wickham (2014), Tidy data, *J Statistical Software* 59(10):1-23; Wickham et al. (2019), Welcome to the tidyverse, *J Open Source Software* 4(43):1686. Cheat sheets: <https://posit.co/resources/cheatsheets/> and <https://pandas.pydata.org/Pandas_Cheat_Sheet.pdf>.
+
+\vspace{0.04in}
+**Data and other sources.** `gapminder` and the fertility example: <https://www.gapminder.org>, prepared for `dslabs` (Irizarry and Gill), <https://CRAN.R-project.org/package=dslabs>. TB airway microbiome: Botero et al. (2014), *Microbiome* 2:29 (NCBI PRJNA242354); `cdslabs`, <https://github.com/wevanjohnson/cdslabs>. The small lab and patient tables are made up for this lecture.
+
+\vspace{0.04in}
+**Python version.** `python/week5/data_wrangling.ipynb` has every Python example from today.
+
+\vspace{0.04in}
+**AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!
+
+\vspace{0.04in}
+**Software.** `r software`.
+
+\par

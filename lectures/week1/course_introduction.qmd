@@ -291,53 +291,40 @@ ToothGrowth |>
 * R and Python can answer the same questions in similar ways
 * Next, after a short break: Introduction to Positron
 
-## References
-\footnotesize
-**Books**
-
-* Irizarry RA (2020). *Introduction to Data Science*. Chapman and Hall/CRC. <https://rafalab.github.io/dsbook/>
-* Wickham H, Çetinkaya-Rundel M, Grolemund G (2023). *R for Data Science*, 2nd edition. O'Reilly. <https://r4ds.hadley.nz>
-* McKinney W (2022). *Python for Data Analysis*, 3rd edition. O'Reilly. <https://wesmckinney.com/book/>
-* Hastie T, Tibshirani R, Friedman J (2009). *The Elements of Statistical Learning*, 2nd edition. Springer. <https://hastie.su.domains/ElemStatLearn/>
-
-**Data and other sources**
-
-* `ToothGrowth` data: Crampton EW (1947). *Journal of Nutrition* 33(5):491-504
-* Data science process figure: Wikipedia, *Data science*. <https://en.wikipedia.org/wiki/Data_science>
-* `SummarizedExperiment`: Huber W, et al. (2015). *Nature Methods* 12:115-121
-
-## AI use statement
-\Large
-Claude (Anthropic) was used to help format, create, and refine these slides.
-
-\large
-The course team is responsible for the content. If you find a mistake, please tell us!
-
-## Python version
-\Large
-All code from this lecture, in Python:
-
-`python/week1/course_introduction.ipynb`
-
-## Session info
-\small
 ```{r}
-#| label: session
-#| echo: false
-# R version, system, and the packages this lecture loads
+#| label: software
+#| include: false
+# Software versions, listed on the Acknowledgements slide
 s <- sessionInfo()
-cat(s$R.version$version.string, "\n", s$running, "\n", sep = "")
-for (p in s$otherPkgs) cat(" ", p$Package, p$Version, "\n")
-
-# Python version and packages (uses the Python that Quarto is set to use)
+pk <- s$otherPkgs
+software <- c(s$R.version$version.string, vapply(pk, function(p) paste(p$Package, p$Version), ""))
 py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
 f <- tempfile(fileext = ".py")
 writeLines(c(
   "import sys, platform",
   "from importlib import metadata",
-  "print('\\nPython', platform.python_version())",
+  "print('Python', platform.python_version())",
   "for p in sys.argv[1:]:",
-  "    try: print(' ', p, metadata.version(p))",
-  "    except metadata.PackageNotFoundError: print(' ', p, 'not installed')"), f)
-if (nzchar(py)) cat(system2(py, c(f, "pandas"), stdout = TRUE), sep = "\n")
+  "    try: print(p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: pass"), f)
+if (nzchar(py)) software <- c(software, system2(py, c(f, "pandas"), stdout = TRUE))
+software <- paste(software, collapse = ", ")
 ```
+
+## Acknowledgements
+\tiny
+**References.** Irizarry, *Introduction to Data Science* (2020), <https://rafalab.github.io/dsbook/>; Wickham, Çetinkaya-Rundel, Grolemund, *R for Data Science*, 2nd ed. (2023), <https://r4ds.hadley.nz>; McKinney, *Python for Data Analysis*, 3rd ed. (2022), <https://wesmckinney.com/book/>; Hastie, Tibshirani, Friedman, *The Elements of Statistical Learning*, 2nd ed. (2009), <https://hastie.su.domains/ElemStatLearn/>.
+
+\vspace{0.04in}
+**Data and other sources.** `ToothGrowth`: Crampton (1947), *J Nutrition* 33(5):491-504. Data science process figure: Wikipedia, *Data science*, <https://en.wikipedia.org/wiki/Data_science>. `SummarizedExperiment`: Huber et al. (2015), *Nature Methods* 12:115-121.
+
+\vspace{0.04in}
+**Python version.** `python/week1/course_introduction.ipynb` has every Python example from today.
+
+\vspace{0.04in}
+**AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!
+
+\vspace{0.04in}
+**Software.** `r software`.
+
+\par

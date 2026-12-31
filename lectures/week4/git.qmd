@@ -678,66 +678,41 @@ Parts 2 and 4 are in **Homework 5**. Start them now, while the TAs can help!
 * Never commit private data or passwords
 * Next lecture: Advanced R and Python programming
 
-## References
-\small
-**Books and guides**
-
-* Bryan J, Hester J, et al. *Happy Git and GitHub for the useR*. <https://happygitwithr.com>. The best place to start
-* Chacon S, Straub B (2014). *Pro Git*, 2nd edition. Apress. Free at <https://git-scm.com/book>
-* Irizarry RA. *Introduction to Data Science, Part I*. The chapter on Git and GitHub. <https://rafalab.dfci.harvard.edu/dsbook-part-1/>
-
-**Papers**
-
-* Bryan J (2018). Excuse me, do you have a moment to talk about version control? *The American Statistician* 72(1):20-27
-* Perez-Riverol Y, et al. (2016). Ten simple rules for taking advantage of Git and GitHub. *PLOS Computational Biology* 12(7):e1004947
-
-## References, continued
-\small
-**Practice and help**
-
-* GitHub's Hello World: <https://docs.github.com/en/get-started/using-github/hello-world>
-* Learn Git Branching, a game: <https://learngitbranching.js.org>
-* Git in Positron: <https://positron.posit.co/git.html>
-
-## AI use statement
-\Large
-Claude (Anthropic) was used to help format, create, and refine these slides.
-
-\large
-The course team is responsible for the content. If you find a mistake, please tell us!
-
-## Python version
-\Large
-Git works the same way for R and Python, so there is no separate notebook.
-
-\large
-In a Python project, add `__pycache__/` and `.venv/` to your `.gitignore`.
-
-## Session info
-\small
 ```{r}
-#| label: session
-#| echo: false
-# R version, system, and the packages this lecture loads
+#| label: software
+#| include: false
+# Software versions, listed on the Acknowledgements slide
 s <- sessionInfo()
-cat(s$R.version$version.string, "\n", s$running, "\n", sep = "")
-for (p in s$otherPkgs) cat(" ", p$Package, p$Version, "\n")
-
-# Python version and packages (uses the Python that Quarto is set to use)
+pk <- s$otherPkgs
+software <- c(s$R.version$version.string, vapply(pk, function(p) paste(p$Package, p$Version), ""))
 py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
 f <- tempfile(fileext = ".py")
 writeLines(c(
   "import sys, platform",
   "from importlib import metadata",
-  "print('\\nPython', platform.python_version())",
+  "print('Python', platform.python_version())",
   "for p in sys.argv[1:]:",
-  "    try: print(' ', p, metadata.version(p))",
-  "    except metadata.PackageNotFoundError: print(' ', p, 'not installed')"), f)
-if (nzchar(py)) cat(system2(py, f, stdout = TRUE), sep = "\n")
+  "    try: print(p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: pass"), f)
+if (nzchar(py)) software <- c(software, system2(py, c(f), stdout = TRUE))
+software <- c(software, system2("git", "--version", stdout = TRUE))
+software <- paste(software, collapse = ", ")
 ```
 
-```{r}
-#| label: git-version
-#| echo: false
-cat(system2("git", "--version", stdout = TRUE), "\n")
-```
+## Acknowledgements
+\tiny
+**References.** Bryan, Hester, et al., *Happy Git and GitHub for the useR*, <https://happygitwithr.com> (the best place to start); Chacon and Straub, *Pro Git*, 2nd ed. (2014), <https://git-scm.com/book>; Irizarry, *Introduction to Data Science, Part I*, <https://rafalab.dfci.harvard.edu/dsbook-part-1/>. Bryan (2018), *The American Statistician* 72(1):20-27. Perez-Riverol et al. (2016), *PLOS Comput Biol* 12(7):e1004947.
+
+\vspace{0.04in}
+**Practice and help.** GitHub Hello World, <https://docs.github.com/en/get-started/using-github/hello-world>; Learn Git Branching, a game, <https://learngitbranching.js.org>; Git in Positron, <https://positron.posit.co/git.html>.
+
+\vspace{0.04in}
+**Python version.** Git works the same way for both. In a Python project, add `__pycache__/` and `.venv/` to your `.gitignore`.
+
+\vspace{0.04in}
+**AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!
+
+\vspace{0.04in}
+**Software.** `r software`.
+
+\par
