@@ -107,8 +107,8 @@ The tentative schedule is below and may be modified as needed. Homework is due b
 | 11 | Wed 2/10/27 | Shiny for R and Python | Lecture notes, R and Python code (GitHub) |  |
 | 12 | Mon 2/15/27 | General plotting principles; intro to ggplot2 and Python plotting | Lecture notes, R and Python code (GitHub) |  |
 | 13 | Wed 2/17/27 | Advanced plotting with ggplot2 and Python | Lecture notes, R and Python code (GitHub) |  |
-| 14 | Mon 2/22/27 | Final student presentations |  | Final presentations (part of Homework 7) |
-| 15 | Wed 2/24/27 | Data science ethics; final student presentations |  | Final presentations (part of Homework 7) |
+| 14 | Mon 2/22/27 | Final student presentations |  | Final presentations |
+| 15 | Wed 2/24/27 | Data science ethics; final student presentations |  | Final presentations |
 
 ## COURSE MATERIALS
 
@@ -188,11 +188,11 @@ Specific examples of appropriate behavior in examinations are given below:
 
 ### Final Course Grade
 
-This is a hands-on, project-based course with no final exam. Grades are based on seven homework assignments/mini projects, each worth 100 points. The last assignment includes a presentation during the final week of class. Homework may be completed in R or Python unless an assignment says otherwise.
+This is a hands-on, project-based course with no final exam. Grades are based on six homework assignments/mini projects, each worth 100 points. Homework may be completed in R or Python unless an assignment says otherwise.
 
 | Assessment type | Weight (%) |
 |----|----|
-| Homework assignments/mini projects (7 × 100 points; Homework 7 includes the final presentation) | 100% |
+| Homework assignments/mini projects (6 × 100 points) | 100% |
 
 **Grading Scale**
 
