@@ -107,10 +107,24 @@ Johnson Lab research page: [https://www.wejlab.org](https://www.wejlab.org)
 \large
 * We teach **both R and Python**, side by side
     + Slides are mostly in R, with a full Python version of the code
-    + Homework may be in either language unless it says otherwise
+    + Do your homework in the one you choose
 * We use the **Positron** IDE, which runs both languages
 * You need a basic understanding of statistics
 * No programming experience is required, but you will learn to program!
+
+## You only need to learn one
+\large
+**Pick R or Python, and focus there.** For this course, it doesn't matter which!
+
+* Your homework lets you choose one language and stay with it
+* Learn one well. The other will be much easier later
+* **R** shines in statistics, visualization, and genomics/bioinformatics
+* **Python** shines in machine learning/AI, text, and general software
+
+**Taking another course with us?** Use either one there too. My teaching focus:
+
+* Biomedical Data Analysis (GSND 5340Q, spring): probably R
+* Machine Learning (GSND 5355Q, fall): traditionally R, maybe Python in 2027
 
 ## Using AI tools
 \Large

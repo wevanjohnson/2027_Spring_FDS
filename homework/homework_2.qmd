@@ -112,7 +112,7 @@ e.  `ls | grep -c html`
 f.  `ls | wc -l`
 g.  `cat file1.txt file2.txt > file3.txt`
 
-You can also use pipes in R! Investigate how to do this and give the code for a great example.
+You can also use pipes in R, and chain methods in Python! Pick one language, investigate how to do this, and give the code for a great example.
 
 ```{bash}
 #| eval: false

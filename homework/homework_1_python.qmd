@@ -1,0 +1,276 @@
+---
+title: "Homework 1: Quarto and Python Basics"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: "Due date: Friday, January 15, 2027, 11:59 PM"
+jupyter: python3
+format:
+  html:
+    theme: flatly
+    toc: true
+    toc-depth: 2
+    toc-location: left
+    code-fold: show
+    embed-resources: true
+    html-math-method: mathml
+---
+
+## Scoring (100 pts total)
+
+* **Completion (50 pts):** half of the points listed with each task are awarded for completing it.
+* **Detailed grading (50 pts):** a subset of problems will be selected and graded in detail. These 50 points are divided among the selected problems in proportion to their point values.
+
+## Use of AI Tools
+
+You may use AI tools (e.g., ChatGPT, Claude, Copilot, Gemini) on this assignment, but you must document how you used them. As you work, keep brief notes on which tools you used, what tasks you used them for, and the general way you prompted them. You will need these for the **AI Use Statement** at the end of the assignment. The AI Use Statement is required but not scored; **submissions without it will not be accepted.** Honest disclosure will not lower your grade, and you remain responsible for the correctness of everything you submit.
+
+**Try each problem on your own first.** You will learn to code in this course, and the in-person assessments are done without AI.
+
+## Question 1. Quarto (20 pts)
+
+### Task 1.1: Learn markdown (10 pts)
+
+Complete the markdown tutorial at <https://www.markdowntutorial.com/>. Confirm here that you completed it (on your honor!).
+
+*Your answer here.*
+
+### Task 1.2: Make this document your own (10 pts)
+
+**This is the Python version.** If you chose R, use `homework_1.qmd` instead. You only need to do one.
+
+Work in this `.qmd` file in Positron, and use Python. Add your name to the header. Then, below, write a short paragraph about yourself that includes a bulleted list, some **bold** text, and a link. Add one Python code cell that shows its output, and click **Preview** to check your work.
+
+*Your answer here.*
+
+## Question 2. Python Basics (80 pts)
+
+These exercises will give you some introductory experience with Python. You will need `pandas`, `numpy`, and `jupyter`. If you did not install them in class, run this line in the Positron Terminal, with your virtual environment active:
+
+```bash
+pip install pandas numpy jupyter
+```
+
+### Task 2.1 (4 pts)
+
+What is the sum of the first 100 positive integers? The formula for the sum of integers $1$ through $n$ is $n(n+1)/2$. Define $n=100$ and then use Python to compute the sum of $1$ through $100$ using the formula. What is the sum?
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.2 (4 pts)
+
+Now use the same formula to compute the sum of the integers from 1 through 1,000.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.3 (4 pts)
+
+Look at the result of typing the following code into Python:
+
+```{python}
+#| eval: false
+n = 1000
+x = range(1, n + 1)
+sum(x)
+```
+
+Based on the result, what do you think the functions `range` and `sum` do?  You can use `help`.
+
+a. `sum` creates a sequence of numbers and `range` adds them up.
+b. `range` creates a sequence of numbers and `sum` adds them up.
+c. `range` creates a random list and `sum` computes the sum of 1 through 1,000.
+d. `sum` always returns the same number.
+
+*Your answer here.*
+
+### Task 2.4 (4 pts)
+
+In math and programming, we say that we evaluate a function when we replace the argument with a given number. So if we type `math.sqrt(4)`, we evaluate the `sqrt` function from the `math` module. In Python, you can evaluate a function inside another function. The evaluations happen from the inside out.  Use one line of code to compute the log, in base 10, of the square root of 100. Remember to `import math` first.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.5 (4 pts)
+
+Which of the following will always return the numeric value stored in `x`? You can try out examples and use the help system if you want.
+
+a. `math.log(10**x)`
+b. `math.log10(x**10)`
+c. `math.log(math.exp(x))`
+d. `math.exp(math.log(x, 2))`
+
+*Your answer here.*
+
+### Task 2.6 (4 pts)
+
+Load the US murders dataset.
+
+```{python}
+#| eval: false
+import pandas as pd
+murders = pd.read_csv("https://raw.githubusercontent.com/wevanjohnson/2027_Spring_FDS/main/python/data/murders.csv")
+```
+
+Use `murders.info()` and `murders.head()` to examine the structure of the `murders` object. Which of the following best describes the variables represented in this data frame?
+
+a. The 51 states.
+b. The murder rates for all 50 states and DC.
+c. The state name, the abbreviation of the state name, the state's region, and the state's population and total number of murders for 2010.
+d. `info` shows no relevant information.
+
+```{python}
+# TODO: write your code here
+```
+
+*Your answer here.*
+
+### Task 2.7 (4 pts)
+
+What are the column names used by the data frame for these five variables?
+
+```{python}
+# TODO: write your code here
+```
+
+*Your answer here.*
+
+### Task 2.8 (4 pts)
+
+Use the dot (as in `murders.state`) to extract the state abbreviations and assign them to the object `a`. What is the type of this object?
+
+```{python}
+# TODO: write your code here
+```
+
+*Your answer here.*
+
+### Task 2.9 (4 pts)
+
+Now use the square brackets to extract the state abbreviations and assign them to the object `b`. Use the `equals` method to determine if `a` and `b` are the same.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.10 (4 pts)
+
+The `region` column stores categories as text. You can look at it by typing:
+
+```{python}
+#| eval: false
+murders["region"].head()
+```
+
+With one line of code, use the `unique` method and the `len` function to determine the number of regions defined by this dataset.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.11 (4 pts)
+
+The method `value_counts` returns the frequency of each element of a column. You can quickly see how many states are in each region by applying this method. Use it in one line of code to create a table of states per region.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.12 (4 pts)
+
+Create a list with the average high temperatures in January for Beijing, Lagos, Paris, Rio de Janeiro, San Juan, and Toronto, which are 35, 88, 42, 84, 81, and 30 degrees Fahrenheit. Call the object `temp`.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.13 (4 pts)
+
+Now create a list with the city names and call the object `city`.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.14 (4 pts)
+
+Use `pd.Series` and the objects defined in the previous exercises to associate the temperature data with its corresponding city. Call the result `city_temp`. Hint: use the `index` argument.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.15 (4 pts)
+
+Use `.iloc` with `[` and `:` to access the temperature of the first three cities in `city_temp`.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.16 (4 pts)
+
+Use the `[` operator and the city names to access the temperature of Paris and San Juan.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.17 (4 pts)
+
+Use the `range` function to create a sequence of numbers $12,13,14,\dots,73$, and turn it into a list.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.18 (4 pts)
+
+Create a list containing all the positive odd numbers smaller than 100.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.19 (4 pts)
+
+Create an array of numbers that starts at 6, does not pass 55, and adds numbers in increments of 4/7: 6, 6 + 4/7, 6 + 8/7, and so on. How many numbers does the list have? Hint: use `np.arange` and `len`.
+
+```{python}
+# TODO: write your code here
+```
+
+### Task 2.20 (4 pts)
+
+What is the type of the following object: `a = np.arange(1, 10.5, 0.5)`? What is the type of the numbers inside it? Hint: try `a.dtype`.
+
+```{python}
+# TODO: write your code here
+```
+
+*Your answer here.*
+
+## Deliverables
+
+* Your completed `.qmd` file
+* Your rendered `.html` file
+
+Submit both on Canvas.
+
+## Acknowledgements
+
+The exercises are adapted, from R to Python, from Irizarry, R. A. (2020), *Introduction to Data Science*, Chapman and Hall/CRC. <https://rafalab.github.io/dsbook/>.
+
+## AI Use Statement (required, not scored)
+
+Submissions without this statement will not be accepted.
+
+Describe in detail how you used AI tools on this assignment. If you did not use any, state that explicitly. Please include the tools you used, the tasks you used them for, and the general way you prompted them.
+
+**Example:**
+
+> I used Claude (Anthropic) as a tutor for this assignment. I tried each problem on my own first. I asked the AI to explain two error messages, and what "coercion" means, because I did not fully understand it from class. For Task 2.19, I asked it to explain how the step argument of `np.arange` works, and then I wrote the code myself. I asked it to check my answer to Task 2.18, and it suggested a shorter way, which I tested and used. I ran all the code myself and checked the output. I am responsible for the final content and can explain every line of code in this assignment.
+
+*Your answer here.*

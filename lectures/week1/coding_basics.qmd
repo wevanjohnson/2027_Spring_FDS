@@ -54,7 +54,8 @@ By the end of this lecture you should be able to:
 \large
 - Everything else in the course builds on these few ideas
 - R and Python differ in spelling much more than in thinking
-- Homework 1 uses the R from today, so follow along and type as we go
+- **You only need to learn one.** Pick R or Python, type along in that one, and come back to the other later
+- Homework 1 comes in an R version and a Python version. Do one
 
 \vspace{0.1in}
 **How to read the slides:** R is on the left and Python is on the right. In the Python code, `#>` marks what Python prints.
@@ -1057,7 +1058,7 @@ Finished early? Do the same in Python.
 ## Before next time
 \large
 * Start **Homework 1**, due Friday, January 15. You already have what you need for most of it
-* Make sure `library(cdslabs)` works. Homework 1 uses it
+* R users: make sure `library(cdslabs)` works. Homework 1 uses it
 * Next class, Monday, January 11: making decisions, writing your own functions, and repeating work without repeating yourself
 
 ## Summary

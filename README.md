@@ -188,7 +188,7 @@ Specific examples of appropriate behavior in examinations are given below:
 
 ### Final Course Grade
 
-This is a hands-on, project-based course with no final exam. Grades are based on six homework assignments/mini projects, each worth 100 points. Homework may be completed in R or Python unless an assignment says otherwise.
+This is a hands-on, project-based course with no final exam. Grades are based on six homework assignments/mini projects, each worth 100 points. We teach R and Python side by side, but you only need to learn one. Choose R or Python for your homework and focus there; you can come back to the other language later.
 
 | Assessment type | Weight (%) |
 |----|----|
