@@ -46,6 +46,7 @@ By the end of this lecture you should be able to:
 * Create and render a Quarto document in Positron, in R or Python
 * Control what code, output, and figures appear in a report
 * Add equations, cross-references, and tabs
+* Pass results between R and Python in one document
 
 ## Why this lecture?
 \large
@@ -181,6 +182,17 @@ Quarto comes with Positron, so there is nothing extra to install.
 3. Click **Preview**, or press Cmd+Shift+K (Mac) or Ctrl+Shift+K (Windows)
 
 The finished report opens beside your document.
+
+## Source or Visual?
+\large
+Positron can show your document in two ways:
+
+* **Source**: the plain text, with every symbol visible
+* **Visual**: looks more like Word, with buttons for formatting
+
+Switch by pressing Cmd+Shift+F4 (Mac) or Ctrl+Shift+F4 (Windows).
+
+We use **Source** in class because it gives you full control. You are welcome to use Visual, and it is a gentle way to start.
 
 ## Rendering
 \large
@@ -367,6 +379,18 @@ plot(pressure)
 :::
 ::::
 
+## Adding an image file
+\large
+To use a picture that your code did not make:
+
+```markdown
+![Our study design](images/design.png){width=50%}
+```
+
+* The text in square brackets is the caption
+* The path starts from the folder that holds your `.qmd`
+* Change `width` to resize it
+
 ## Cross-references
 Quarto numbers your figures and tables, and keeps the numbers right.
 
@@ -413,9 +437,63 @@ x = [2, 1, 3]
 print(x[0], "Hello Python!")
 ```
 
-* Others include SQL, Bash, Rcpp, Stan, Julia, and JavaScript
-* If a document has any R cells, `knitr` runs it, and Python cells need the R package `reticulate`
-* Python-only documents use Jupyter, and do not need R at all
+Others include SQL, Bash, Rcpp, Stan, Julia, and JavaScript.
+
+## Two ways to run Python
+\small
+
+| | Python only | Python and R together |
+|:------------------|:-----------------------------|:-----------------------------|
+| Runs through | Jupyter | `knitr` and `reticulate` |
+| Header line | `jupyter: python3` | `engine: knitr` |
+| Can hold R cells? | No | Yes |
+| You need | `jupyter` (Python) | `reticulate` (R package) |
+| Best for | A Python report | Using both in one report |
+
+\vspace{-0.15in}
+If you leave the header line out, Quarto chooses: any R cell means `knitr`.
+
+For both languages, point R to your project's Python in the first R cell:
+
+```r
+reticulate::use_virtualenv("./.venv")
+```
+
+## Passing objects between R and Python
+\small
+Each language can use what the other made. Python made `x` two slides ago.
+
+**R** reads Python objects through `py$`:
+
+```{r}
+#| label: py-to-r
+library(reticulate)
+y <- 2 * py$x
+y
+```
+
+**Python** reads R objects through `r.`:
+
+```{python}
+#| label: r-to-py
+print(r.y)
+```
+
+## What becomes what
+\small
+
+| R | Python |
+|:-------------------------------|:-------------------------------|
+| One value: `5` | Scalar: `5.0` |
+| Vector: `c(1, 2, 3)` | List: `[1.0, 2.0, 3.0]` |
+| Unnamed list: `list(1, "a")` | List: `[1.0, 'a']` |
+| Named list: `list(a = 1)` | Dictionary: `{'a': 1.0}` |
+| Matrix | NumPy array |
+| Data frame | pandas DataFrame (with pandas installed) |
+| `NULL`, `TRUE`, `FALSE` | `None`, `True`, `False` |
+
+\normalsize
+Remember that R counts from 1 and Python counts from 0.
 
 # Equations and layout
 
@@ -504,6 +582,15 @@ Python version: `python/week5/my_first_report.qmd`
 * **"No module named..."**: Quarto is using a different Python. Select your `.venv` in Positron
 * Otherwise, read the first error, and check the label of the cell it names
 
+## Habits that save time
+\large
+
+* **Render often.** You find an error right after you make it
+* **Comment inside a cell** with `#`, as usual
+* **Comment in the text** with `<!-- not shown -->`. It does not appear on the page
+* **Comment many lines at once**: select them, then press Cmd+/ (Mac) or Ctrl+/ (Windows)
+* **On a Mac**, the free [QLMarkdown](https://github.com/sbarex/QLMarkdown) app lets you preview Markdown files in Finder with the space bar
+
 # Wrapping up
 
 ## Your homework
@@ -533,6 +620,13 @@ Before you submit, render it one last time and look at the result.
 3. Coming from R Markdown: <https://quarto.org/docs/faq/rmarkdown.html>
 4. All cell options for R: <https://quarto.org/docs/reference/cells/cells-knitr.html>
 5. *R for Data Science*, Quarto chapter: <https://r4ds.hadley.nz/quarto>
+6. [LaTeX command guide](https://www.bu.edu/math/files/2013/08/LongTeX1.pdf) for equations (PDF, Boston University)
+
+## Acknowledgment
+\large
+Parts of this lecture are adapted from:
+
+Rick Brown, *Notes 3: Quarto*, Math 3190, Fundamentals of Data Science, Southern Utah University, 2026.
 
 ## Install these before next time
 **R**
