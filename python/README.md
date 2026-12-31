@@ -6,6 +6,7 @@ Each lecture in `lectures/weekN/` has a Python version here that follows it sect
 | Week | Notebook | R lecture |
 |---|---|---|
 | 1 | [course_introduction.ipynb](week1/course_introduction.ipynb) | `lectures/week1/course_introduction.Rmd` |
+| 1 | [my_first_script.py](../lectures/week1/my-first-project/my_first_script.py) | `lectures/week1/positron.Rmd` |
 | 8 | [open_science.ipynb](week8/open_science.ipynb) | `lectures/week8/open_science.Rmd` |
 
 ## Setup (in Positron)

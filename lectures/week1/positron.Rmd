@@ -1,0 +1,337 @@
+---
+title: "Introduction to Positron"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: |
+  | W. Evan Johnson, Ph.D.
+  | Professor, Division of Infectious Disease
+  | Director, Center for Data Science
+  | Associate Director, Center for Biomedical Informatics and Health AI
+  | Rutgers University -- New Jersey Medical School
+date: "January 4, 2027"
+header-includes:
+  - \usepackage{amsmath}
+  - \usepackage{xcolor}
+  - \setbeamercolor{frametitle}{fg=black}
+  - \usepackage{graphicx}
+  - \usebackgroundtemplate{\includegraphics[width=\paperwidth]{positronFigs/RH_template_Page_2.png}}
+  - \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+  - \setbeamerfont{frametitle}{size=\huge}
+  - \usepackage{tikz}
+output:
+  beamer_presentation
+classoption: aspectratio=169
+editor_options:
+  chunk_output_type: console
+tables: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center", message = FALSE, warning = FALSE)
+img_path <- "positronFigs/"
+```
+
+## Learning objectives
+\Large
+By the end of this lecture you should be able to:
+
+* Install R, Python, and Positron on your own computer
+* Find the editor, console, variables, and plots in Positron
+* Run a script in R and in Python
+* Install a package in each language
+
+## Why this lecture?
+\Large
+- Every lecture and homework from here on uses these tools
+- One window for both languages means less to learn
+- Setup problems are normal. Let's solve them **today**, together
+
+## What are we installing?
+\Large
+1. **R** and **Python** are the languages. They do the work
+2. **Positron** is the workspace where you write and run your code
+
+\vspace{0.15in}
+Positron does **not** include R, so we install R first.
+
+\large
+Used RStudio before? Positron is made by the same company, Posit, and will feel familiar.
+
+# Step 1: Install R
+
+## Install R on a Mac
+\large
+1. Check your chip: Apple menu > **About This Mac**
+2. Go to [https://cran.r-project.org](https://cran.r-project.org) and choose **Download R for macOS**
+3. Download the file for your chip:
+    + **Apple silicon** (M1 or newer): `R-4.6.2-arm64.pkg`, needs macOS 14 or newer
+    + **Intel:** `R-4.6.2-x86_64.pkg`, needs macOS 11 or newer
+4. Open the file and accept the defaults
+
+\normalsize
+A warning about X11 or XQuartz is safe to ignore for this class.
+
+## Install R on Windows
+\large
+1. Go to [https://cran.r-project.org](https://cran.r-project.org) and choose **Download R for Windows**
+2. Click **base**, then download `R-4.6.2-win.exe`
+3. Open the file and accept the defaults
+
+\vspace{0.1in}
+**Rtools** is a separate download for building packages from source. You don't need it today. We'll come back to it when we create our own packages.
+
+## Already have R?
+\large
+Open R and type:
+
+```{r r-version, eval=FALSE}
+R.version.string
+```
+
+* Positron needs R **4.2 or newer**. The current version is **4.6.2**
+* If yours is older, install the new one the same way
+* After a big update (such as 4.5 to 4.6), you will need to install your packages again
+
+# Step 2: Install Positron
+
+## Install Positron
+\large
+Download it from [https://positron.posit.co/download.html](https://positron.posit.co/download.html)
+
+* **Mac** (macOS 11 or newer): choose Apple silicon or Intel, open the file, and drag Positron into **Applications**
+* **Windows** (10 or 11):
+    1. First install the latest **Microsoft Visual C++ Redistributable** (linked on the download page)
+    2. Then run the Positron **user install**, which does not need an administrator
+
+\vspace{0.1in}
+**Python:** if you don't have it, Positron can install it for you.
+
+# Step 3: Take a Tour
+
+## Open a folder, not just a file
+\large
+Keep each project in its own folder.
+
+1. On the course GitHub page, choose **Code** > **Download ZIP**, then unzip it
+2. In Positron, choose **Open** > **Open Folder** and pick `lectures/week1/my-first-project`
+3. Positron asks if you **trust** the folder. Until you say yes, it won't run any code
+
+\vspace{0.1in}
+Only trust folders you made, or that come from someone you know.
+
+## A tour of Positron
+\center
+![](positronFigs/tour.png){height="60%"}
+
+\footnotesize
+**1:** Your files, **2:** Editor (write code), **3:** Console (code runs here)
+
+**4:** Variables, **5:** Plots, **6:** Language picker
+
+## Two languages, one window
+:::::: {.columns}
+::: {.column width="58%"}
+\large
+* The button at the **top right** shows the language in use. Click it to start R or Python
+* Each language gets its own **console**, and both can stay open
+* Click a console to switch. The variables pane switches too
+* R and Python do **not** share variables
+:::
+::: {.column width="38%"}
+\center
+![](positronFigs/sessions.png){width="95%"}
+:::
+::::::
+
+# Step 4: Run Some Code
+
+## Try the console first
+\large
+What is a 15% tip on a $19.71 meal? Type this in the console and press Enter:
+
+```{r tip}
+0.15 * 19.71
+```
+
+It's the same line in R and in Python. The console is for quick questions; anything you want to **keep** belongs in a script.
+
+## Your first scripts
+\footnotesize
+:::::: {.columns}
+::: {.column width="48%"}
+**R:** `my-first-script.R`
+
+```{r script-r, eval=FALSE}
+tip <- 0.15 * 19.71
+tip
+
+growth <- read.csv("toothgrowth.csv")
+head(growth)
+mean(growth$len)
+
+boxplot(len ~ dose, data = growth,
+        col = "#CC0033",
+        xlab = "Dose (mg/day)",
+        ylab = "Tooth length")
+```
+:::
+::: {.column width="48%"}
+**Python:** `my_first_script.py`
+
+```{python script-py, eval=FALSE}
+import pandas as pd
+import matplotlib.pyplot as plt
+
+tip = 0.15 * 19.71
+print(tip)
+
+growth = pd.read_csv("toothgrowth.csv")
+print(growth.head())
+print(growth["len"].mean())
+
+growth.boxplot(column="len", by="dose")
+plt.show()
+```
+:::
+::::::
+
+\normalsize
+The Python script needs two packages, `pandas` and `matplotlib`. We install them in a few slides.
+
+## Running the R script
+\center
+![](positronFigs/run_r.png){height="68%"}
+
+## Running the Python script
+\center
+![](positronFigs/run_python.png){height="68%"}
+
+## Shortcuts worth learning
+\large
+
+| To do this | Mac | Windows |
+|---|---|---|
+| Run this line or selection | Cmd + Enter | Ctrl + Enter |
+| Run the whole script | Cmd + Shift + Enter | Ctrl + Shift + Enter |
+| Find any command | Cmd + Shift + P | Ctrl + Shift + P |
+| Type `<-` in R | Option + - | Alt + - |
+| Type a pipe in R | Cmd + Shift + M | Ctrl + Shift + M |
+
+\normalsize
+They work the same way in R and Python scripts, apart from the last two.
+
+## Look at your data
+\center
+![](positronFigs/data_viewer.png){height="52%"}
+
+\large
+In the Variables pane, click the small **grid** next to `growth`. You can sort, filter, and spot missing values without writing code.
+
+# Step 5: Install Packages
+
+## Packages add new tools
+\normalsize
+Install once, then load in every script that uses it.
+
+:::::: {.columns}
+::: {.column width="48%"}
+**R** (in the console)
+
+```{r pkg-r, eval=FALSE}
+install.packages("tidyverse")
+
+library(tidyverse)
+```
+:::
+::: {.column width="48%"}
+**Python** (in the Terminal, Mac)
+
+```{bash pkg-py, eval=FALSE}
+python3 -m venv .venv
+source .venv/bin/activate
+pip install pandas matplotlib
+```
+:::
+::::::
+
+* On **Windows**, use `py -m venv .venv`, then `.venv\Scripts\activate`
+* `.venv` is a private set of Python packages for this one project
+* Then choose `.venv` in the language picker at the top right
+
+## See what you have installed
+:::::: {.columns}
+::: {.column width="55%"}
+\large
+* The **Packages** pane (the box icon on the left) lists what is installed for the language in use
+* An error like `there is no package called 'tidyverse'` or `No module named 'pandas'` means: install it, or check that you picked the right language and environment
+:::
+::: {.column width="40%"}
+\center
+![](positronFigs/packages.png){height="54%"}
+:::
+::::::
+
+## When something goes wrong
+\large
+
+| Problem | Try this |
+|---|---|
+| R is missing from the picker | Check that it is 4.2 or newer, then restart Positron |
+| Nothing will run | Did you trust the folder? |
+| "Cannot open file" | Open the **folder**, not just the script |
+| Consoles won't start (Windows) | Install the Visual C++ Redistributable |
+
+\vspace{0.1in}
+Still stuck? Copy the exact error message and ask a neighbor, a TA, or me.
+
+## Your turn
+\Large
+1. Open `my-first-project` in Positron
+2. Run the R script, one line at a time
+3. Change the box color, and run it again
+4. Set up `.venv`, and run the Python script
+5. Do R and Python give the same mean?
+
+# Before Next Time
+
+## Homework: finish your setup
+\large
+* **By Wednesday, January 6:** R, Python, and Positron are working, and you have run both scripts
+* **By Wednesday, January 13** (the Unix lecture): you have a **Terminal**
+    + **Mac:** it's already there. Use the Terminal tab in Positron
+    + **Windows:** see the next slide
+* **By Monday, January 25:** make a free account at [https://github.com](https://github.com)
+
+## Windows users: install WSL
+\normalsize
+**WSL** (Windows Subsystem for Linux) gives you a full Unix shell on Windows, so you can run the same commands we use in class.
+
+- Open **PowerShell as Administrator** and run:
+
+```powershell
+wsl --install
+```
+
+- This installs Ubuntu by default. **Restart** your computer when it finishes
+- On first launch, create a UNIX username and password
+- To open it later: choose *Ubuntu* from the Start Menu, or type `wsl` in PowerShell
+- Requires Windows 10 (version 2004 or later) or Windows 11
+
+## Summary
+\large
+* R and Python do the work; Positron is where you write and run code
+* Open a folder, trust it, pick a language, run a line
+* Keep your code in scripts, not in the console
+* Install a package once, then load it in each script
+* Next lecture: Introduction to coding in R and Python
+
+## Python version
+\Large
+Both scripts and the data are in:
+
+`lectures/week1/my-first-project/`
+
+## Session Info
+\tiny
+```{r session}
+print(sessionInfo(), locale = FALSE, tzone = FALSE)
+```

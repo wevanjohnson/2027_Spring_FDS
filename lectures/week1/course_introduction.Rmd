@@ -253,35 +253,6 @@ ToothGrowth |>
 \center
 ![](introFigs/dataflow2.png){height="68%"}
 
-# Get Ready for Coding
-
-## Before Wednesday: install your tools
-\large
-1. **R:** [https://cran.r-project.org](https://cran.r-project.org)
-2. **Python 3:** [https://www.python.org/downloads](https://www.python.org/downloads)
-3. **Positron:** [https://positron.posit.co](https://positron.posit.co)
-4. A free **GitHub** account: [https://github.com](https://github.com)
-
-You will also need a **Terminal** for the Unix lecture on Wednesday, January 13:
-
-- **Mac:** it's already there. Open the **Terminal** app, or the Terminal tab in Positron
-- **Windows:** see the next slide
-
-## Windows users: install WSL
-\normalsize
-**WSL** (Windows Subsystem for Linux) gives you a full Unix shell on Windows, so you can run the same commands we use in class.
-
-- Open **PowerShell as Administrator** and run:
-
-```powershell
-wsl --install
-```
-
-- This installs Ubuntu by default. **Restart** your computer when it finishes
-- On first launch, create a UNIX username and password
-- To open it later: choose *Ubuntu* from the Start Menu, or type `wsl` in PowerShell
-- Requires Windows 10 (version 2004 or later) or Windows 11
-
 ## Summary
 \large
 * Course materials are on GitHub; Zoom, submissions, and grades are on Canvas
@@ -289,7 +260,7 @@ wsl --install
 * Data science is a cycle: question, data, model, evaluate, communicate
 * Domain knowledge turns information into understanding
 * R and Python can answer the same questions in similar ways
-* Next lecture: Introduction to coding in R and Python
+* Next, after a short break: Introduction to Positron
 
 ## Python version
 \Large
