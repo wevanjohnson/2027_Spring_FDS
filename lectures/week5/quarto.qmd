@@ -192,7 +192,7 @@ Positron can show your document in two ways:
 
 Switch by pressing Cmd+Shift+F4 (Mac) or Ctrl+Shift+F4 (Windows).
 
-We use **Source** in class because it gives you full control. You are welcome to use Visual, and it is a gentle way to start.
+We use **Source** in class because it gives you full control, and because Positron cannot run your code cells in Visual mode.
 
 ## Rendering
 \large
@@ -353,17 +353,17 @@ execute:
 ```{{r}}
 #| label: fig-pressure
 #| fig-cap: "Vapor pressure"
+#| fig-alt: "Curve rising steeply"
 #| fig-width: 5
 #| fig-height: 3.5
-#| fig-align: center
 plot(pressure)
 ```
 ````
 
 \normalsize
 
-* `fig-width` and `fig-height` set the size in inches
-* `out-width: 50%` scales the image on the page
+* `fig-alt` describes the figure for people using a screen reader
+* `fig-width` and `fig-height` are in inches
 :::
 ::: {.column width="44%"}
 
@@ -516,6 +516,41 @@ $$\Pr(a < x < b) = \int_a^b \frac{1}{\sqrt{2\pi}\sigma} e^{-\frac{1}{2}\left( \f
 
 Use single dollar signs for math inside a sentence.
 
+## Citing papers
+\small
+Quarto writes your reference list for you. Save your references in a file called `references.bib`:
+
+```bibtex
+@article{knuth1984,
+  title={Literate programming}, author={Knuth, Donald E.},
+  journal={The Computer Journal}, volume={27}, pages={97--111}, year={1984} }
+```
+
+Name that file in your header, then cite with `@` and the key:
+
+```markdown
+bibliography: references.bib
+```
+
+```markdown
+Code should be written for people to read [@knuth1984].
+```
+
+This prints **(Knuth 1984)**, and the full reference goes at the end. Zotero and Google Scholar can export references as BibTeX.
+
+## Callout boxes
+\large
+A callout makes an important point stand out:
+
+```markdown
+::: {.callout-warning}
+## Small sample
+Only 10 animals per group. Interpret with care.
+:::
+```
+
+There are five kinds: `note`, `tip`, `warning`, `caution`, and `important`.
+
 ## Tabs
 Tabs keep a long HTML report tidy. Each heading inside the block becomes a tab:
 
@@ -577,10 +612,10 @@ Python version: `python/week5/my_first_report.qmd`
 \large
 
 * **"object not found"**: it is in your console but not in your document. Load or create it in a cell
-* **"cannot open file"**: Quarto looks for files starting from the folder that holds the `.qmd`
+* **"cannot open file"**: rendering looks in the folder that holds the `.qmd`; the Console looks in the folder you opened. Keep both the same
 * **YAML error**: check the indentation and the space after each colon
 * **"No module named..."**: Quarto is using a different Python. Select your `.venv` in Positron
-* Otherwise, read the first error, and check the label of the cell it names
+* **Still stuck?** Restart the console and run all cells from the top. The first one that fails is the problem
 
 ## Habits that save time
 \large
@@ -616,7 +651,7 @@ Before you submit, render it one last time and look at the result.
 \large
 
 1. Quarto guide: <https://quarto.org/docs/guide/>
-2. Quarto in Positron: <https://quarto.org/docs/tools/positron/>
+2. Posit tutorial: <https://quarto.org/docs/get-started/hello/positron.html>
 3. Coming from R Markdown: <https://quarto.org/docs/faq/rmarkdown.html>
 4. All cell options for R: <https://quarto.org/docs/reference/cells/cells-knitr.html>
 5. *R for Data Science*, Quarto chapter: <https://r4ds.hadley.nz/quarto>
