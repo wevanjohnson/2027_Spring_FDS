@@ -1096,7 +1096,7 @@ software <- paste(software, collapse = ", ")
 **Data and other sources.** Murders data: FBI reports, by way of Wikipedia and `dslabs` (Irizarry and Gill), <https://CRAN.R-project.org/package=dslabs>; `cdslabs`, <https://github.com/wevanjohnson/cdslabs>. Style guides: tidyverse, <https://style.tidyverse.org/>, and PEP 8, <https://peps.python.org/pep-0008/>.
 
 \vspace{0.04in}
-**Python version.** `python/week1/coding_basics.ipynb` has every Python example from today.
+**Code.** `lectures/week1/coding_basics.qmd` has all of the R and Python code from these slides.
 
 \vspace{0.04in}
 **AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!

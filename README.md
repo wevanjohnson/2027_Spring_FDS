@@ -1,7 +1,7 @@
 # GSND 5345Q: Fundamentals of Data Science
 ## Spring 2027 (January 4 - February 24)
 
-Syllabus as a Word document: [FDS_2027_Spring_Syllabus.docx](FDS_2027_Spring_Syllabus.docx). Course folders: [lecture slides](lectures/), homework in [R](homework/R/) or [Python](homework/Python/) (choose one), and [Python lecture notebooks](python/).
+Syllabus as a Word document: [FDS_2027_Spring_Syllabus.docx](FDS_2027_Spring_Syllabus.docx). Course folders: [lecture slides](lectures/) and homework in [R](homework/R/) or [Python](homework/Python/) (choose one).
 
 Please keep a copy of this syllabus in your personal files; it may be helpful when you apply for future degrees, certifications, or transfer of credit. If you need any assistance with this, feel free to reach out.
 
@@ -139,6 +139,22 @@ All other course materials (lecture notes, code, data, and homework) are posted 
 ### Additional Technical Requirements
 
 A laptop with R, Python 3, and the Positron IDE (free; https://positron.posit.co) installed, a free GitHub account, and Zoom. Students should also have access to MS Office applications (e.g., Word, PowerPoint, Excel) and Adobe PDF.
+
+### Setting Up Python
+
+Open the course folder in Positron. In the Terminal, create a virtual environment and install the packages we use:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Then choose `.venv` as the Python interpreter (top right of Positron). If a Mac does not find `python3`, run `xcode-select --install`.
+
+### Data
+
+The datasets are in our own package, [cdslabs](https://github.com/wevanjohnson/cdslabs), for both R and Python. `requirements.txt` installs the Python version.
 
 ## STUDENT EXPECTATIONS
 

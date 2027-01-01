@@ -1170,7 +1170,7 @@ software <- paste(software, collapse = ", ")
 **Data and other sources.** TB airway microbiome: Botero et al. (2014), *Microbiome* 2:29 (NCBI PRJNA242354); `cdslabs`, <https://github.com/wevanjohnson/cdslabs>. `SummarizedExperiment` (Morgan et al.), <https://bioconductor.org/packages/SummarizedExperiment>. `clinic_visits.csv` is made up, and is in `cdslabs`.
 
 \vspace{0.04in}
-**Python version.** `python/week5/data_structures.ipynb` has every Python example from today.
+**Code.** `lectures/week5/data_structures.qmd` has all of the R and Python code from these slides.
 
 \vspace{0.04in}
 **AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!

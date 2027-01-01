@@ -1078,7 +1078,7 @@ software <- paste(software, collapse = ", ")
 **Data and other sources.** `murders` and `na_example`: `dslabs` (Irizarry and Gill), <https://CRAN.R-project.org/package=dslabs>; `cdslabs`, <https://github.com/wevanjohnson/cdslabs>.
 
 \vspace{0.04in}
-**Python version.** `python/week2/programming_basics.ipynb` has every Python example from today.
+**Code.** `lectures/week2/programming_basics.qmd` has all of the R and Python code from these slides.
 
 \vspace{0.04in}
 **AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!

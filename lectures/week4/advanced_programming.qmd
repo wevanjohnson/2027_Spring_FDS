@@ -1324,7 +1324,7 @@ software <- paste(software, collapse = ", ")
 **Data and other sources.** `murders`: `dslabs` (Irizarry and Gill), <https://CRAN.R-project.org/package=dslabs>, from `cdslabs`, <https://github.com/wevanjohnson/cdslabs>. `testthat`, <https://testthat.r-lib.org>; `pytest`, <https://docs.pytest.org>.
 
 \vspace{0.04in}
-**Python version.** `python/week4/advanced_programming.ipynb` has every Python example from today. The practice functions and tests, for both languages, are in `lectures/week4/my-functions/`.
+**Code.** `lectures/week4/advanced_programming.qmd` has all of the R and Python code from these slides. The practice functions and tests are in `lectures/week4/my-functions/`.
 
 \vspace{0.04in}
 **AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!

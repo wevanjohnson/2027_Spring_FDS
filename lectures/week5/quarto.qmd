@@ -601,7 +601,7 @@ Download the folder `my-first-report` from the course GitHub page and open it in
 4. Add a sentence with inline code
 5. Change `format: html` to `docx`
 
-Python version: `python/week5/my_first_report.qmd`
+Python version: `my-first-report-python.qmd`
 :::
 ::: {.column width="54%"}
 ![](quartoFigs/report.png){width=80%}

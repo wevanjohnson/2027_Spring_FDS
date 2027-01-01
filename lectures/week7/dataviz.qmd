@@ -689,7 +689,7 @@ software <- paste(software, collapse = ", ")
 **Data and other sources.** `gapminder`, `heights`, `us_contagious_diseases`: `dslabs` (Irizarry and Gill), from `cdslabs`, <https://github.com/wevanjohnson/cdslabs>. `tb_nanostring`: Kaipilyawar et al. (2022), *Clinical Infectious Diseases* 75(6):1022-1030. The TV and speech graphics are discussed in Irizarry, Section 10.
 
 \vspace{0.04in}
-**Python version.** `python/week7/plotting.ipynb` has every Python example from this week.
+**Code.** `lectures/week7/dataviz.qmd` has all of the R and Python code from these slides.
 
 \vspace{0.04in}
 **AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!

@@ -107,7 +107,7 @@ Johnson Lab research page: [https://www.wejlab.org](https://www.wejlab.org)
 ## New this year: R and Python, in Positron
 \large
 * We teach **both R and Python**, side by side
-    + Slides are mostly in R, with a full Python version of the code
+    + Slides show R and Python side by side
     + Do your homework in the one you choose
 * We use the **Positron** IDE, which runs both languages
 * You need a basic understanding of statistics
@@ -319,7 +319,7 @@ software <- paste(software, collapse = ", ")
 **Data and other sources.** `ToothGrowth`: Crampton (1947), *J Nutrition* 33(5):491-504. Data science process figure: Wikipedia, *Data science*, <https://en.wikipedia.org/wiki/Data_science>. `SummarizedExperiment`: Huber et al. (2015), *Nature Methods* 12:115-121.
 
 \vspace{0.04in}
-**Python version.** `python/week1/course_introduction.ipynb` has every Python example from today.
+**Code.** `lectures/week1/course_introduction.qmd` has all of the R and Python code from these slides.
 
 \vspace{0.04in}
 **AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!
