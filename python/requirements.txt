@@ -8,6 +8,7 @@ pytest
 lxml
 openpyxl
 plotnine
+adjustText
 jupyterlab
 ipykernel
 shiny

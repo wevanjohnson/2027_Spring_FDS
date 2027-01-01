@@ -1,0 +1,1025 @@
+---
+title: "Data Visualization with ggplot2 and Python"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: "W. Evan Johnson, Ph.D."
+date: "2027-02-15"
+date-format: "[February 15 and 17, 2027]"
+format:
+  beamer:
+    aspectratio: 169
+    slide-level: 2
+    pdf-engine: pdflatex
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{xcolor}
+        \setbeamercolor{frametitle}{fg=black}
+        \usepackage{graphicx}
+        \usebackgroundtemplate{\includegraphics[width=\paperwidth]{vizFigs/RH_template_Page_2.png}}
+        \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+        \setbeamerfont{frametitle}{size=\huge}
+        \usepackage{tikz}
+        \usetikzlibrary{arrows.meta}
+        \AtBeginDocument{\author{W. Evan Johnson, Ph.D.\\
+          Professor, Division of Infectious Disease\\
+          Director, Center for Data Science\\
+          Associate Director, Center for Biomedical Informatics and Health AI\\
+          Rutgers University -- New Jersey Medical School}}
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(cdslabs)
+library(ggrepel)
+library(patchwork)
+theme_set(theme_bw(base_size = 8) + theme(plot.title = element_text(size = 9), legend.key.size = unit(0.11, "in"),
+  legend.text = element_text(size = 6), legend.title = element_text(size = 7), legend.margin = margin(0, 0, 0, 0)))
+options(width = 60)
+# Show the Python plots, but not the text that matplotlib prints
+local({
+  out <- knitr::knit_hooks$get("output")
+  knitr::knit_hooks$set(output = function(x, options) if (options$engine == "python") "" else out(x, options))
+})
+red <- "#CC0033"; blue <- "#0072B2"
+library(ggthemes)
+```
+
+```{python}
+#| label: py-setup
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import cdslabs
+sns.set_theme(style="whitegrid", font_scale=0.62, rc={"lines.linewidth": 1.2, "figure.constrained_layout.use": True,
+  "font.size": 5.5, "lines.markersize": 3.2, "legend.fontsize": 5, "legend.title_fontsize": 5, "legend.labelspacing": 0.15, "legend.handletextpad": 0.1})
+```
+
+## Learning objectives
+\large
+By the end of this lecture you should be able to:
+
+* Break any plot into data, aesthetics, and geometry
+* Build a plot one layer at a time, in R or in Python
+* Know what goes inside `aes()`, and what goes outside
+* Change scales, labels, colors, and themes
+* Split a plot into panels, and save it for a paper
+
+## Two good toolkits
+\normalsize
+You only need one. The ideas are the same.
+
+\small
+
+| | **R: ggplot2** | **Python: seaborn and matplotlib** |
+|:----------------|:---------------------------------|:------------------------------------------|
+| How it works | Add layers with `+` | Call a function, then adjust the axes |
+| Fast plots | `ggplot() + geom_point()` | `sns.scatterplot()` |
+| Fine control | `scale_`, `labs`, `theme` | `ax.set()`, `ax.annotate()` |
+| Learn more | <https://ggplot2-book.org> | <https://seaborn.pydata.org/tutorial> |
+
+\normalsize
+
+* Both want **tidy** data: one row for each observation, one column for each variable
+* `seaborn` is built on `matplotlib`. You will use both together
+* **Cheat sheets help.** Nobody remembers all of it: <https://rstudio.github.io/cheatsheets/>
+
+## The components of a graph
+\normalsize
+We will build this plot, one piece at a time. It uses the `murders` data from January.
+```{r}
+#| label: goal
+#| echo: false
+#| fig-width: 4.6
+#| fig-height: 1.95
+#| out-width: 4.6in
+r <- murders |> summarize(rate = sum(total) / sum(population) * 10^6) |> pull(rate)
+ggplot(murders, aes(population / 10^6, total, label = abb)) +
+  geom_abline(intercept = log10(r), linetype = 2, color = "darkgrey") +
+  geom_point(aes(color = region), size = 2) + geom_text_repel(size = 2, max.overlaps = Inf, segment.size = 0.2, seed = 1) + scale_x_log10() + scale_y_log10() +
+  scale_color_manual(values = c("#D55E00", "#0072B2", "#009E73", "#CC79A7")) +
+  labs(x = "Population in millions (log scale)", y = "Gun murders (log scale)", title = "US Gun Murders in 2010", color = "Region") + theme_bw(base_size = 8)
+```
+
+\vspace{-0.12in}
+
+\small
+On the dashed line, a state has the same rate as the whole country.
+
+## The grammar of graphics
+\begin{center}
+\begin{tikzpicture}[b/.style={draw=black!60,rounded corners=2pt,fill=black!4,align=center,font=\small,text width=3.1cm,minimum height=1.25cm},m/.style={b,draw=red!75!black,fill=red!8}]
+\node[m] at (0,0) {\textbf{Data}\\ \texttt{murders}}; \node[m] at (3.9,0) {\textbf{Aesthetics}\\ x, y, color}; \node[m] at (7.8,0) {\textbf{Geometry}\\ points, text, a line};
+\node[b] at (0,-1.7) {\textbf{Scales}\\ log axes, colors}; \node[b] at (3.9,-1.7) {\textbf{Labels}\\ title, axis names}; \node[b] at (7.8,-1.7) {\textbf{Theme}\\ fonts, background};
+\end{tikzpicture}
+\end{center}
+\normalsize
+
+* The **red** three are required. The rest have good defaults
+* Sentences are made from a few kinds of words. Plots are made from a few kinds of parts
+* When you see a plot you like, name its parts. Then you can make it
+
+# Build It, Layer by Layer
+
+## Start with the data
+\normalsize
+
+\small
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```r
+library(tidyverse)
+library(cdslabs)
+
+p <- ggplot(data = murders)
+p
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```python
+import matplotlib.pyplot as plt
+import seaborn as sns
+import cdslabs
+
+murders = cdslabs.load("murders")
+sns.set_theme(style="whitegrid")
+fig, ax = plt.subplots()
+plt.show()
+```
+
+:::
+::::::
+
+\normalsize
+
+* **R:** `p` is a plot with data, but nothing to draw yet. You get an empty grey box
+* **Python:** `fig` is the whole page, and `ax` is one set of axes. You get an empty plot
+* In R, you can save a plot in `p`, and add to it later: `p + ...`
+
+## Geometries
+\normalsize
+The **geometry** is the kind of mark you draw.
+
+\small
+
+| Plot | R | Python (`sns.`) |
+|:----------------------|:-----------------------------|:----------------------------|
+| Scatterplot | `geom_point()` | `scatterplot()` |
+| Line | `geom_line()` | `lineplot()` |
+| Bars of counts | `geom_bar()` | `countplot()` |
+| Bars of values | `geom_col()` | `barplot()` |
+| Histogram, density | `geom_histogram()`, `geom_density()` | `histplot()`, `kdeplot()` |
+| Boxplot | `geom_boxplot()` | `boxplot()` |
+| Jittered points | `geom_jitter()` | `stripplot()` |
+| Heatmap | `geom_tile()` | `heatmap()` |
+
+\normalsize
+**Watch out:** `sns.barplot()` draws the **average** of each group.
+
+## Aesthetic mappings
+\normalsize
+An **aesthetic mapping** connects a column in your data to something you can see.
+
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-pt
+#| fig-width: 2.7
+#| fig-height: 1.25
+#| out-width: 2.7in
+ggplot(murders) +
+  geom_point(aes(x = population / 10^6,
+                 y = total))
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-pt
+#| results: hold
+#| fig-width: 2.7
+#| fig-height: 1.25
+#| out-width: 2.7in
+murders = cdslabs.load("murders")
+murders["pop_m"] = murders["population"] / 1e6
+sns.scatterplot(murders, x="pop_m", y="total")
+plt.show()
+```
+
+:::
+::::::
+
+\small
+Use the column names. In Python, put them in quotes.
+
+## Layers: add the labels
+\normalsize
+Each new layer goes on top of the last one:
+
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-tx
+#| fig-width: 2.7
+#| fig-height: 1.2
+#| out-width: 2.7in
+ggplot(murders) +
+  geom_point(aes(population / 10^6, total)) +
+  geom_text(aes(population / 10^6, total,
+                label = abb), size = 2.5)
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-tx
+#| results: hold
+#| fig-width: 2.7
+#| fig-height: 1.2
+#| out-width: 2.7in
+ax = sns.scatterplot(murders, x="pop_m",
+                     y="total")
+for row in murders.itertuples():
+    ax.text(row.pop_m, row.total, row.abb)
+plt.show()
+```
+
+:::
+::::::
+
+\small
+`geom_text` works for every row at once. In `matplotlib`, you write the loop.
+
+## Inside aes(), or outside?
+\normalsize
+
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-in
+#| fig-width: 2.7
+#| fig-height: 1.05
+#| out-width: 2.7in
+# Inside: comes from the data
+ggplot(murders, aes(population / 10^6, total)) +
+  geom_point(aes(color = region))
+```
+
+```r
+# Outside: the same for every point
+geom_point(color = "blue", size = 3)
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-in
+#| results: hold
+#| fig-width: 2.7
+#| fig-height: 1.05
+#| out-width: 2.7in
+# hue: comes from the data
+sns.scatterplot(murders, x="pop_m", y="total",
+                hue="region")
+plt.show()
+```
+
+```python
+# color: the same for every point
+sns.scatterplot(..., color="blue", s=30)
+```
+
+:::
+::::::
+
+\small
+**The most common mistake:** `aes(color = "blue")` gives you **red** points!
+
+## Global or local mappings
+\normalsize
+Put `aes()` in `ggplot()`, and every layer uses it:
+
+\small
+```r
+p <- ggplot(murders, aes(population / 10^6, total, label = abb))
+
+p + geom_point(size = 3) +
+  geom_text(nudge_x = 1.5)
+```
+\normalsize
+
+* `size` is only for the points. `nudge_x` only moves the text
+* A layer can still use its own mapping, or its own data:
+
+\small
+```r
+p + geom_point(color = "grey70") +
+  geom_point(data = filter(murders, region == "South"), color = "red")
+```
+\normalsize
+**Python:** call `sns.scatterplot()` twice, with `ax=ax` both times.
+
+# Make It Clear
+
+## Scales
+\normalsize
+Most states are crowded into one corner. A log scale spreads them out:
+
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-sc
+#| fig-width: 2.7
+#| fig-height: 1.15
+#| out-width: 2.7in
+p <- ggplot(murders,
+  aes(population / 10^6, total, label = abb)) +
+  scale_x_log10() + scale_y_log10()
+p + geom_point() +
+  geom_text(nudge_x = 0.06, size = 2)
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-sc
+#| results: hold
+#| fig-width: 2.7
+#| fig-height: 1.15
+#| out-width: 2.7in
+ax = sns.scatterplot(murders, x="pop_m",
+                     y="total")
+ax.set(xscale="log", yscale="log")
+for r in murders.itertuples():
+    ax.text(r.pop_m * 1.08, r.total, r.abb)
+plt.show()
+```
+
+:::
+::::::
+
+\small
+**Quick check:** is it farther from 1 to 10, or from 10 to 100?
+
+## Careful: limits can delete data
+\normalsize
+Life expectancy and income in 2010. You want to zoom in on the poorer countries:
+
+\footnotesize
+```r
+p + geom_smooth(method = "lm") + scale_x_continuous(limits = c(0, 20))
+p + geom_smooth(method = "lm") + coord_cartesian(xlim = c(0, 20))
+```
+```{r}
+#| label: limits
+#| echo: false
+#| fig-width: 4.8
+#| fig-height: 1.35
+#| out-width: 4.8in
+q <- gapminder |> filter(year == 2010, !is.na(gdp)) |> ggplot(aes(gdp / population / 365, life_expectancy)) + geom_point(size = 0.6, color = "grey50") + geom_smooth(method = "lm", se = FALSE, color = red, linewidth = 0.7) + labs(x = "US dollars per day", y = NULL)
+(q + scale_x_continuous(limits = c(0, 20)) + coord_cartesian(ylim = c(45, 85)) + ggtitle("limits: deletes the rich countries")) + (q + coord_cartesian(xlim = c(0, 20), ylim = c(45, 85)) + ggtitle("coord_cartesian: only zooms in"))
+```
+
+\vspace{-0.12in}
+
+\small
+Same points, but a different line! **Python:** `ax.set_xlim()` only zooms.
+
+## Labels and titles
+\normalsize
+
+\footnotesize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```r
+p + geom_point() +
+  labs(
+    x = "Millions of people (log scale)",
+    y = "Gun murders (log scale)",
+    title = "US Gun Murders in 2010",
+    color = "Region",
+    caption = "Source: FBI, from cdslabs"
+  )
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```python
+ax.set(
+    xlabel="Millions of people (log)",
+    ylabel="Gun murders (log scale)",
+    title="US Gun Murders in 2010"
+)
+ax.legend(title="Region")
+fig.text(0.99, 0.01,
+         "Source: FBI, from cdslabs",
+         ha="right")
+```
+
+:::
+::::::
+
+\normalsize
+
+* Never leave a column name such as `pop_m` on a plot that other people will see
+* Say the units, and say when the scale is a log scale
+* A good title says what you **found**: "Larger states don't always have a higher rate"
+
+## Color the regions
+\normalsize
+
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-col
+#| fig-width: 2.7
+#| fig-height: 1.25
+#| out-width: 2.7in
+safe <- c("#D55E00", "#0072B2",
+          "#009E73", "#CC79A7")
+p + geom_point(aes(color = region)) +
+  scale_color_manual(values = safe)
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-col
+#| results: hold
+#| fig-width: 2.7
+#| fig-height: 1.25
+#| out-width: 2.7in
+ax = sns.scatterplot(murders, x="pop_m",
+    y="total", hue="region",
+    palette="colorblind")
+ax.set(xscale="log", yscale="log")
+plt.show()
+```
+
+:::
+::::::
+
+\small
+
+The legend comes for free, because color is **inside** `aes()`.
+
+## Annotation: add a line
+\normalsize
+Calculate the rate for the whole country, and then draw it:
+
+\footnotesize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```r
+r <- murders |>
+  summarize(rate = sum(total) /
+    sum(population) * 10^6) |>
+  pull(rate)
+
+p + geom_abline(intercept = log10(r),
+                linetype = 2,
+                color = "darkgrey") +
+  geom_point(aes(color = region))
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```python
+r = (murders["total"].sum()
+     / murders["population"].sum() * 1e6)
+
+x = np.array([0.5, 40])
+ax.plot(x, r * x, "--", color="darkgrey",
+        zorder=0)
+```
+
+:::
+::::::
+
+\normalsize
+
+* On log axes, $y = r x$ is a straight line: $\log y = \log r + \log x$
+* Draw it **first**, so that the points are on top. In Python, `zorder=0` does that
+* See also `geom_hline()` and `geom_vline()`, or `ax.axhline()`
+
+## Labels that do not overlap
+\normalsize
+
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-rep
+#| fig-width: 2.7
+#| fig-height: 1.35
+#| out-width: 2.7in
+library(ggrepel)
+p + geom_point(aes(color = region)) +
+  geom_text_repel(size = 1.8, seed = 1,
+    max.overlaps = Inf, segment.size = 0.2)
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-rep
+#| results: hold
+#| fig-width: 2.7
+#| fig-height: 1.15
+#| out-width: 2.7in
+from adjustText import adjust_text
+ax = sns.scatterplot(murders, x="pop_m",
+    y="total", hue="region", legend=False)
+ax.set(xscale="log", yscale="log")
+t = [ax.text(r.pop_m, r.total, r.abb)
+     for r in murders.itertuples()]
+adjust_text(t, ax=ax); plt.show()
+```
+
+:::
+::::::
+
+\small
+Better yet, label only the points that matter.
+
+## Themes
+\normalsize
+A theme changes the look, and not the data:
+```{r}
+#| label: themes
+#| echo: false
+#| fig-width: 5.5
+#| fig-height: 1.45
+#| out-width: 5.5in
+q <- ggplot(murders, aes(population / 10^6, total, color = region)) + geom_point(size = 0.6, show.legend = FALSE) + scale_x_log10() + scale_y_log10() + labs(x = NULL, y = NULL)
+t <- function(th, n) q + th + ggtitle(n) + theme(plot.title = element_text(size = 7), axis.text = element_text(size = 5))
+t(theme_grey(8), "theme_grey()") + t(theme_bw(8), "theme_bw()") + t(theme_classic(8), "theme_classic()") + t(theme_economist(6), "theme_economist()") + plot_layout(nrow = 1)
+```
+
+\vspace{-0.12in}
+
+\small
+
+* **R:** set it once with `theme_set(theme_bw())`. `ggthemes` has more
+* **Python:** `sns.set_theme(style="whitegrid", font_scale=1.2)`
+
+\normalsize
+Pick one theme, and use it for every figure in your paper.
+
+## Putting it all together: R
+\scriptsize
+```{r}
+#| label: all-r
+#| eval: false
+r <- murders |> summarize(rate = sum(total) / sum(population) * 10^6) |> pull(rate)
+
+ggplot(murders, aes(population / 10^6, total, label = abb)) +
+  geom_abline(intercept = log10(r), linetype = 2, color = "darkgrey") +
+  geom_point(aes(color = region), size = 3) +
+  geom_text_repel(seed = 1) +
+  scale_x_log10() +
+  scale_y_log10() +
+  scale_color_manual(values = safe) +
+  labs(x = "Population in millions (log scale)", y = "Gun murders (log scale)",
+       title = "US Gun Murders in 2010", color = "Region") +
+  theme_bw()
+```
+
+\normalsize
+**Read it out loud.** Every line is one decision. Can you say what each one does, and what happens if you delete it?
+
+## Putting it all together: Python
+\scriptsize
+```{python}
+#| label: all-py
+#| eval: false
+r = murders["total"].sum() / murders["population"].sum() * 1e6
+
+fig, ax = plt.subplots(figsize=(7, 5))
+x = np.array([0.5, 40])
+ax.plot(x, r * x, "--", color="darkgrey", zorder=0)
+sns.scatterplot(murders, x="pop_m", y="total", hue="region", palette="colorblind", ax=ax)
+ax.set(xscale="log", yscale="log", title="US Gun Murders in 2010",
+       xlabel="Population in millions (log scale)", ylabel="Gun murders (log scale)")
+labels = [ax.text(s.pop_m, s.total, s.abb) for s in murders.itertuples()]
+adjust_text(labels, ax=ax)
+ax.legend(title="Region")
+plt.show()
+```
+
+\normalsize
+The order is different, but the parts are the same: data, aesthetics, geometry, scales, labels.
+
+## The same plot, in both
+\small
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: all-r-show
+#| echo: false
+#| fig-width: 2.75
+#| fig-height: 1.95
+#| out-width: 2.75in
+r <- murders |> summarize(rate = sum(total) / sum(population) * 10^6) |> pull(rate)
+ggplot(murders, aes(population / 10^6, total, label = abb)) +
+  geom_abline(intercept = log10(r), linetype = 2, color = "darkgrey") +
+  geom_point(aes(color = region), size = 1.2) + geom_text_repel(size = 1.7, max.overlaps = Inf, segment.size = 0.2, seed = 1) + scale_x_log10() + scale_y_log10() +
+  scale_color_manual(values = c("#D55E00", "#0072B2", "#009E73", "#CC79A7")) +
+  labs(x = "Population in millions (log scale)", y = "Gun murders (log scale)", title = "US Gun Murders in 2010", color = "Region") + theme_bw(base_size = 8)+ theme(legend.position = "none")
+```
+
+\vspace{-0.12in}
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| echo: false
+#| label: all-py-show
+#| results: hold
+#| fig-width: 2.75
+#| fig-height: 1.95
+#| out-width: 2.75in
+r = murders["total"].sum() / murders["population"].sum() * 1e6
+fig, ax = plt.subplots()
+x = np.array([0.5, 40])
+ax.plot(x, r * x, "--", color="darkgrey", zorder=0)
+sns.scatterplot(murders, x="pop_m", y="total", hue="region", palette="colorblind", ax=ax, s=14, legend=False)
+ax.set(xscale="log", yscale="log", title="US Gun Murders in 2010", xlabel="Population in millions (log scale)", ylabel="Gun murders (log scale)")
+labels = [ax.text(s.pop_m, s.total, s.abb, fontsize=5) for s in murders.itertuples()]
+_ = adjust_text(labels, ax=ax)
+plt.show()
+```
+
+:::
+::::::
+
+\small
+(Legends are off, to save space.) Which states are far above the line? Far below?
+
+## Prefer the ggplot2 way? Try plotnine
+\normalsize
+`plotnine` is `ggplot2` for Python. The code is almost the same:
+
+\footnotesize
+
+:::::: {.columns}
+::: {.column width="49%"}
+
+
+```{python}
+#| label: p9-code
+#| eval: false
+from plotnine import *
+
+(ggplot(murders, aes("pop_m", "total",
+                     color="region"))
+ + geom_point()
+ + scale_x_log10()
+ + scale_y_log10()
+ + labs(x="Population in millions",
+        y="Gun murders")
+ + theme_bw())
+```
+
+:::
+::: {.column width="49%"}
+
+
+```{python}
+#| label: p9-show
+#| echo: false
+#| out-width: 2.6in
+import plotnine as p9
+from IPython.display import Image
+g = (p9.ggplot(murders, p9.aes("pop_m", "total", color="region")) + p9.geom_point(size=1) + p9.scale_x_log10() + p9.scale_y_log10()
+     + p9.labs(x="Population in millions", y="Gun murders") + p9.theme_bw(base_size=8) + p9.theme(figure_size=(2.6, 1.6)))
+g.save("vizFigs/plotnine.png", dpi=300, verbose=False)
+```
+
+\includegraphics[width=2.6in]{vizFigs/plotnine.png}
+
+:::
+::::::
+
+\normalsize
+
+* The differences: column names in quotes, and parentheses around the whole plot
+* `seaborn` and `matplotlib` are more common in other people's code
+
+# Go Further
+
+## Panels: one plot for each group
+\normalsize
+Too many colors? Split the plot. Keep the same axes in every panel:
+
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-fac
+#| fig-width: 2.7
+#| fig-height: 1.3
+#| out-width: 2.7in
+gapminder |>
+  filter(year == 2015) |>
+  ggplot(aes(fertility, life_expectancy)) +
+  geom_point(size = 0.5) +
+  facet_wrap(~continent, nrow = 2)
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-fac
+#| results: hold
+#| fig-width: 2.7
+#| fig-height: 1.3
+#| out-width: 1.95in
+gap = cdslabs.load("gapminder")
+g = sns.relplot(gap[gap["year"] == 2015],
+    x="fertility", y="life_expectancy",
+    col="continent", col_wrap=3, s=8,
+    height=1.2, aspect=1.2)
+g.set_titles("{col_name}")
+plt.show()
+```
+
+:::
+::::::
+
+## Save it
+\normalsize
+
+\small
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```r
+ggsave("figure1.pdf",
+       width = 6, height = 4)
+
+ggsave("figure1.png",
+       width = 6, height = 4,
+       dpi = 300)
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```python
+fig.savefig("figure1.pdf",
+            bbox_inches="tight")
+
+fig.savefig("figure1.png", dpi=300,
+            bbox_inches="tight")
+```
+
+:::
+::::::
+
+\normalsize
+
+* **PDF or SVG** for papers: they stay sharp at any size. **PNG** for slides and web pages. Not JPEG: it blurs text
+* **Text too small?** Make the **plot** smaller: save it at 6 by 4 inches, not 12 by 8
+* Check what your journal wants. It is often 300 dpi, and 3.5 or 7 inches wide
+* No screenshots, and no fixing by hand. You will have to make it again
+
+## When it does not work
+\footnotesize
+
+| What you see | What it usually means |
+|:------------------------------------------------------|:------------------------------------------|
+| R: ``Cannot use `+` with a single argument`` | A line **starts** with `+`. Move it up |
+| R: `object 'abb' not found` | A column name is outside of `aes()` |
+| R: points are red, and the legend says "blue" | You wrote `aes(color = "blue")`. Move it out |
+| R: lines zigzag, or connect everyone | Add `group = country` |
+| R: `Removed 3 rows containing missing values` | `NA`s, or your limits deleted data |
+| Python: `Could not interpret value` | A column name is misspelled |
+| Python: two plots on top of each other | Start each plot with `fig, ax = plt.subplots()` |
+| Python: nothing shows | Add `plt.show()` |
+
+\normalsize
+In R, put `+` at the **end** of a line, never at the start of the next one.
+
+## Making plots with AI
+\large
+AI is very good at plotting code. It doesn't know what is **true** about your data.
+
+\normalsize
+
+* **Look at the numbers.** Does the plot match a value you checked yourself?
+* **Ask what it did.** Did it drop missing values, average something, or change the limits?
+* **Tell it the message, not only the plot type:** "show that rates fell after 1963"
+* **Check the principles.** AI likes pie charts, rainbow colors, and big titles that say little
+* **Don't paste patient data** into a public AI tool. Paste column names, or made-up rows
+
+\vspace{0.05in}
+**On an exam,** you could be asked: what does this line do, and what would the plot look like without it?
+
+## Your turn
+\large
+Use `gapminder` for the year 2015:
+
+\normalsize
+
+1. Plot income per person (`gdp / population`) against `life_expectancy`. If the year 2015 has no `gdp`, find one that does
+2. Put income on a log scale
+3. Color the points by continent, with safe colors
+4. Label only the United States and one other country that surprises you
+5. Fix the axis names, and write a title that says what you found
+6. Save it as a PDF, 6 by 4 inches
+
+\vspace{0.05in}
+**Then talk it over:** what would you change for your grandmother? For a journal?
+
+## One answer
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: ans-r
+#| eval: false
+gapminder |>
+  filter(year == 2010, !is.na(gdp)) |>
+  ggplot(aes(gdp / population,
+             life_expectancy)) +
+  geom_point(aes(color = continent)) +
+  geom_text_repel(
+    data = \(d) filter(d, country %in%
+      c("United States", "Botswana")),
+    aes(label = country)) +
+  scale_x_log10(labels = scales::dollar) +
+  scale_color_viridis_d() +
+  labs(x = "Income per person",
+       y = "Life expectancy", color = NULL,
+       title = "Richer countries live longer")
+ggsave("health.pdf", width = 6, height = 4)
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: ans-py
+#| eval: false
+d = gap[(gap["year"] == 2010)].dropna(
+    subset=["gdp"]).copy()
+d["income"] = d["gdp"] / d["population"]
+fig, ax = plt.subplots(figsize=(6, 4))
+sns.scatterplot(d, x="income",
+    y="life_expectancy", hue="continent",
+    palette="colorblind", ax=ax)
+for c in ["United States", "Botswana"]:
+    r = d[d["country"] == c].iloc[0]
+    ax.annotate(c,
+        (r["income"], r["life_expectancy"]))
+ax.set(xscale="log",
+    xlabel="Income per person (US dollars)",
+    ylabel="Life expectancy",
+    title="Richer countries live longer")
+```
+
+:::
+::::::
+
+## Summary
+\large
+
+* A plot is data, aesthetics, and geometry. Everything else has a default
+* Build it one layer at a time, and look at it after each step
+* From the data? Put it **inside** `aes()`, or use `hue`. The same for all? Put it outside
+* Fix the scales, the labels, and the colors before anyone sees it
+* Split into panels when one plot gets crowded
+* Save it with code, at the size you need
+
+\normalsize
+**Next:** plots of distributions, and the figures you will see in papers (`additional_ggplot2_features`).
+
+## Before next time
+\large
+
+* **Homework 4** is due Monday, February 22. You can do Question 3 now
+* Finish "Your turn," and save your plot
+* Install these for Wednesday, February 17:
+
+\normalsize
+```r
+install.packages(c("ggrepel", "patchwork", "ggthemes"))
+```
+
+```bash
+pip install seaborn adjustText plotnine
+```
+
+```{r}
+#| label: software
+#| include: false
+# Software versions, listed on the Acknowledgements slide
+v <- function(p) paste(p, packageVersion(p))
+software <- c(R.version$version.string, v("ggplot2"), v("ggrepel"), v("ggthemes"), v("patchwork"))
+py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
+f <- tempfile(fileext = ".py")
+writeLines(c(
+  "import sys, platform",
+  "from importlib import metadata",
+  "print('Python', platform.python_version())",
+  "for p in sys.argv[1:]:",
+  "    try: print(p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: pass"), f)
+if (nzchar(py)) software <- c(software, system2(py, c(f, "matplotlib", "seaborn", "plotnine", "adjustText"), stdout = TRUE))
+software <- paste(software, collapse = ", ")
+```
+
+## Acknowledgements
+\tiny
+**References.** The murders example, and the order of the steps, are adapted from Irizarry, *Introduction to Data Science* (2020), Chapter 7, <https://rafalab.github.io/dsbook/>. Also Wickham, Navarro, Pedersen, *ggplot2: Elegant Graphics for Data Analysis*, 3rd ed., <https://ggplot2-book.org>; Wilkinson, *The Grammar of Graphics*, 2nd ed. (2005); Waskom (2021), seaborn, *Journal of Open Source Software* 6(60):3021; Hunter (2007), Matplotlib, *Computing in Science & Engineering* 9(3):90-95; plotnine, <https://plotnine.org>.
+
+\vspace{0.04in}
+**Data and other sources.** `murders`, `gapminder`: `dslabs` (Irizarry and Gill), from `cdslabs`, <https://github.com/wevanjohnson/cdslabs>.
+
+\vspace{0.04in}
+**Python version.** `python/week7/plotting.ipynb` has every Python example from this week.
+
+\vspace{0.04in}
+**AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!
+
+\vspace{0.04in}
+**Software.** `r software`.
+
+\par

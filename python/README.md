@@ -15,6 +15,7 @@ Each lecture in `lectures/weekN/` has a Python version here that follows it sect
 | 5 | [data_wrangling.ipynb](week5/data_wrangling.ipynb) | `lectures/week5/data_wrangling.qmd` |
 | 6 | [healthrates-python](../lectures/week6/healthrates-python), a finished package | `lectures/week6/packages.qmd` |
 | 6 | [shiny-apps](../lectures/week6/shiny-apps), working apps in both languages | `lectures/week6/shiny.qmd` |
+| 7 | [plotting.ipynb](week7/plotting.ipynb) | `lectures/week7/` (all three lectures) |
 | 8 | [open_science.ipynb](week8/open_science.ipynb) | `lectures/week8/open_science.qmd` |
 
 ## Setup (in Positron)

@@ -1,0 +1,918 @@
+---
+title: "More Plots: Distributions and Figures for Papers"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: "W. Evan Johnson, Ph.D."
+date: "2027-02-17"
+date-format: "[February 17, 2027]"
+format:
+  beamer:
+    aspectratio: 169
+    slide-level: 2
+    pdf-engine: pdflatex
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{xcolor}
+        \setbeamercolor{frametitle}{fg=black}
+        \usepackage{graphicx}
+        \usebackgroundtemplate{\includegraphics[width=\paperwidth]{vizFigs/RH_template_Page_2.png}}
+        \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+        \setbeamerfont{frametitle}{size=\huge}
+        \usepackage{tikz}
+        \usetikzlibrary{arrows.meta}
+        \AtBeginDocument{\author{W. Evan Johnson, Ph.D.\\
+          Professor, Division of Infectious Disease\\
+          Director, Center for Data Science\\
+          Associate Director, Center for Biomedical Informatics and Health AI\\
+          Rutgers University -- New Jersey Medical School}}
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(cdslabs)
+library(ggrepel)
+library(patchwork)
+theme_set(theme_bw(base_size = 8) + theme(plot.title = element_text(size = 9), legend.key.size = unit(0.11, "in"),
+  legend.text = element_text(size = 6), legend.title = element_text(size = 7), legend.margin = margin(0, 0, 0, 0)))
+options(width = 60)
+# Show the Python plots, but not the text that matplotlib prints
+local({
+  out <- knitr::knit_hooks$get("output")
+  knitr::knit_hooks$set(output = function(x, options) if (options$engine == "python") "" else out(x, options))
+})
+red <- "#CC0033"; blue <- "#0072B2"
+```
+
+```{python}
+#| label: py-setup
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import cdslabs
+sns.set_theme(style="whitegrid", font_scale=0.62, rc={"lines.linewidth": 1.2, "figure.constrained_layout.use": True,
+  "font.size": 5.5, "lines.markersize": 3.2, "legend.fontsize": 5, "legend.title_fontsize": 5, "legend.labelspacing": 0.15, "legend.handletextpad": 0.1})
+```
+
+## Learning objectives
+\large
+By the end of this lecture you should be able to:
+
+* Show a distribution with a histogram, a density, a CDF, or a boxplot
+* Decide which one fits your data and your question
+* Check whether data look normal with a QQ-plot
+* Make and read a volcano plot, a heatmap, and a PCA plot
+* Combine several plots into one figure for a paper
+
+## Case study: describing student heights
+\normalsize
+We asked 1,050 students how tall they are. How would you describe the answers to someone who has never met a person?
+
+\small
+```{r}
+#| label: heights
+head(heights, 3)
+```
+\normalsize
+
+* You could send all 1,050 numbers. That is complete, and useless
+* You could send the average. That is short, and hides almost everything
+* A **distribution** is in between: which values are there, and how often?
+
+Before you trust an average, look at the distribution.
+
+# Distributions
+
+## Categories: count them
+\normalsize
+For categories, the distribution is a table of counts. Bars show it well:
+
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-bar
+#| fig-width: 2.7
+#| fig-height: 1.25
+#| out-width: 2.7in
+ggplot(murders, aes(region)) +
+  geom_bar() +
+  labs(x = NULL, y = "Number of states")
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-bar
+#| results: hold
+#| fig-width: 2.7
+#| fig-height: 1.25
+#| out-width: 2.7in
+murders = cdslabs.load("murders")
+ax = sns.countplot(murders, x="region")
+ax.set(xlabel="", ylabel="Number of states")
+plt.show()
+```
+
+:::
+::::::
+
+\small
+`geom_bar()` counts for you. Already have the counts? Use `geom_col()`.
+
+## Cumulative distribution functions
+\normalsize
+The CDF, $F(a) = \mbox{Pr}(x \leq a)$, is the part of the data at or below each value:
+
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-cdf
+#| fig-width: 2.7
+#| fig-height: 1.15
+#| out-width: 2.7in
+men <- filter(heights, sex == "Male")
+ggplot(men, aes(height)) +
+  stat_ecdf() +
+  labs(x = "a (inches)", y = "F(a)")
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-cdf
+#| results: hold
+#| fig-width: 2.7
+#| fig-height: 1.15
+#| out-width: 2.7in
+heights = cdslabs.load("heights")
+men = heights[heights["sex"] == "Male"]
+ax = sns.ecdfplot(men, x="height")
+ax.set(xlabel="a (inches)", ylabel="F(a)")
+plt.show()
+```
+
+:::
+::::::
+
+\small
+$F(66)$ = `r round(100 * mean(heights$height[heights$sex == "Male"] <= 66))`%, and $F(72)$ = `r round(100 * mean(heights$height[heights$sex == "Male"] <= 72))`%. So how many are in between?
+
+## Histograms
+\normalsize
+Cut the range into bins, and count how many values are in each one:
+
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-hist
+#| fig-width: 2.7
+#| fig-height: 1.15
+#| out-width: 2.7in
+ggplot(men, aes(height)) +
+  geom_histogram(binwidth = 1,
+                 color = "black") +
+  labs(x = "Height (inches)")
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-hist
+#| results: hold
+#| fig-width: 2.7
+#| fig-height: 1.15
+#| out-width: 2.7in
+ax = sns.histplot(men, x="height",
+                  binwidth=1)
+ax.set(xlabel="Height (inches)")
+plt.show()
+```
+
+:::
+::::::
+
+\small
+Most are between 63 and 75 inches, and the middle is about 69.
+
+## You choose the bins
+\normalsize
+The same heights, with three bin widths:
+```{r}
+#| label: bins
+#| echo: false
+#| fig-width: 5.4
+#| fig-height: 1.5
+#| out-width: 5.4in
+men <- filter(heights, sex == "Male")
+h <- function(b, t) ggplot(men, aes(height)) + geom_histogram(binwidth = b, fill = blue, color = "white", linewidth = 0.1) + labs(x = NULL, y = NULL) + ggtitle(t)
+(ggplot(men, aes(height)) + geom_histogram(binwidth = 0.1, fill = blue) + labs(x = NULL, y = NULL) + ggtitle("0.1 inch: too many")) + h(1, "1 inch: about right") + h(6, "6 inches: too smooth")
+```
+
+\vspace{-0.12in}
+
+* The default is 30 bins. That is a guess, so R tells you to pick a better one
+* Try a few. If the story changes with the bins, be careful with the story
+* In the first plot, the spikes are real: people round to whole inches
+
+## Smoothed density
+\normalsize
+A density is like a histogram with very small bins, if you had a million people:
+
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-dens
+#| fig-width: 2.7
+#| fig-height: 1.15
+#| out-width: 2.7in
+ggplot(men, aes(height)) +
+  geom_density(fill = "lightblue",
+               adjust = 1) +
+  labs(x = "Height (inches)")
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-dens
+#| results: hold
+#| fig-width: 2.7
+#| fig-height: 1.15
+#| out-width: 2.7in
+ax = sns.kdeplot(men, x="height",
+                 fill=True, bw_adjust=1)
+ax.set(xlabel="Height (inches)")
+plt.show()
+```
+
+:::
+::::::
+
+\small
+`adjust` and `bw_adjust` control how smooth it is. Try 0.5 and 2.
+
+## What does the y-axis mean?
+\normalsize
+```{r}
+#| label: area
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 1.6
+#| out-width: 5.2in
+d <- density(men$height); dd <- tibble(x = d$x, y = d$y)
+p1 <- ggplot(dd, aes(x, y)) + geom_line() + geom_area(data = filter(dd, between(x, 65, 68)), fill = blue, alpha = 0.5) + labs(x = "Height (inches)", y = "density") + ggtitle("Area from 65 to 68 inches")
+p2 <- ggplot(men, aes(height)) + geom_density(adjust = 0.4, aes(color = "0.4")) + geom_density(adjust = 1, aes(color = "1")) + geom_density(adjust = 3, aes(color = "3")) + scale_color_manual(values = c("#E69F00", "#0072B2", "#D55E00")) + labs(x = "Height (inches)", y = NULL, color = "adjust") + ggtitle("How smooth?")
+p1 + p2
+```
+
+\vspace{-0.12in}
+
+* The **whole area** under the curve is 1. The height of the curve is not a percent
+* The blue area is the part of the men between 65 and 68 inches: about `r round(100 * sum(dd$y[between(dd$x, 65, 68)]) * diff(d$x[1:2]))`%
+* Careful: a density can go past your smallest and largest values
+
+## Densities make it easy to compare
+\normalsize
+
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-two
+#| fig-width: 2.7
+#| fig-height: 1.35
+#| out-width: 2.7in
+ggplot(heights, aes(height, fill = sex)) +
+  geom_density(alpha = 0.4) +
+  labs(x = "Height (inches)", fill = NULL)
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-two
+#| results: hold
+#| fig-width: 2.7
+#| fig-height: 1.35
+#| out-width: 2.7in
+ax = sns.kdeplot(heights, x="height",
+    hue="sex", fill=True,
+    common_norm=False)
+ax.set(xlabel="Height (inches)")
+plt.show()
+```
+
+:::
+::::::
+
+\small
+Without `common_norm=False`, the smaller group gets a smaller curve.
+
+## The normal distribution
+\normalsize
+The "bell curve" needs only two numbers: the average and the standard deviation.
+```{r}
+#| label: normal
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 1.45
+#| out-width: 5.2in
+m <- mean(men$height); s <- sd(men$height)
+p1 <- ggplot(tibble(x = seq(-4, 4, 0.05)), aes(x, dnorm(x))) + geom_line() + geom_area(data = tibble(x = seq(-2, 2, 0.05)), fill = blue, alpha = 0.4) + annotate("text", x = 0, y = 0.12, label = "95%", size = 3) + labs(x = "Standard deviations from the average", y = NULL) + ggtitle("About 95% are within 2")
+p2 <- ggplot(men, aes(height)) + geom_density(fill = "lightblue") + stat_function(fun = dnorm, args = list(mean = m, sd = s), color = red, linewidth = 0.8) + labs(x = "Height (inches)", y = NULL) + ggtitle("Men's heights, and a normal curve")
+p1 + p2
+```
+
+\vspace{-0.12in}
+
+* The men have an average of `r round(m, 1)` inches, and a standard deviation of `r round(s, 1)`
+* If the data are normal, those two numbers tell the whole story
+* Income, gene counts, and time in the hospital are **not** normal
+
+## Quantile-quantile plots
+\normalsize
+Your data against a perfect normal. **On the line** means normal:
+
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-qq
+#| fig-width: 2.7
+#| fig-height: 1.15
+#| out-width: 2.7in
+ggplot(men, aes(sample = scale(height))) +
+  geom_qq(size = 0.6) +
+  geom_abline() +
+  labs(x = "Normal", y = "Heights")
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-qq
+#| results: hold
+#| fig-width: 2.7
+#| fig-height: 1.15
+#| out-width: 2.7in
+from scipy import stats
+z = stats.zscore(men["height"])
+fig, ax = plt.subplots()
+stats.probplot(z, plot=ax)
+ax.set(title="", ylabel="Heights")
+plt.show()
+```
+
+:::
+::::::
+
+\small
+The middle fits well. At the low end, a few men say they are very short.
+
+## Boxplots
+\normalsize
+Five numbers, in a small picture. These are murder rates for each state:
+```{r}
+#| label: boxan
+#| echo: false
+#| fig-width: 5.3
+#| fig-height: 1.45
+#| out-width: 5.3in
+mr <- murders |> mutate(rate = total / population * 1e5)
+q <- quantile(mr$rate, c(.25, .5, .75)); up <- max(mr$rate[mr$rate <= q[3] + 1.5 * (q[3] - q[1])])
+ggplot(mr, aes(rate, 0)) + geom_boxplot(width = 0.35, outlier.color = red, outlier.size = 1.2, fill = "grey95") +
+  annotate("text", x = c(q[1] - 0.15, q[2] + 0.05, q[3] + 0.15), y = c(0.42, 0.62, 0.42), label = c("25%", "median", "75%"), size = 2.5) +
+  annotate("text", x = c(min(mr$rate), up), y = -0.32, label = c("smallest", "largest, without the outliers"), size = 2.5, hjust = c(0, 0.5)) +
+  annotate("text", x = max(mr$rate), y = 0.25, label = "DC: an outlier", size = 2.5, color = red, hjust = 0.9) +
+  coord_cartesian(ylim = c(-0.45, 0.75)) + labs(x = "Gun murders per 100,000 people", y = NULL) + theme(axis.text.y = element_blank(), axis.ticks.y = element_blank(), panel.grid.major.y = element_blank(), panel.grid.minor.y = element_blank())
+```
+
+\vspace{-0.12in}
+
+* **Half** of the states are inside the box
+* **Outliers** are more than 1.5 box lengths away. They are worth a look
+* Best for **many groups**. With only a few values, show them
+
+## Box, violin, or points?
+\normalsize
+The same two groups, three ways:
+```{r}
+#| label: boxvio
+#| echo: false
+#| fig-width: 5.4
+#| fig-height: 1.2
+#| out-width: 5.4in
+b <- ggplot(heights, aes(sex, height, fill = sex)) + scale_fill_manual(values = c("#E69F00", "#56B4E9")) + labs(x = NULL, y = NULL) + theme(legend.position = "none")
+(b + geom_boxplot(linewidth = 0.3, outlier.size = 0.4) + ggtitle("geom_boxplot()")) + (b + geom_violin(linewidth = 0.3) + ggtitle("geom_violin()")) +
+ (b + ggbeeswarm::geom_quasirandom(aes(color = sex), size = 0.2, alpha = 0.6) + scale_color_manual(values = c("#E69F00", "#0072B2")) + ggtitle("geom_quasirandom()"))
+```
+
+\vspace{-0.12in}
+
+\footnotesize
+
+| | Good for | Be careful |
+|:---------------------|:-----------------------------------|:-----------------------------------------|
+| Box | Many groups, quick comparisons | Hides two peaks |
+| Violin | Shape, when there are many values | Too smooth when there are few |
+| Points (`ggbeeswarm`) | Showing everything | Crowded with thousands |
+
+## Back to the case study: women's heights
+\normalsize
+The men looked normal. What about the women?
+```{r}
+#| label: women
+#| echo: false
+#| fig-width: 5.0
+#| fig-height: 1.45
+#| out-width: 5.0in
+wo <- filter(heights, sex == "Female")
+p1 <- ggplot(wo, aes(height)) + geom_density(fill = "#E69F00", alpha = 0.5) + labs(x = "Height (inches)", y = NULL) + ggtitle("A second bump?")
+p2 <- ggplot(wo, aes(sample = scale(height))) + geom_qq(size = 0.6) + geom_abline() + labs(x = "Normal", y = "Heights") + ggtitle("The ends leave the line")
+p1 + p2
+```
+
+\vspace{-0.12in}
+
+The five smallest answers are `r paste(sort(wo$height)[1:5], collapse = ", ")` inches.
+
+* Did someone mean 5 feet 1, 5 feet 2, and 5 feet 3, but type 51, 52, and 53?
+* The plot found a question that the average (`r round(mean(wo$height), 1)`) never would
+* **Don't just delete them.** Find out, and write down what you did
+
+# Figures You Will See in Papers
+
+## A map of common figures
+\small
+
+| Figure | What it shows | R | Python |
+|:------------|:--------------------------------------|:-----------------------|:-------------------|
+| Volcano | Which genes changed | `geom_point()` | `scatterplot()` |
+| Heatmap | Many values at once | `pheatmap` | `clustermap()` |
+| PCA | Which samples are alike | `prcomp()` | `scikit-learn` |
+| Survival | How long until something happens | `ggsurvfit` | `lifelines` |
+| Forest plot | Many effects, with their intervals | `geom_pointrange()` | `errorbar()` |
+| ROC curve | How good a test is | `pROC` | `scikit-learn` |
+
+\normalsize
+We will make the first three, with 107 genes from the blood of 179 people who have active or latent TB.
+
+## Volcano plot: get the numbers
+\normalsize
+For each gene, we need the difference between the groups, and a p-value:
+
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: volc-r
+res <- tb_nanostring |>
+  pivot_longer(-TB_Status,
+               names_to = "gene") |>
+  group_by(gene) |>
+  summarize(
+    diff = mean(value[TB_Status == "TB"]) -
+      mean(value[TB_Status == "LTBI"]),
+    p = t.test(value ~ TB_Status)$p.value
+  ) |>
+  mutate(fdr = p.adjust(p, "BH"))
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: volc-py
+#| results: hold
+tb = cdslabs.load("tb_nanostring")
+act = tb[tb["TB_Status"] == "TB"]
+lat = tb[tb["TB_Status"] == "LTBI"]
+genes = tb.columns[1:]
+res = pd.DataFrame({
+    "gene": genes,
+    "diff": act[genes].mean().values
+            - lat[genes].mean().values,
+    "p": stats.ttest_ind(act[genes],
+        lat[genes], equal_var=False).pvalue})
+res["fdr"] = stats.false_discovery_control(
+    res["p"])
+```
+
+:::
+::::::
+
+\normalsize
+
+* This is the wrangling you learned on February 3, and then one test for each gene
+* With 107 tests, some will look good by luck. **FDR** corrects it
+
+## Volcano plot: draw it
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-volc
+#| fig-width: 2.7
+#| fig-height: 1
+#| out-width: 2.7in
+top <- c("BATF2", "MDN1")
+ggplot(res, aes(diff, -log10(fdr))) +
+  geom_point(aes(color = abs(diff) > 1)) +
+  geom_text_repel(aes(label = gene), size = 1.8,
+    data = filter(res, gene %in% top)) +
+  scale_color_manual(
+    values = c("grey70", "#CC0033")) +
+  labs(x = "Difference (active - latent)") +
+  theme(legend.position = "none")
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-volc
+#| results: hold
+#| fig-width: 2.7
+#| fig-height: 0.9
+#| out-width: 2.7in
+res["y"] = -np.log10(res["fdr"])
+ax = sns.scatterplot(res, x="diff", y="y",
+    hue=res["diff"].abs() > 1, legend=False,
+    palette=["silver", "#CC0033"])
+top = res["gene"].isin(["BATF2", "MDN1"])
+for g in res[top].itertuples():
+    ax.text(g.diff, g.y, g.gene)
+ax.set(xlabel="Difference (active - latent)",
+       ylabel="-log10 FDR"); plt.show()
+```
+
+:::
+::::::
+
+\small
+**Right:** higher in active TB. **Up:** more certain. (The genes were picked for TB.)
+
+## Heatmap
+\normalsize
+One small tile for each gene and person. Color is the value:
+```{r}
+#| label: heat
+#| echo: false
+#| fig-width: 5.3
+#| fig-height: 1.5
+#| out-width: 5.3in
+top <- res |> slice_max(abs(diff), n = 24) |> pull(gene)
+mm <- as.matrix(tb_nanostring[, top]); oc <- colnames(mm)[hclust(dist(t(mm)))$order]
+or <- unlist(lapply(c("TB", "LTBI"), \(g) { i <- which(tb_nanostring$TB_Status == g); i[hclust(dist(mm[i, ]))$order] }))
+hm <- as_tibble(mm) |> mutate(id = row_number(), g = ifelse(tb_nanostring$TB_Status == "TB", "Active TB", "Latent infection")) |> pivot_longer(-c(id, g)) |> mutate(id = factor(id, or), name = factor(name, oc))
+ggplot(hm, aes(id, name, fill = pmax(pmin(value, 2.5), -2.5))) + geom_tile() + facet_grid(~g, scales = "free_x", space = "free_x") + scale_fill_distiller(palette = "RdBu", limits = c(-2.5, 2.5)) + labs(x = "One column for each person", y = NULL, fill = "Expression") + theme(axis.text.x = element_blank(), axis.ticks = element_blank(), axis.text.y = element_text(size = 4), panel.grid = element_blank())
+```
+
+\vspace{-0.12in}
+
+* Values go above **and** below 0, so use two colors, with white in the middle
+* **Order matters.** Put similar genes and similar people together
+
+\footnotesize
+**R:** `pheatmap::pheatmap(t(m))`. **Python:** `sns.clustermap(tb[genes].T)`
+
+## PCA plot
+\normalsize
+PCA squeezes 107 genes into two axes. People who are close together are alike:
+
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-pca
+#| fig-width: 2.7
+#| fig-height: 1.2
+#| out-width: 2.7in
+pc <- prcomp(tb_nanostring[, -1])
+as_tibble(pc$x) |>
+  mutate(group = tb_nanostring$TB_Status) |>
+  ggplot(aes(PC1, PC2, color = group)) +
+  geom_point(size = 0.8)
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-pca
+#| results: hold
+#| fig-width: 2.7
+#| fig-height: 1.2
+#| out-width: 2.7in
+from sklearn.decomposition import PCA
+xy = PCA(2).fit_transform(tb[genes])
+ax = sns.scatterplot(x=xy[:, 0], y=xy[:, 1],
+                     hue=tb["TB_Status"])
+ax.set(xlabel="PC1", ylabel="PC2"); plt.show()
+```
+
+:::
+::::::
+
+\small
+Color it by **batch** too. If the batches separate, fix that first.
+
+## One figure that tells a story
+\normalsize
+Measles in each US state. Each row is a state, and each column is a year:
+```{r}
+#| label: measles
+#| echo: false
+#| fig-width: 5.4
+#| fig-height: 1.95
+#| out-width: 5.4in
+me <- us_contagious_diseases |> filter(disease == "Measles", !state %in% c("Hawaii", "Alaska"), weeks_reporting > 0) |> mutate(rate = count / population * 1e4 * 52 / weeks_reporting, state = fct_rev(fct_drop(state)))
+ggplot(me, aes(year, state, fill = rate)) + geom_tile(color = "white", linewidth = 0.05) + scale_x_continuous(expand = c(0, 0)) + scale_fill_distiller(palette = "Reds", direction = 1, trans = "sqrt", breaks = c(10, 100, 300)) +
+  geom_vline(xintercept = 1962.5, color = "blue", linewidth = 0.6) + annotate("text", x = 1963, y = 53, label = "Vaccine", hjust = 0, size = 2.3, color = "blue") + coord_cartesian(clip = "off", ylim = c(1, 49)) +
+  labs(x = NULL, y = NULL, fill = "Cases per\n10,000") + theme(axis.text.y = element_blank(), axis.ticks.y = element_blank(), panel.grid = element_blank(), plot.margin = margin(12, 2, 2, 2))
+```
+
+\vspace{-0.12in}
+
+**Quick check:** which principles from Monday does it use?
+
+## How that figure was made
+\scriptsize
+```r
+measles <- us_contagious_diseases |>
+  filter(disease == "Measles", !state %in% c("Hawaii", "Alaska"), weeks_reporting > 0) |>
+  mutate(rate = count / population * 10000 * 52 / weeks_reporting)
+
+ggplot(measles, aes(year, state, fill = rate)) +
+  geom_tile(color = "white") +
+  scale_fill_distiller(palette = "Reds", direction = 1, trans = "sqrt") +
+  geom_vline(xintercept = 1962.5, color = "blue") +
+  labs(x = NULL, y = NULL, fill = "Cases per\n10,000")
+```
+
+```python
+d = cdslabs.load("us_contagious_diseases")
+d = d[(d["disease"] == "Measles") & (d["weeks_reporting"] > 0)]
+d = d[~d["state"].isin(["Hawaii", "Alaska"])]
+d = d.assign(rate=d["count"] / d["population"] * 10000 * 52 / d["weeks_reporting"])
+wide = d.pivot(index="state", columns="year", values="rate")
+ax = sns.heatmap(wide, cmap="Reds", norm=plt.matplotlib.colors.PowerNorm(0.5))
+ax.axvline(list(wide.columns).index(1963), color="blue")
+```
+
+\normalsize
+The hard part is **the rate**: people, and weeks reported.
+
+## Combine plots into one figure
+\normalsize
+
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-patch
+#| fig-width: 2.7
+#| fig-height: 1.15
+#| out-width: 2.7in
+library(patchwork)
+a <- ggplot(heights, aes(sex, height)) +
+  geom_boxplot()
+b <- ggplot(heights, aes(height)) +
+  geom_histogram(binwidth = 1)
+a + b + plot_annotation(tag_levels = "A")
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-patch
+#| results: hold
+#| fig-width: 2.7
+#| fig-height: 0.95
+#| out-width: 2.7in
+fig, axs = plt.subplots(1, 2)
+sns.boxplot(heights, x="sex", y="height",
+            ax=axs[0])
+sns.histplot(heights, x="height",
+             binwidth=1, ax=axs[1])
+for ax, t in zip(axs, "AB"):
+    ax.set_title(t, loc="left")
+plt.show()
+```
+
+:::
+::::::
+
+\small
+**R:** `a + b` is side by side. `a / b` is one above the other.
+
+## Finish it for a paper
+\large
+
+* **One message for each figure.** The legend says the rest
+* **The same colors** for the same groups, in every figure
+* **The legend explains it alone:** what each dot is, how many there are, what the bars mean, and which test you used
+* **Text** is still readable when the figure is 3.5 inches wide
+* **Keep the script** that makes each figure, from the raw data to the PDF
+* **Set the seed** before you jitter or repel: `set.seed(1)`
+
+\vspace{0.05in}
+\normalsize
+Want people to explore the data on their own? Use the Shiny apps from last week, or `plotly::ggplotly(p)`.
+
+## Your turn
+\large
+Use `tb_nanostring`, and pick one gene from the volcano plot:
+
+\normalsize
+
+1. Draw its distribution in each group. Try a histogram, a density, and a boxplot with points
+2. Which one would you put in a paper? Why?
+3. Make a QQ-plot for each group. Does it look normal?
+4. Put your best two plots together, with the labels A and B
+5. Write a legend for it: two sentences that explain it without the paper
+
+\vspace{0.05in}
+**Then talk it over:** could a doctor use this gene alone to find active TB? What in your plot tells you?
+
+## One answer
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-ans
+#| fig-show: hide
+#| fig-width: 2.7
+#| fig-height: 1
+#| out-width: 2.7in
+a <- ggplot(tb_nanostring,
+       aes(TB_Status, BATF2)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, size = 0.3) +
+  labs(x = NULL)
+b <- ggplot(tb_nanostring,
+       aes(sample = BATF2)) +
+  geom_qq(size = 0.3) + geom_qq_line() +
+  facet_wrap(~TB_Status)
+a + b + plot_annotation(tag_levels = "A")
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-ans
+#| results: hold
+#| fig-show: hide
+#| fig-width: 2.7
+#| fig-height: 1
+#| out-width: 2.7in
+fig, axs = plt.subplots(1, 2)
+sns.boxplot(tb, x="TB_Status", y="BATF2",
+    color="white", showfliers=False, ax=axs[0])
+sns.stripplot(tb, x="TB_Status", y="BATF2",
+    size=1.5, ax=axs[0])
+sns.ecdfplot(tb, x="BATF2",
+    hue="TB_Status", ax=axs[1])
+for ax, t in zip(axs, "AB"):
+    ax.set_title(t, loc="left")
+plt.show()
+```
+
+:::
+::::::
+
+\small
+**Legend:** *BATF2 is higher in active TB. Each dot is one person (79 active, 100 latent), and the box shows the middle half. The groups overlap, so this gene alone would miss some people.*
+
+## R and Python side by side
+\small
+
+| Plot | R | Python |
+|:-----------------|:-------------------------------------|:-----------------------------------|
+| Count categories | `geom_bar()` | `sns.countplot()` |
+| CDF | `stat_ecdf()` | `sns.ecdfplot()` |
+| Histogram | `geom_histogram(binwidth = 1)` | `sns.histplot(binwidth=1)` |
+| Density | `geom_density(adjust = 1)` | `sns.kdeplot(bw_adjust=1)` |
+| QQ-plot | `geom_qq()`, `geom_qq_line()` | `stats.probplot()` |
+| Box, violin | `geom_boxplot()`, `geom_violin()` | `sns.boxplot()`, `sns.violinplot()` |
+| Heatmap | `geom_tile()`, `pheatmap()` | `sns.heatmap()`, `sns.clustermap()` |
+| Combine | `patchwork`: `a + b` | `plt.subplots(1, 2)` |
+
+## Summary
+\large
+
+* Look at the distribution before you trust an average
+* You choose the bins and the smoothness, so try more than one
+* A QQ-plot tells you if the normal distribution is a fair description
+* Boxplots compare many groups. Add the points when you can
+* Volcano plots, heatmaps, and PCA plots are made of the same parts as a scatterplot
+* A strange value is a question. Find out before you delete it
+
+## Before next time
+\large
+
+* **Homework 4** is due Monday, February 22. It covers data structures, wrangling, and plotting. You have now seen all of it
+* **Question 3** is your own plot. Use the checklist, "Before you show anyone a plot"
+* Keep working on **Homework 5** (GitHub, packages, and Shiny), due Monday, March 1
+* Next class, Monday, February 22: open science and reproducibility
+
+```{r}
+#| label: software
+#| include: false
+# Software versions, listed on the Acknowledgements slide
+v <- function(p) paste(p, packageVersion(p))
+software <- c(R.version$version.string, v("ggplot2"), v("patchwork"), v("ggrepel"), v("ggbeeswarm"))
+py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
+f <- tempfile(fileext = ".py")
+writeLines(c(
+  "import sys, platform",
+  "from importlib import metadata",
+  "print('Python', platform.python_version())",
+  "for p in sys.argv[1:]:",
+  "    try: print(p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: pass"), f)
+if (nzchar(py)) software <- c(software, system2(py, c(f, "matplotlib", "seaborn", "scipy", "scikit-learn"), stdout = TRUE))
+software <- paste(software, collapse = ", ")
+```
+
+## Acknowledgements
+\tiny
+**References.** The heights case study, and the order of the topics, are adapted from Irizarry, *Introduction to Data Science* (2020), Chapters 8 to 10, <https://rafalab.github.io/dsbook/>. Also Tukey, *Exploratory Data Analysis* (1977) (boxplots); Benjamini and Hochberg (1995), *JRSS B* 57:289-300 (FDR). The measles figure follows DeBold and Friedman, "Battling Infectious Diseases in the 20th Century," *The Wall Street Journal* (2015), and was redrawn from the data.
+
+\vspace{0.04in}
+**Data and other sources.** `heights`, `murders`, `us_contagious_diseases`: `dslabs` (Irizarry and Gill), from `cdslabs`, <https://github.com/wevanjohnson/cdslabs>; disease data from Project Tycho, <https://www.tycho.pitt.edu>. `tb_nanostring`: Kaipilyawar et al. (2022), *Clinical Infectious Diseases* 75(6):1022-1030.
+
+\vspace{0.04in}
+**Python version.** `python/week7/plotting.ipynb` has every Python example from this week.
+
+\vspace{0.04in}
+**AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!
+
+\vspace{0.04in}
+**Software.** `r software`.
+
+\par

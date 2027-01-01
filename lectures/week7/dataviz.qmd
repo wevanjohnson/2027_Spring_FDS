@@ -1,0 +1,700 @@
+---
+title: "General Principles of Data Visualization"
+subtitle: "GSND 5345Q, Fundamentals of Data Science"
+author: "W. Evan Johnson, Ph.D."
+date: "2027-02-15"
+date-format: "[February 15, 2027]"
+format:
+  beamer:
+    aspectratio: 169
+    slide-level: 2
+    pdf-engine: pdflatex
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{xcolor}
+        \setbeamercolor{frametitle}{fg=black}
+        \usepackage{graphicx}
+        \usebackgroundtemplate{\includegraphics[width=\paperwidth]{vizFigs/RH_template_Page_2.png}}
+        \addtobeamertemplate{frametitle}{\vspace*{.25in}}{\vspace*{.25in}}
+        \setbeamerfont{frametitle}{size=\huge}
+        \usepackage{tikz}
+        \usetikzlibrary{arrows.meta}
+        \AtBeginDocument{\author{W. Evan Johnson, Ph.D.\\
+          Professor, Division of Infectious Disease\\
+          Director, Center for Data Science\\
+          Associate Director, Center for Biomedical Informatics and Health AI\\
+          Rutgers University -- New Jersey Medical School}}
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(cdslabs)
+library(ggrepel)
+library(patchwork)
+theme_set(theme_bw(base_size = 8) + theme(plot.title = element_text(size = 9), legend.key.size = unit(0.11, "in"),
+  legend.text = element_text(size = 6), legend.title = element_text(size = 7), legend.margin = margin(0, 0, 0, 0)))
+options(width = 60)
+# Show the Python plots, but not the text that matplotlib prints
+local({
+  out <- knitr::knit_hooks$get("output")
+  knitr::knit_hooks$set(output = function(x, options) if (options$engine == "python") "" else out(x, options))
+})
+red <- "#CC0033"; blue <- "#0072B2"
+```
+
+```{python}
+#| label: py-setup
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import cdslabs
+sns.set_theme(style="whitegrid", font_scale=0.62, rc={"lines.linewidth": 1.2, "figure.constrained_layout.use": True,
+  "font.size": 5.5, "lines.markersize": 3.2, "legend.fontsize": 5, "legend.title_fontsize": 5, "legend.labelspacing": 0.15, "legend.handletextpad": 0.1})
+```
+
+## Learning objectives
+\large
+By the end of this lecture you should be able to:
+
+* Choose a plot that fits your question and your audience
+* Explain why position and length work better than angle, area, and color
+* Spot a plot that misleads, and fix it
+* Show the data, not just a summary of the data
+* Make comparisons easy with order, shared axes, and color that everyone can see
+
+## Why this lecture?
+\large
+- For many readers, your figures **are** the paper
+- A good plot shows you things that no summary number will
+- A bad plot can mislead, even when every number in it is right
+- The principles come from research on how people see patterns and compare things
+
+\vspace{0.1in}
+**Today:** principles first, and then we start building plots in R and Python.
+
+**Homework 4, Question 3** asks you to make a good plot, and to defend it.
+
+## Always look at your data
+\normalsize
+These four datasets have the same averages, correlation (0.82), and fitted line:
+```{r}
+#| label: anscombe
+#| echo: false
+#| fig-width: 5.4
+#| fig-height: 1.55
+#| out-width: 5.4in
+a <- map_dfr(1:4, \(i) tibble(set = paste("Dataset", i), x = anscombe[[i]], y = anscombe[[i + 4]]))
+ggplot(a, aes(x, y)) + geom_smooth(method = "lm", se = FALSE, color = "grey60", linewidth = 0.5, fullrange = TRUE) +
+  geom_point(color = blue, size = 1.2) + facet_wrap(~set, nrow = 1) + labs(x = NULL, y = NULL)
+```
+
+\vspace{-0.12in}
+
+* A table of summaries can't show you the difference. A plot shows it at once
+* So plot your data **before** you run a test or fit a model
+
+## Start with the question
+\normalsize
+**What do you want people to see?** The question picks the plot.
+
+\small
+
+| Your question | A good plot |
+|:---------------------------------------------|:-----------------------------------------|
+| How do a few amounts compare? | Bars, or dots |
+| What does one variable look like? | Histogram, or density |
+| Do two groups differ? | Points and boxplots, side by side |
+| Are two measurements related? | Scatterplot |
+| What changed over time? | Lines |
+
+\normalsize
+**Who is it for?** A plot for yourself can be quick and rough. A plot for a paper or a talk has one message, and needs good labels.
+
+# What Our Eyes Do Well
+
+## Encoding data using visual cues
+\normalsize
+The same five numbers, shown five ways:
+```{r}
+#| label: cues
+#| echo: false
+#| fig-width: 5.6
+#| fig-height: 1.35
+#| out-width: 5.6in
+d <- tibble(g = LETTERS[1:5], v = c(20, 24, 17, 22, 27))
+nx <- theme(axis.text.y = element_blank(), axis.ticks = element_blank(), panel.grid = element_blank(), axis.text.x = element_text(size = 6))
+b <- ggplot(d, aes(g, v)) + labs(x = NULL, y = NULL)
+p1 <- b + geom_point(color = blue, size = 1.5) + ggtitle("Position") + nx
+p2 <- b + geom_col(fill = blue, width = 0.7) + ggtitle("Length") + nx
+p3 <- ggplot(d, aes("", v, fill = g)) + geom_col(color = "white", show.legend = FALSE) + coord_polar("y") +
+  scale_fill_manual(values = rep(blue, 5)) + geom_text(aes(label = g), position = position_stack(vjust = 0.5), size = 2, color = "white") +
+  theme_void(base_size = 8) + ggtitle("Angle") + theme(plot.title = element_text(size = 9))
+p4 <- ggplot(d, aes(g, 1, size = v)) + geom_point(color = blue, show.legend = FALSE) + scale_size_area(max_size = 6) + labs(x = NULL, y = NULL) + ggtitle("Area") + nx
+p5 <- ggplot(d, aes(g, 1, fill = v)) + geom_tile(show.legend = FALSE, color = "white") + scale_fill_gradient(low = "#cfe3f3", high = "#08306b") + labs(x = NULL, y = NULL) + ggtitle("Color") + nx
+p1 + p2 + p3 + p4 + p5 + plot_layout(nrow = 1)
+```
+
+\vspace{-0.12in}
+
+* **Quick check:** put A to E in order, using only one panel. Which panel is easiest?
+* We judge **position** best, then **length**. Angle, area, and color are harder
+* Put your most important comparison on position or length
+
+## Pie charts make us work too hard
+\normalsize
+The share of Africa's population in each region, 2015:
+```{r}
+#| label: pie
+#| echo: false
+#| fig-width: 5.4
+#| fig-height: 1.65
+#| out-width: 5.4in
+af <- gapminder |> filter(year == 2015, continent == "Africa") |> group_by(region) |>
+  summarize(pop = sum(population)) |> mutate(pct = 100 * pop / sum(pop), region = str_remove(region, " Africa"))
+p1 <- ggplot(af, aes("", pct, fill = region)) + geom_col(color = "white") + coord_polar("y") + theme_void(base_size = 8) + labs(fill = NULL)
+p2 <- ggplot(af, aes(pct, reorder(region, pct))) + geom_col(fill = blue, width = 0.65) + labs(x = "Percent of Africa's population", y = NULL)
+p1 + p2
+```
+
+\vspace{-0.12in}
+
+* Which is bigger, Eastern or Western Africa? Only one of these plots can tell you
+* A donut is worse: it takes away the angles, and leaves only area
+* Even R's help page for `pie()` tells you not to use it
+
+## Sometimes a table is better
+\normalsize
+For a few numbers, just show the numbers:
+
+\small
+```{r}
+#| label: small-table
+#| echo: false
+af |> arrange(desc(pct)) |> transmute(Region = paste(region, "Africa"), `People (millions)` = round(pop / 1e6), Percent = round(pct)) |>
+  knitr::kable(format = "latex", booktabs = TRUE)
+```
+
+\normalsize
+
+* If you must use a pie, use two or three slices, and write the percent on each one
+* Sort by size, not by name. We will come back to this
+
+# Don't Mislead
+
+## Know when to include 0
+\normalsize
+A bar says "my length is the amount." If it doesn't start at 0, that's not true.
+```{r}
+#| label: zero1
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 1.5
+#| out-width: 5.2in
+tv <- tibble(year = c("2011", "2012", "2013"), n = c(165244, 170223, 192298))
+p <- ggplot(tv, aes(year, n / 1000)) + geom_col(fill = blue, width = 0.65) + labs(x = NULL, y = "Thousands")
+(p + coord_cartesian(ylim = c(155, 195)) + ggtitle("As shown on TV")) + (p + ggtitle("Starting at 0"))
+```
+
+\vspace{-0.12in}
+
+* Border apprehensions, from a 2013 TV news graphic. They seem to triple. They went up **16%**
+
+## It happens everywhere
+\normalsize
+```{r}
+#| label: zero2
+#| echo: false
+#| fig-width: 5.4
+#| fig-height: 1.5
+#| out-width: 5.4in
+tx <- tibble(x = factor(c("Now", "Jan 1, 2013"), levels = c("Now", "Jan 1, 2013")), y = c(35, 39.6))
+el <- tibble(x = c("A", "B"), y = c(50.66, 49.07))
+g <- function(d, l, lab) { p <- ggplot(d, aes(x, y)) + geom_col(fill = blue, width = 0.6) + labs(x = NULL, y = lab)
+  list(p + coord_cartesian(ylim = l) + ggtitle("As shown"), p + ggtitle("Starting at 0")) }
+wrap_plots(c(g(tx, c(34, 42), "Top US tax rate (%)"), g(el, c(48.9, 50.8), "Vote (%)")), nrow = 1)
+```
+
+\vspace{-0.12in}
+
+* **Tax rate:** a 13% increase looks like five times as much
+* **Election:** a gap of less than 2 points looks like a landslide
+
+**Points and lines are different.** They show position, not length, so they don't always need 0. A plot of body temperature that starts at 0 would hide a fever.
+
+## Do not distort quantities
+\normalsize
+A 2011 speech used circles to compare economies. The **radius** matched the numbers, not the area:
+```{r}
+#| label: gdp
+#| echo: false
+#| fig-width: 5.4
+#| fig-height: 1.45
+#| out-width: 5.4in
+g <- tibble(k = c("United States", "China", "Japan", "Germany", "France"), v = c(14.6, 5.7, 5.3, 3.3, 2.5)) |> mutate(k = reorder(k, v))
+g2 <- bind_rows(mutate(g, h = "Radius\n(wrong)", s = v^2 / max(v^2)), mutate(g, h = "Area\n(better)", s = v / max(v))) |> mutate(h = fct_rev(fct_inorder(h)), k = fct_rev(k))
+c1 <- ggplot(g2, aes(k, h, size = s)) + geom_point(color = blue, show.legend = FALSE) + scale_size_area(max_size = 12) + labs(x = NULL, y = NULL) + ggtitle("Circles") + theme(panel.grid = element_blank(), axis.ticks = element_blank(), axis.text.x = element_text(size = 5.5))
+c3 <- ggplot(g, aes(v, k)) + geom_col(fill = blue, width = 0.65) + labs(x = "Trillions of US dollars", y = NULL) + ggtitle("Length (best)")
+c1 + c3 + plot_layout(widths = c(1.5, 1))
+```
+
+\vspace{-0.12in}
+
+* The US economy was 5.8 times the size of France's. The top row says 34
+* `ggplot2` and `seaborn` match the area for you
+
+## Avoid pseudo-three-dimensional plots
+\normalsize
+Read the values for Treatment and Control:
+```{r}
+#| label: threed
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 1.55
+#| out-width: 5.2in
+v <- c(Treatment = 31, Control = 39); dx <- 0.35; dy <- 6
+f <- map_dfr(1:2, \(i) { x0 <- i * 1.4; x1 <- x0 + 0.6; h <- v[[i]]
+  bind_rows(tibble(id = paste(i, "a"), s = "front", x = c(x0, x1, x1, x0), y = c(0, 0, h, h)),
+            tibble(id = paste(i, "b"), s = "side", x = c(x1, x1 + dx, x1 + dx, x1), y = c(0, dy, h + dy, h)),
+            tibble(id = paste(i, "c"), s = "top", x = c(x0, x1, x1 + dx, x0 + dx), y = c(h, h, h + dy, h + dy))) })
+wl <- tibble(y = seq(0, 40, 10))
+p1 <- ggplot() + geom_segment(data = wl, aes(x = 1, xend = 1 + dx, y = y, yend = y + dy), color = "grey60") +
+  geom_segment(data = wl, aes(x = 1 + dx, xend = 3.8, y = y + dy, yend = y + dy), color = "grey60") +
+  geom_polygon(data = f, aes(x, y, group = id, fill = s), color = "grey20", linewidth = 0.2, show.legend = FALSE) +
+  scale_fill_manual(values = c(front = "#9999ff", side = "#55558f", top = "#7777cc")) +
+  scale_x_continuous(breaks = c(1.7, 3.1), labels = names(v)) + scale_y_continuous(breaks = wl$y) + labs(x = NULL, y = NULL) + theme(panel.grid = element_blank()) + ggtitle("3D: about 35 and 45?")
+p2 <- ggplot(tibble(x = factor(names(v), names(v)), y = v), aes(x, y)) + geom_col(fill = blue, width = 0.6) + labs(x = NULL, y = NULL) + ggtitle("2D: 31 and 39")
+p1 + p2
+```
+
+\vspace{-0.12in}
+
+* We are bad at judging depth, on paper or on a screen
+* If you have a third variable, use color, shape, or separate panels
+
+# Show the Data
+
+## Bars can hide almost anything
+\normalsize
+A "dynamite plot" shows an average and an error bar. **What does it leave out?**
+```{r}
+#| label: dynamite
+#| echo: false
+#| fig-width: 5.4
+#| fig-height: 1.6
+#| out-width: 5.4in
+set.seed(3); k <- 24; sc <- function(x, m, s) as.numeric(scale(x)) * s + m
+z <- bind_rows(tibble(g = "A", y = sc(rnorm(k), 10, 3)), tibble(g = "B", y = sc(c(rnorm(k / 2, 0, .35), rnorm(k / 2, 5, .35)), 10, 3)),
+               tibble(g = "C", y = sc(c(rnorm(k - 2, 0, .5), 5.5, 6.5), 10, 3)))
+s <- z |> group_by(g) |> summarize(m = mean(y), se = sd(y) / sqrt(n()))
+p1 <- ggplot(s, aes(g, m)) + geom_errorbar(aes(ymin = m - se, ymax = m + se), width = 0.2) + geom_col(fill = "grey70", color = "black", width = 0.6) + coord_cartesian(ylim = c(0, 24)) + labs(x = NULL, y = NULL) + ggtitle("The same bar, three times")
+p2 <- ggplot(z, aes(g, y)) + geom_jitter(width = 0.12, height = 0, size = 0.9, color = blue, alpha = 0.7) + coord_cartesian(ylim = c(0, 24)) + labs(x = NULL, y = NULL) + ggtitle("The data behind them")
+p1 + p2
+```
+
+\vspace{-0.12in}
+
+* B is really two groups. C has two unusual values. The bars hide it (made-up data)
+* A bar is fine for a count or a percent, but not for measurements
+
+## Show every point
+\normalsize
+Expression of the gene *BATF2* in blood, for people with active or latent tuberculosis:
+
+\scriptsize
+
+:::::: {.columns}
+::: {.column width="49%"}
+**R**
+
+```{r}
+#| label: r-jit
+#| fig-width: 2.7
+#| fig-height: 1.15
+#| out-width: 2.7in
+ggplot(tb_nanostring,
+       aes(TB_Status, BATF2)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, alpha = 0.4)
+```
+
+:::
+::: {.column width="49%"}
+**Python**
+
+```{python}
+#| label: py-jit
+#| results: hold
+#| fig-width: 2.7
+#| fig-height: 1.15
+#| out-width: 2.7in
+tb = cdslabs.load("tb_nanostring")
+sns.boxplot(tb, x="TB_Status", y="BATF2",
+            color="white", showfliers=False)
+sns.stripplot(tb, x="TB_Status", y="BATF2",
+              alpha=0.4, size=3)
+plt.show()
+```
+
+:::
+::::::
+
+\small
+**Jitter** moves points sideways a little. **Alpha** makes them see-through.
+
+## Say what your error bars mean
+\normalsize
+The same data, with three kinds of error bars:
+```{r}
+#| label: errbars
+#| echo: false
+#| fig-width: 5.0
+#| fig-height: 1.35
+#| out-width: 5.0in
+e <- tb_nanostring |> group_by(TB_Status) |> summarize(m = mean(BATF2), sd = sd(BATF2), n = n())
+e <- bind_rows(mutate(e, k = "Standard deviation", w = sd), mutate(e, k = "95% confidence interval", w = qt(.975, n - 1) * sd / sqrt(n)), mutate(e, k = "Standard error", w = sd / sqrt(n))) |> mutate(k = fct_inorder(k))
+ggplot(e, aes(TB_Status, m)) + geom_errorbar(aes(ymin = m - w, ymax = m + w), width = 0.15) + geom_point(color = blue, size = 1.6) + facet_wrap(~k) + labs(x = NULL, y = "BATF2")
+```
+
+\vspace{-0.12in}
+
+* **Standard deviation:** how much people differ
+* **Confidence interval:** how well we know the average
+* **Standard error:** also about the average. It looks best, so it is easy to misuse
+
+Always say which one it is, and how many people.
+
+# Make Comparisons Easy
+
+## Order categories by a meaningful value
+\normalsize
+Infant deaths per 1,000 births in South America, 2015:
+```{r}
+#| label: order
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 1.7
+#| out-width: 5.2in
+sa <- gapminder |> filter(year == 2015, region == "South America")
+p <- ggplot(sa, aes(infant_mortality, fct_rev(country))) + geom_point(color = blue, size = 1.4) + labs(x = "Infant deaths per 1,000 births", y = NULL)
+(p + ggtitle("In ABC order")) + (p + aes(y = reorder(country, infant_mortality)) + labs(y = NULL) + ggtitle("In order of the value"))
+```
+
+\vspace{-0.12in}
+
+\small
+
+* **R:** `aes(infant_mortality, reorder(country, infant_mortality))`
+* **Python:** `sa.sort_values("infant_mortality")` before you plot
+
+## Use common axes, and line them up
+\normalsize
+Are men taller? Heights of 1,050 students, in inches:
+```{r}
+#| label: axes
+#| echo: false
+#| fig-width: 5.6
+#| fig-height: 1.75
+#| out-width: 5.6in
+h <- ggplot(heights, aes(height, after_stat(density))) + geom_histogram(binwidth = 1, fill = blue, color = "white", linewidth = 0.1) + labs(x = NULL, y = NULL) + theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
+p1 <- h + facet_wrap(~sex, scales = "free_x") + ggtitle("1. Different axes")
+p2 <- h + facet_wrap(~sex) + ggtitle("2. Same axes")
+p3 <- h + facet_wrap(~sex, ncol = 1) + ggtitle("3. Same axes, lined up")
+p1 + p2 + p3
+```
+
+\vspace{-0.12in}
+
+* In 1, you have to read the numbers to see it. In 3, you just look down
+* If the values are on the x-axis, **stack** the panels
+
+## Consider transformations
+\normalsize
+Population of each country in 2015, in millions:
+```{r}
+#| label: logpop
+#| echo: false
+#| fig-width: 5.4
+#| fig-height: 1.65
+#| out-width: 5.4in
+q <- gapminder |> filter(year == 2015) |> mutate(continent = reorder(continent, population, median))
+p1 <- q |> group_by(continent) |> summarize(m = mean(population) / 1e6) |> ggplot(aes(continent, m)) + geom_col(fill = blue, width = 0.6) + labs(x = NULL, y = NULL) + ggtitle("Averages")
+b <- ggplot(q, aes(continent, population / 1e6)) + geom_jitter(width = 0.12, height = 0, size = 0.5, alpha = 0.5, color = blue) + labs(x = NULL, y = NULL)
+p2 <- b + ggtitle("Every country")
+p3 <- ggplot(q, aes(continent, population / 1e6)) + geom_boxplot(outlier.shape = NA, linewidth = 0.3) + geom_jitter(width = 0.12, height = 0, size = 0.5, alpha = 0.5, color = blue) + scale_y_log10(labels = scales::comma) + labs(x = NULL, y = NULL) + ggtitle("Log scale")
+(p1 + p2 + p3) & theme(axis.text.x = element_text(angle = 35, hjust = 1, size = 6))
+```
+
+\vspace{-0.12in}
+
+* China and India pull Asia's average up. The typical country is bigger in Africa
+* Use a **log scale** for things that multiply: people, money, cells, gene expression
+
+\small
+**R:** `scale_y_log10()`. **Python:** `ax.set_yscale("log")`
+
+## Put what you compare side by side
+\normalsize
+Income per person in 1970 and 2010. Which plot makes the change easy to see?
+```{r}
+#| label: adjacent
+#| echo: false
+#| fig-width: 5.6
+#| fig-height: 1.7
+#| out-width: 5.6in
+w <- gapminder |> filter(year %in% c(1970, 2010), !is.na(gdp)) |> mutate(d = gdp / population / 365, year = factor(year))
+p1 <- ggplot(w, aes(paste(year, continent), d)) + geom_boxplot(linewidth = 0.3, outlier.size = 0.4) + scale_y_log10() + labs(x = NULL, y = "US dollars per day") + ggtitle("Apart")
+p2 <- ggplot(w, aes(continent, d, fill = year)) + geom_boxplot(linewidth = 0.3, outlier.size = 0.4) + scale_y_log10() + scale_fill_manual(values = c("#E69F00", "#56B4E9")) + labs(x = NULL, y = NULL, fill = NULL) + ggtitle("Together, with color")
+(p1 + p2) & theme(axis.text.x = element_text(angle = 40, hjust = 1, size = 6))
+```
+
+\vspace{-0.12in}
+
+Our eyes compare neighbors best. Put the years next to each other, and use color for the thing that changes.
+
+## Two time points: slope charts
+\normalsize
+Life expectancy. The **same** countries are measured twice, so connect them:
+```{r}
+#| label: slope
+#| echo: false
+#| fig-width: 5.6
+#| fig-height: 1.85
+#| out-width: 5.6in
+west <- c("Western Europe", "Northern Europe", "Southern Europe", "Northern America", "Australia and New Zealand")
+sl <- gapminder |> filter(year %in% c(2010, 2015), region %in% west, population > 1e7)
+p1 <- ggplot(sl, aes(factor(year), life_expectancy, group = country)) + geom_line(aes(color = country == "United States"), show.legend = FALSE) +
+  geom_text_repel(data = filter(sl, year == 2015), aes(label = country), size = 1.9, direction = "y", hjust = 0, nudge_x = 0.12, segment.size = 0.15, box.padding = 0.05, max.overlaps = Inf) +
+  scale_color_manual(values = c("grey60", red)) + scale_x_discrete(expand = expansion(add = c(0.1, 0.9))) + labs(x = NULL, y = "Years") + ggtitle("Slope chart")
+wd <- sl |> select(country, year, life_expectancy) |> pivot_wider(names_from = year, values_from = life_expectancy, names_prefix = "y")
+p2 <- ggplot(wd, aes((y2010 + y2015) / 2, y2015 - y2010, label = country)) + geom_hline(yintercept = 0, linetype = 2) + geom_point(aes(color = country == "United States"), show.legend = FALSE) + geom_text_repel(size = 1.9, segment.size = 0.15, max.overlaps = Inf) + scale_color_manual(values = c("grey40", red)) + labs(x = "Average of 2010 and 2015", y = "Change") + ggtitle("Bland-Altman plot")
+p1 + p2
+```
+
+\vspace{-0.12in}
+
+* **Slope chart:** good for before and after
+* **Bland-Altman:** good for comparing two ways to measure
+
+## Label the lines
+\normalsize
+A legend makes people look back and forth. If you can, write the name next to the data:
+```{r}
+#| label: direct
+#| echo: false
+#| fig-width: 5.4
+#| fig-height: 1.6
+#| out-width: 5.4in
+l <- gapminder |> filter(country %in% c("India", "South Africa", "United States", "Japan"))
+b <- ggplot(l, aes(year, life_expectancy, color = country)) + geom_line() + scale_color_manual(values = c("#D55E00", "#0072B2", "#009E73", "#CC79A7")) + labs(x = NULL, y = NULL, color = NULL)
+p1 <- b + ggtitle("With a legend") + labs(y = "Life expectancy")
+p2 <- b + geom_text(data = filter(l, year == 2016), aes(label = country), hjust = 0, nudge_x = 1, size = 2.2) + coord_cartesian(xlim = c(1960, 2040)) + scale_x_continuous(breaks = seq(1960, 2010, 20)) + theme(legend.position = "none") + ggtitle("With labels")
+p1 + p2
+```
+
+\vspace{-0.12in}
+
+The drop in South Africa is the HIV epidemic. A short note on the plot could say so.
+
+# Use Color Well
+
+## Match the colors to the data
+\normalsize
+```{r}
+#| label: palettes
+#| echo: false
+#| fig-width: 5.4
+#| fig-height: 1.5
+#| out-width: 5.4in
+sw <- function(c, t) ggplot(tibble(x = seq_along(c), f = factor(seq_along(c))), aes(x, 1, fill = f)) + geom_tile(color = "white", show.legend = FALSE) + scale_fill_manual(values = c) + theme_void(base_size = 8) + ggtitle(t) + theme(plot.title = element_text(size = 8, margin = margin(b = 2, t = 3)))
+sw(c("#E69F00", "#56B4E9", "#009E73", "#0072B2", "#D55E00", "#CC79A7"), "Groups with no order (cases, controls): different colors") /
+sw(RColorBrewer::brewer.pal(7, "Blues"), "Low to high (counts, p-values): one color, light to dark") /
+sw(RColorBrewer::brewer.pal(7, "RdBu"), "Below or above a middle (fold change): two colors, pale in the center")
+```
+
+\vspace{-0.12in}
+
+* More than about 6 groups? Use panels or labels
+* **Avoid the rainbow.** Its bright bands look like patterns that aren't in the data
+
+\small
+**R:** `scale_fill_viridis_c()`. **Python:** `cmap="viridis"`
+
+## Think of the color blind
+\normalsize
+About 1 in 12 men and 1 in 200 women can't tell some colors apart:
+```{r}
+#| label: cvd
+#| echo: false
+#| fig-width: 5.5
+#| fig-height: 1.5
+#| out-width: 5.5in
+library(colorspace)
+dd <- gapminder |> filter(year == 2015, continent != "Oceania")
+pl <- function(c, t) ggplot(dd, aes(fertility, life_expectancy, color = continent)) + geom_point(size = 0.7) + scale_color_manual(values = c) + labs(x = NULL, y = NULL, color = NULL) + ggtitle(t) + theme(legend.position = "none", axis.text = element_blank(), axis.ticks = element_blank())
+a1 <- scales::hue_pal()(4); a2 <- c("#E69F00", "#56B4E9", "#009E73", "#0072B2")
+pl(a1, "ggplot2 colors") + pl(deutan(a1), "...seen by some men") + pl(a2, "Safer colors") + pl(deutan(a2), "...seen by some men") + plot_layout(nrow = 1)
+```
+
+\vspace{-0.12in}
+
+\small
+
+* **R:** `scale_color_viridis_d()`. **Python:** `sns.set_palette("colorblind")`
+* Don't use color alone. Add a **shape**, a line type, or a label
+
+## Use color to say "look here"
+\normalsize
+```{r}
+#| label: highlight
+#| echo: false
+#| fig-width: 5.4
+#| fig-height: 1.75
+#| out-width: 5.4in
+hh <- gapminder |> filter(region %in% c("Southern Africa", "Eastern Africa"))
+p1 <- ggplot(hh, aes(year, life_expectancy, color = country)) + geom_line(linewidth = 0.4) + labs(x = NULL, y = "Life expectancy") + theme(legend.text = element_text(size = 4), legend.key.size = unit(0.06, "in"), legend.title = element_blank()) + ggtitle("Everything shouts")
+p2 <- ggplot(hh, aes(year, life_expectancy, group = country)) + geom_line(color = "grey80", linewidth = 0.4) + geom_line(data = filter(hh, country == "Rwanda"), color = red, linewidth = 0.9) + annotate("text", x = 1981, y = 30, label = "Rwanda", color = red, size = 2.6) + labs(x = NULL, y = NULL) + ggtitle("One thing does")
+p1 + p2
+```
+
+\vspace{-0.12in}
+
+* Start with grey. Then add color only to what you want people to see
+* The title can say it too: "Rwanda recovered" says more than "Life expectancy"
+
+## Encoding a third variable
+\normalsize
+Put the two most important variables on x and y. Then use color, shape, and size:
+```{r}
+#| label: third
+#| echo: false
+#| fig-width: 4.7
+#| fig-height: 1.75
+#| out-width: 4.7in
+t3 <- gapminder |> filter(year == 2010, !is.na(gdp), !is.na(infant_mortality))
+ggplot(t3, aes(gdp / population / 365, infant_mortality, color = continent, size = population / 1e6)) + geom_point(alpha = 0.6) + scale_x_log10() + scale_y_log10() + scale_size_area(max_size = 7, breaks = c(10, 100, 1000)) +
+  scale_color_manual(values = c("#D55E00", "#56B4E9", "#E69F00", "#0072B2", "#009E73")) + labs(x = "Income per person (US dollars per day)", y = "Infant deaths per 1,000", color = NULL, size = "Millions") + theme(legend.key.size = unit(0.11, "in"), legend.text = element_text(size = 6), legend.title = element_text(size = 6))
+```
+
+\vspace{-0.12in}
+
+* **Groups:** color or shape. **Amounts:** size, or light to dark
+* This plot shows **four** variables. That is about the limit
+
+# Finish It
+
+## Avoid too many significant digits
+\normalsize
+Reported cases per 10,000 people in California:
+
+\footnotesize
+```{r}
+#| label: digits
+#| echo: false
+#| results: asis
+dg <- us_contagious_diseases |> filter(year %in% seq(1940, 1980, 10), state == "California", disease %in% c("Measles", "Pertussis", "Polio")) |>
+  mutate(rate = count / population * 10000, disease = as.character(disease)) |> select(year, disease, rate) |> pivot_wider(names_from = disease, values_from = rate) |> rename(Year = year)
+k <- function(d, n) knitr::kable(d, format = "latex", booktabs = TRUE, digits = c(0, n, n, n), align = "rrrr")
+cat("\\begin{center}", k(dg, 7), "\\hspace{0.4in}", k(dg, 1), "\\end{center}")
+```
+
+\normalsize
+
+* The extra digits say nothing, and they hide the drop. One or two are enough
+* Put the numbers you want people to compare in a **column**, lined up on the right
+* **R:** `round(x, 1)`, `signif(x, 2)`. **Python:** `df.round(1)`
+
+## Know your audience
+\large
+
+* **For yourself:** fast, and many of them. You are looking for surprises
+* **For experts:** show the data and the uncertainty. They want to check you
+* **For everyone:** one message, big text, plain words, and no jargon
+
+\vspace{0.1in}
+\normalsize
+**A log scale is a good example.** For a general audience, label the axis 1, 10, 100, and not 0, 1, 2. Most people don't think in logs.
+
+**For a talk,** make everything bigger than you think. If you have to say "I know you can't read this," make it again.
+
+## Before you show anyone a plot
+\large
+
+1. What is the **one** thing it should say? Does it?
+2. Do the **axes** have names and units? Do bars start at 0?
+3. Can people see the **data**, and how many there are?
+4. Is the **order** useful? Are the things to compare close together?
+5. Would it work for someone who is **color blind**, or in black and white?
+6. What could you **take away**?
+
+## Your turn: the plot you brought
+\large
+Look at the plot that you love, or the one that you hate:
+
+1. What question does it answer?
+2. Which visual cues does it use: position, length, angle, area, or color?
+3. Which principle does it follow, or break?
+4. **Draw a better one on paper.** It takes two minutes, and no code
+
+\vspace{0.1in}
+\normalsize
+Didn't bring one? Use the first figure in the last paper you read.
+
+## Summary
+\large
+
+* Look at your data before you test it
+* Use position and length for what matters most
+* Bars start at 0. Areas must match the numbers. No fake 3D
+* Show the points, not only the average
+* Sort, share axes, and put what you compare side by side
+* Use color for a reason, and make sure that everyone can see it
+
+\normalsize
+**Next:** we build these plots in R and Python (`data_viz_with_ggplot2`).
+
+```{r}
+#| label: software
+#| include: false
+# Software versions, listed on the Acknowledgements slide
+v <- function(p) paste(p, packageVersion(p))
+software <- c(R.version$version.string, v("ggplot2"), v("patchwork"), v("ggrepel"), v("colorspace"))
+py <- Sys.getenv("QUARTO_PYTHON", unset = Sys.which("python3"))
+f <- tempfile(fileext = ".py")
+writeLines(c(
+  "import sys, platform",
+  "from importlib import metadata",
+  "print('Python', platform.python_version())",
+  "for p in sys.argv[1:]:",
+  "    try: print(p, metadata.version(p))",
+  "    except metadata.PackageNotFoundError: pass"), f)
+if (nzchar(py)) software <- c(software, system2(py, c(f, "matplotlib", "seaborn"), stdout = TRUE))
+software <- paste(software, collapse = ", ")
+```
+
+## Acknowledgements
+\tiny
+**References.** The order of topics, and several examples, are adapted from Irizarry, *Introduction to Data Science* (2020), Chapter 10, <https://rafalab.github.io/dsbook/>, which builds on Karl Broman, *Creating Effective Figures and Tables*, <https://github.com/kbroman/Talk_Graphs>, and Peter Aldhous, *Introduction to Data Visualization*. Also Cleveland and McGill (1984), *JASA* 79:531-554 (visual cues); Anscombe (1973), *The American Statistician* 27:17-21; Weissgerber et al. (2015), *PLOS Biology* 13(4):e1002128 (bars hide data); Wong (2011), *Nature Methods* 8:441 (safe colors). All plots were redrawn from the numbers.
+
+\vspace{0.04in}
+**Data and other sources.** `gapminder`, `heights`, `us_contagious_diseases`: `dslabs` (Irizarry and Gill), from `cdslabs`, <https://github.com/wevanjohnson/cdslabs>. `tb_nanostring`: Kaipilyawar et al. (2022), *Clinical Infectious Diseases* 75(6):1022-1030. The TV and speech graphics are discussed in Irizarry, Section 10.
+
+\vspace{0.04in}
+**Python version.** `python/week7/plotting.ipynb` has every Python example from this week.
+
+\vspace{0.04in}
+**AI use.** Claude (Anthropic) was used to help format, create, and refine these slides. The course team is responsible for the content. If you find a mistake, please tell us!
+
+\vspace{0.04in}
+**Software.** `r software`.
+
+\par
